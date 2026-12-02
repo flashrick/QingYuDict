@@ -36,11 +36,13 @@ jobs:
           if ("v$($m.Groups[1].Value)" -ne $env:TAG) { throw "tag $env:TAG does not match Cargo.toml version $($m.Groups[1].Value)" }
           if (-not (Test-Path "docs/发布说明/$env:TAG.md")) { throw "missing docs/发布说明/$env:TAG.md" }
 
+      # 固定为开发机上用的版本:新版 clippy 会加新的检查,不能让 Rust 升级把发布卡住。
+      # 本机升级 Rust 并通过 clippy 后,再改这里。
       - name: Install Rust
         shell: pwsh
         run: |
-          rustup toolchain install stable --profile minimal --component clippy
-          rustup default stable
+          rustup toolchain install 1.95.0 --profile minimal --component clippy
+          rustup default 1.95.0
 
       - uses: Swatinem/rust-cache@v2
 
