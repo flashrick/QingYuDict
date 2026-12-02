@@ -1,0 +1,38 @@
+   Compiling miniz_oxide v0.9.1
+   Compiling miniz_oxide v0.8.9
+   Compiling sha2 v0.11.1
+   Compiling flate2 v1.1.11
+   Compiling exr v1.74.3
+   Compiling png v0.17.16
+   Compiling usvg v0.46.0
+   Compiling tiff v0.11.3
+   Compiling png v0.18.1
+   Compiling usvg v0.45.1
+   Compiling compression-codecs v0.4.47
+   Compiling mdx v0.1.0 (E:\workspace\www\QingYuDict\crates\mdx)
+   Compiling rust-embed-utils v8.14.0
+   Compiling async-compression v0.4.52
+   Compiling index v0.1.0 (E:\workspace\www\QingYuDict\crates\index)
+   Compiling tower-http v0.6.11
+   Compiling tiny-skia v0.11.4
+   Compiling dict-core v0.1.0 (E:\workspace\www\QingYuDict\crates\dict-core)
+   Compiling realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+   Compiling reqwest v0.12.28
+   Compiling rust-embed-impl v8.14.0
+   Compiling resvg v0.46.0
+   Compiling resvg v0.45.1
+   Compiling rust-embed v8.14.0
+   Compiling online v0.1.0 (E:\workspace\www\QingYuDict\crates\online)
+   Compiling qy-cli v0.1.0 (E:\workspace\www\QingYuDict\tools\qy-cli)
+   Compiling image v0.25.10
+   Compiling gpui-pre v0.3.12
+   Compiling gpui-kit-assets v0.9.1
+   Compiling gpui-pre-windows v0.3.12
+   Compiling gpui-base v0.9.1
+   Compiling gpui-pre-platform v0.3.12
+   Compiling gpui-component v0.9.1
+   Compiling gpui-kit v0.9.1
+   Compiling gpui-webview v0.9.1
+   Compiling capture-spike v0.0.0 (E:\workspace\www\QingYuDict\poc\capture-spike)
+   Compiling app v0.1.0 (E:\workspace\www\QingYuDict\crates\app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 03s

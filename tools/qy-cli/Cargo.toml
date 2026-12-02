@@ -1,0 +1,10 @@
+[package]
+name = "qy-cli"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+mdx.workspace = true
+index.workspace = true
+dict-core.workspace = true

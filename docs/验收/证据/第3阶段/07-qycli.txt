@@ -1,0 +1,104 @@
+== query went (metadata lines only)
+[打开 5 本词典 1.1s: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉�
+[2] went  — 1 条,198.8µs(第 464.1µs 交出)
+[3] go (went 是 go 的变形,Irregular) — 1 条,230.7µs(第 632.4µs 交出)
+[4] go (went 是 go 的变形,Irregular) — 44 条,431.4µs(第 771.5µs 交出)
+[1] go (went 是 go 的变形,Irregular) — 50 条,539.9µs(第 772.5µs 交出)
+[0] went  — 2 条,1.4ms(第 1.6ms 交出)
+[共 1.7ms]
+== query studies (metadata lines only)
+[打开 5 本词典 1.7ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉�
+[1] study (studies 是 study 的变形,Rule("-ies")) — 13 条,316.8µs(第 486.9µs 交出)
+[3] study (studies 是 study 的变形,Rule("-ies")) — 1 条,255.0µs(第 546.5µs 交出)
+[4] study (studies 是 study 的变形,Rule("-ies")) — 8 条,225.6µs(第 575.0µs 交出)
+[2] stud.y (studies 是 study 的变形,Rule("-ies")) — 1 条,413.3µs(第 658.8µs 交出)
+[0] study (studies 是词典内跳转) — 1 条,600.0µs(第 737.5µs 交出)
+[共 776.1µs]
+== query gave up (metadata lines only)
+[打开 5 本词典 1.8ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉�
+[2] 未找到 (21世纪英汉汉英双向词典)
+[0] give up (gave up 是 give up 的变形,Irregular) — 1 条,392.8µs(第 513.8µs 交出)
+[3] give up (gave up 是 give up 的变形,Irregular) — 1 条,288.8µs(第 514.4µs 交出)
+[4] give up (gave up 是 give up 的变形,Irregular) — 1 条,307.0µs(第 573.9µs 交出)
+[1] give up (gave up 是 give up 的变形,Irregular) — 9 条,459.9µs(第 616.0µs 交出)
+[共 651.8µs]
+== query hello (metadata lines only)
+[打开 5 本词典 1.8ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉�
+[1] hello  — 3 条,228.1µs(第 399.6µs 交出)
+[4] 未找到 (朗文当代高级英语辞典（第5版_汉英+同义词反查）)
+[3] hello  — 1 条,231.0µs(第 534.6µs 交出)
+[0] Hello! (hello 是词典内跳转) — 1 条,405.3µs(第 545.8µs 交出)
+[2] hel.lo  — 1 条,415.3µs(第 642.0µs 交出)
+[共 675.8µs]
+== query qwertyzxcv (metadata lines only)
+[打开 5 本词典 1.9ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉�
+[0] 未找到 (LDOCE5++ En-Cn V2.15)
+[1] 未找到 (牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）)
+[3] 未找到 (Collins Thesaurus)
+[4] 未找到 (朗文当代高级英语辞典（第5版_汉英+同义词反查）)
+[2] 未找到 (21世纪英汉汉英双向词典)
+[共 411.0µs]
+== suggest appl
+[打开 5 本词典 1.9ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉英双向词典(+0 mdd) / Collins Thesaurus(+0 mdd) / 朗文当代高级英语辞典（第5版_汉英+同义词反查）(+0 mdd)]
+applaud
+applaudable
+applaudably
+applauded
+applauder
+applauders
+applauding
+applauds
+applause
+applauses
+applausive
+apple
+apple brandy
+apple butter
+apple head
+apple knocker
+apple macintosh
+apple pie
+apple polisher
+apple-macintosh
+[20 个,129.9µs]
+== spell recieve
+[打开 5 本词典 1.8ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉英双向词典(+0 mdd) / Collins Thesaurus(+0 mdd) / 朗文当代高级英语辞典（第5版_汉英+同义词反查）(+0 mdd)]
+[12.8ms]
+receive, relieve, believe, recede, recipe, recite, reprieve, retrieve, revive, relieved
+== spell teh
+[打开 5 本词典 1.8ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉英双向词典(+0 mdd) / Collins Thesaurus(+0 mdd) / 朗文当代高级英语辞典（第5版_汉英+同义词反查）(+0 mdd)]
+[9.1ms]
+tea, ten, eh, meh, the, te, tech, tec, ted, tee
+== qbench
+[打开 5 本词典 1.7ms: LDOCE5++ En-Cn V2.15(+1 mdd) / 牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）(+0 mdd) / 21世纪英汉汉英双向词典(+0 mdd) / Collins Thesaurus(+0 mdd) / 朗文当代高级英语辞典（第5版_汉英+同义词反查）(+0 mdd)]
+5 本词典并行查询 130 次: 平均每次 275.39µs(热缓存)
+联想归并(取 30 条): 平均 56.92µs
+拼写建议: 平均 11.10ms
+
+各词查询结果(词典序号: 命中词头/方式):
+  go             0:go  1:go  2:go  3:go  4:go
+  went           0:went  1:go←go  2:went  3:go←go  4:go←go
+  gone           0:gone  1:gone  2:gone  3:gone  4:gone
+  studies        0:study↪  1:study←study  2:stud.y←study  3:study←study  4:study←study
+  running        0:running  1:running  2:run.ning  3:running  4:running
+  bigger         0:big↪  1:big←big  2:big←big  3:big←big  4:big←big
+  happiest       0:happy↪  1:happy←happy  2:hap.py←happy  3:happy←happy  4:happy←happy
+  mice           0:mice  1:mouse←mouse  2:mice  3:-  4:-
+  children       0:children  1:child←child  2:chil.dren  3:child←child  4:child←child
+  better         0:better  1:better  2:bet.ter  3:better  4:better
+  give up        0:give up  1:give up  2:-  3:give up  4:give up
+  gave up        0:give up←give up  1:give up←give up  2:-  3:give up←give up  4:give up←give up
+  looked after   0:look after somebody/something←look after  1:look after←look after  2:-  3:look after←look after  4:look after←look after
+  hello          0:Hello!↪  1:hello  2:hel.lo  3:hello  4:-
+  polish         0:polish  1:polish  2:pol.ish  3:polish  4:polish
+  Polish         0:polish  1:polish  2:pol.ish  3:polish  4:polish
+  dictionary     0:dictionary  1:dictionary  2:dic.tio.nar.y  3:dictionary  4:-
+  recieve        0:-  1:-  2:-  3:-  4:-
+  xyzzyq         0:-  1:-  2:-  3:-  4:-
+  making         0:making  1:making  2:mak.ing  3:making  4:making
+  wolves         0:wolves  1:wolf←wolf  2:wolves  3:-  4:wolf←wolf
+  stopped        0:stop↪  1:stop←stop  2:stopped  3:stop←stop  4:stop←stop
+  teachers'      0:teacher←teacher  1:teacher←teacher  2:teach.er←teacher  3:teacher←teacher  4:teacher←teacher
+  analyses       0:analyses  1:analysis←analysis  2:a.nal.y.sis←analysis  3:analysis←analysis  4:analysis←analysis
+  criteria       0:criterion↪  1:criterion←criterion  2:cri.te.ri.a  3:criterion←criterion  4:criterion←criterion
+  was            0:was  1:be←be  2:was  3:be←be  4:be←be

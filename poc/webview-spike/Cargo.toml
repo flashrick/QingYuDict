@@ -1,0 +1,15 @@
+[package]
+name = "webview-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# 最小验证工程:gpui 窗口 + 嵌入 WebView2 + 自定义协议 + 双向通信。
+# 不是正式代码,验证完可整体删除。
+
+[dependencies]
+gpui-kit = "0.9.1"
+gpui-webview = "0.9.1"
+# gpui-webview 内部用的是 lb-wry(wry 的分支),这里必须用同一个包才能共用类型。
+wry = { package = "lb-wry", version = "0.53.3" }
+async-channel = "2"

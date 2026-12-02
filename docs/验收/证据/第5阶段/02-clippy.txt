@@ -1,0 +1,7 @@
+    Checking qy-cli v0.1.0 (E:\workspace\www\QingYuDict\tools\qy-cli)
+    Checking dict-core v0.1.0 (E:\workspace\www\QingYuDict\crates\dict-core)
+    Checking index v0.1.0 (E:\workspace\www\QingYuDict\crates\index)
+    Checking mdx v0.1.0 (E:\workspace\www\QingYuDict\crates\mdx)
+    Checking realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+    Checking app v0.1.0 (E:\workspace\www\QingYuDict\crates\app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s

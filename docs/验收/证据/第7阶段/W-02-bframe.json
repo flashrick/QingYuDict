@@ -1,0 +1,30 @@
+{
+  "hidden": false,
+  "loaded": true,
+  "dict": 1000,
+  "cls": "qy-online",
+  "head": "hello",
+  "prons": [
+    "美 /heˈləʊ/ ►",
+    "英 /həˈləʊ/ ►"
+  ],
+  "audio": "https://cn.bing.com/dict/mediamp3?blob=audio%2Ftom%2Fbf%2Fb1%2FBFB1169AD46D18FDC9145E494EF4D22B.mp3",
+  "pos": "int.",
+  "def": "你好；喂；您好；哈喽",
+  "examples": 5,
+  "forms": [],
+  "external": 0,
+  "unavailable": null,
+  "retry": false,
+  "scripts": 1,
+  "on_attrs": 0,
+  "head_size": 28,
+  "head_font": "Inter, \"Segoe UI\", \"Microsoft YaHei UI\", serif",
+  "font_head": "Inter, \"Segoe UI\", \"Microsoft YaHei UI\", serif",
+  "body_color": "rgb(28, 29, 33)",
+  "paper_text": "rgb(28, 29, 33)",
+  "pos_color": "rgb(59, 108, 246)",
+  "accent_paper": "rgb(59, 108, 246)",
+  "frame_filter": "none",
+  "win": "main"
+}

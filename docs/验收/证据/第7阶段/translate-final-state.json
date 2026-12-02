@@ -1,0 +1,383 @@
+{
+  "api": 1,
+  "pid": 7040,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\25304-stage7-translate\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\25304-stage7-translate\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\25304-stage7-translate\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\25304-stage7-translate\\cache\\webview"
+  },
+  "devtools": {
+    "port": 2264
+  },
+  "window": {
+    "hwnd": 6817376,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": false
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 925.6658,
+      "ready_ms": 960.386,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 925.701,
+      "ready_ms": 960.5683,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 925.7104,
+      "ready_ms": 960.674,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": 1000,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\25304-stage7-translate\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 35,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 245214
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 16,
+    "hwnd": 6883984,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 19466946,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "2db050f0156f3043",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": true,
+    "endpoints": {
+      "bing": "http://127.0.0.1:2263/bing",
+      "azure": "http://127.0.0.1:2263/azure",
+      "google": "http://127.0.0.1:2263/google",
+      "youdao": "http://127.0.0.1:2263/youdao",
+      "deepl": "http://127.0.0.1:2263/deepl",
+      "deepl_free": "http://127.0.0.1:2263/deepl-free"
+    },
+    "block_external": true,
+    "timeout_ms": 8000,
+    "inflight": 0,
+    "requests": 30,
+    "cache_entries": 1
+  },
+  "translators": [
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 0,
+      "enabled": true,
+      "configured": true,
+      "can_enable": true,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": true
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "azure",
+      "name": "Bing(Azure 翻译)",
+      "position": 1,
+      "enabled": true,
+      "configured": true,
+      "can_enable": true,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": true
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 2,
+      "enabled": true,
+      "configured": true,
+      "can_enable": true,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": true
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 3,
+      "enabled": true,
+      "configured": true,
+      "can_enable": true,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": true
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": true
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "memory",
+    "writes": 1,
+    "last": "azure:the quick brown fox"
+  },
+  "external_links": [
+    "https://azure.microsoft.com/products/ai-services/ai-translator"
+  ],
+  "external_link_windows": [
+    {
+      "url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "window": "settings"
+    }
+  ],
+  "options": {
+    "open_external": false,
+    "activate_popups": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 26.2,
+      "window_ms": 936.5,
+      "dicts_ready_ms": 960.8,
+      "welcome_ready_ms": 997.0
+    },
+    "queries": [],
+    "suggests": []
+  },
+  "memory": {
+    "working_set": 146055168,
+    "private_bytes": 198627328
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

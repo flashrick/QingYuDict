@@ -1,0 +1,27 @@
+[package]
+name = "update"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+# 自动更新(验收文档《自动更新与首个发布》D1):检查 GitHub 上的新版本、下载并校验、解压、
+# 安装与回滚、更新模式的命令行。不依赖界面,也不直接调 Windows 接口(要用的以参数传入)。
+
+[features]
+# 只信本机地址的测试更新源(D8)。默认关,发布构建里没有
+test-feed = []
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "gzip", "charset", "json", "system-proxy"] }
+tokio = { version = "1", features = ["rt", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+url = "2"
+thiserror.workspace = true
+# 只开 deflate,用依赖树里已有的 flate2;不开 aes、bzip2、zstd 等
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
+
+[dev-dependencies]
+tiny_http = "0.12"
+update = { path = ".", features = ["test-feed"] }

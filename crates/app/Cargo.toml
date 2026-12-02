@@ -1,0 +1,46 @@
+[package]
+name = "app"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "qingyu"
+path = "src/main.rs"
+
+[dependencies]
+dict-core.workspace = true
+render.workspace = true
+settings.workspace = true
+platform.workspace = true
+online.workspace = true
+mcp.workspace = true
+# 自动更新(验收文档《自动更新与首个发布》)
+update.workspace = true
+png = "0.17"
+raw-window-handle = "0.6"
+mdx.workspace = true
+index.workspace = true
+gpui-kit = "0.9.1"
+gpui-webview = "0.9.1"
+# gpui-webview 内部用的是 lb-wry(wry 的分支),必须用同一个包才能共用类型。
+wry = { package = "lb-wry", version = "0.53.3" }
+async-channel = "2"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+# 查词历史、次数、生词本的数据库(第 10 阶段 D6)。`bundled`:SQLite 编进程序,不带 DLL
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[build-dependencies]
+# 把图标和版本信息编进 qingyu.exe;gpui 也用它,已在依赖树里
+embed-resource = "3"
+
+[dev-dependencies]
+# 第 7 阶段的检查(tests/stage7_ui.rs):本机的假服务器(crates/online/tests/mock)
+tiny_http = "0.12"
+# 第 2 层检查(tests/stage4_ui.rs)用真实词典
+realdict.workspace = true
+# 第 5 阶段的检查(tests/stage5_ui.rs)现场构造坏词典和合成词典(crates/mdx/tests/builder)
+flate2.workspace = true
+rust-lzo.workspace = true

@@ -1,0 +1,18 @@
+21世纪英汉汉英双向词典.mdx
+  类型=Mdx 版本=1.2 编码=Big5 Encrypted=No 词条数=206182 内容块=409
+COCA Frequency 60000/COCA Frequency 60000.mdx
+  类型=Mdx 版本=2.0 编码=UTF-8 Encrypted=2 词条数=53967 内容块=488
+LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdd
+  类型=Mdd 版本=2.0 编码=UTF-16LE Encrypted=2 词条数=183926 内容块=22496
+LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+  类型=Mdx 版本=2.0 编码=UTF-8 Encrypted=2 词条数=283110 内容块=11590
+USE THE RIGHT WORD.mdx
+  类型=Mdx 版本=2.0 编码=UTF-8 Encrypted=2 词条数=5440 内容块=56
+collins,Collins Thesaurus,darkdickens.mdx
+  类型=Mdx 版本=1.2 编码=gb18030 Encrypted=No 词条数=11842 内容块=57
+朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+  类型=Mdx 版本=2.0 编码=UTF-8 Encrypted=0 词条数=190034 内容块=1146
+牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 同义词+汉英+例句反查）.mdd
+  类型=Mdd 版本=2.0 编码=UTF-16LE Encrypted=2 词条数=1 内容块=1
+牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+  类型=Mdx 版本=2.0 编码=UTF-8 Encrypted=0 词条数=269808 内容块=2569

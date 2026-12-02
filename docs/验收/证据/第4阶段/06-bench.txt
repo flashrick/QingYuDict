@@ -1,0 +1,31 @@
+﻿    Finished `bench` profile [optimized + debuginfo] target(s) in 0.36s
+     Running benches\render.rs (target\release\deps\render-1bc90f8c1306c426.exe)
+Benchmarking page_went_3_dicts
+Benchmarking page_went_3_dicts: Warming up for 1.0000 s
+Benchmarking page_went_3_dicts: Collecting 100 samples in estimated 3.9306 s (15k iterations)
+Benchmarking page_went_3_dicts: Analyzing
+page_went_3_dicts       time:   [214.87 µs 219.89 µs 225.29 µs]
+                        change: [+9.8687% +13.093% +16.359%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 3 outliers among 100 measurements (3.00%)
+  3 (3.00%) high mild
+
+Benchmarking resource_lm5style
+Benchmarking resource_lm5style: Warming up for 1.0000 s
+Benchmarking resource_lm5style: Collecting 100 samples in estimated 3.0046 s (1.5M iterations)
+Benchmarking resource_lm5style: Analyzing
+resource_lm5style       time:   [2.0226 µs 2.0443 µs 2.0677 µs]
+                        change: [+13.737% +15.887% +18.377%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 4 outliers among 100 measurements (4.00%)
+  2 (2.00%) high mild
+  2 (2.00%) high severe
+
+
+LM5style.css 54085 字节
+
+编号     项目                                   平均耗时           阈值  结果
+T-01   生成 went 的结果页和 3 个词条页            220.09 µs    500.00 µs  通过
+T-02   从 MDD 取 LM5style.css 并回复          2.05 µs     10.00 µs  通过
+
+性能阈值: 全部通过

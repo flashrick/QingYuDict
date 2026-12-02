@@ -1,0 +1,412 @@
+{
+  "api": 1,
+  "pid": 12888,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\4788-stage8-style\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\4788-stage8-style\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\4788-stage8-style\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\4788-stage8-style\\cache\\webview"
+  },
+  "devtools": {
+    "port": 9471
+  },
+  "window": {
+    "hwnd": 9373656,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "字体 ui_font 只能是逗号分隔的字体名,实际是 \"Inter; } body {display:none\";已改用默认主题",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "style_id": "LDOCE5V215-c5d175c9",
+      "has_style": true,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 677.8123,
+      "ready_ms": 710.9555,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "style_id": "牛津高阶英汉双解词典第9版汉英同义词例句反查-1e3eb9f3",
+      "has_style": false,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 677.8689,
+      "ready_ms": 711.1471,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "style_id": "21世纪英汉汉英双向词典-2a4448e9",
+      "has_style": false,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 677.8763,
+      "ready_ms": 711.2532000000001,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": 1000,
+      "style_id": "online-bing",
+      "has_style": true,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false,
+    "base": 9,
+    "style": "linear",
+    "file": true,
+    "ui_font": "Inter"
+  },
+  "fonts": {
+    "bundled": [
+      "Inter",
+      "Nunito"
+    ]
+  },
+  "styles": {
+    "files": [
+      {
+        "id": "LDOCE5V215-c5d175c9",
+        "bytes": 57
+      },
+      {
+        "id": "online-bing",
+        "bytes": 36
+      }
+    ],
+    "rejected": []
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\4788-stage8-style\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 0,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 0
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 1,
+    "hwnd": 9046966,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 18745584,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "eaa891b04779d376",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": true,
+    "endpoints": {
+      "bing": "http://127.0.0.1:12400/bing",
+      "azure": "https://api.cognitive.microsofttranslator.com",
+      "google": "https://translation.googleapis.com",
+      "youdao": "https://openapi.youdao.com",
+      "deepl": "https://api.deepl.com",
+      "deepl_free": "https://api-free.deepl.com"
+    },
+    "block_external": true,
+    "timeout_ms": 8000,
+    "inflight": 0,
+    "requests": 0,
+    "cache_entries": 0
+  },
+  "translators": [
+    {
+      "id": "azure",
+      "name": "Bing(Azure 翻译)",
+      "position": 0,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 1,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 2,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": false
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 3,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "memory",
+    "writes": 0,
+    "last": null
+  },
+  "external_links": [],
+  "external_link_windows": [],
+  "options": {
+    "open_external": false,
+    "activate_popups": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 22.3,
+      "window_ms": 687.7,
+      "dicts_ready_ms": 711.3,
+      "welcome_ready_ms": 749.4
+    },
+    "queries": [],
+    "suggests": []
+  },
+  "memory": {
+    "working_set": 113684480,
+    "private_bytes": 194007040
+  },
+  "mcp": {
+    "running": true,
+    "url": "http://127.0.0.1:13648/mcp",
+    "port": 13648,
+    "token": "***",
+    "error": null,
+    "calls": 0,
+    "last": null,
+    "recent": []
+  }
+}

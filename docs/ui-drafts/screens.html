@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>轻语 · 界面草图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#DCDCDA;color:#222;font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 40px;background:#F4F4F2;border-bottom:1px solid #C8C8C4}
+.top b{font-size:16px}
+.top select{font:inherit;padding:3px 6px}
+.top span{color:#666;font-size:13px}
+#stage{padding:28px 40px 60px}
+.cap{margin:0 0 8px;font-size:13px;color:#333}
+.cap b{font-size:16px;margin-right:8px;color:#111}
+.fig{margin-bottom:40px}
+.rowf{display:flex;gap:28px;flex-wrap:wrap}
+
+/* ---------- 窗口骨架 ---------- */
+.win{display:flex;flex-direction:column;background:var(--sb);color:var(--st);font:var(--fw) 13px/1.55 var(--font);border-radius:var(--rw);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.main{width:900px;height:560px}
+.pop{width:380px;height:460px}
+.tb{height:36px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--sm);border-bottom:var(--tbl) solid var(--sl)}
+.tb .ttl{color:var(--st);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .sp{flex:1}
+.tb .ctl{letter-spacing:12px;font-size:11px;white-space:nowrap}
+.tb .pin.on{color:var(--ac)}
+.tb svg{display:block}
+.body{flex:1;display:flex;min-height:0}
+.side{width:220px;flex:none;display:flex;flex-direction:column;padding:8px;border-right:var(--tbl) solid var(--sl)}
+.search{height:30px;flex:none;display:flex;align-items:center;padding:0 10px;border:1px solid var(--sl);border-radius:var(--r);color:var(--st);margin-bottom:8px}
+.item{padding:5px 10px;color:var(--sm);border-radius:var(--r);white-space:nowrap}
+.item.on{color:var(--st)}
+.paper{flex:1;background:var(--pb);color:var(--pt);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:16px;padding:9px 28px;color:var(--pm);border-bottom:var(--lw) solid var(--pl);flex:none;font-size:12px}
+.tabs .on{color:var(--pt)}
+.entry{padding:18px 28px;overflow:hidden;flex:1}
+.entry h1{margin:0;font:var(--hw) var(--hs)/1.1 var(--hfont);letter-spacing:var(--hls)}
+.ph{color:var(--pm);margin:6px 0 12px}
+.pos{color:var(--pa);margin-left:8px}
+.entry ol{margin:0;padding-left:20px}
+.entry li{margin-bottom:5px}
+.entry li em{display:block;color:var(--pm);font-style:normal}
+.ex{margin:10px 0;padding-left:12px;border-left:var(--lw) solid var(--pa);color:var(--pm)}
+.sec{margin-top:16px;padding-top:10px;border-top:var(--lw) solid var(--pl);font-size:11px;color:var(--pm)}
+.notice{margin:0 0 14px;padding:6px 10px;font-size:12px;color:var(--pm);background:color-mix(in srgb,var(--pa) 9%,transparent);border-left:var(--lw) solid var(--pa)}
+.notice b{color:var(--pt);font-weight:600}
+.btn{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid var(--pl);border-radius:var(--br);color:var(--pt);font-size:12px;white-space:nowrap}
+.btn.primary{background:var(--pa);border-color:var(--pa);color:var(--poa)}
+.toggle{width:30px;height:16px;border-radius:var(--tr);background:color-mix(in srgb,var(--pt) 22%,transparent);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:var(--tr);background:var(--pb)}
+.toggle.on{background:var(--pa)}
+.toggle.on::after{left:16px}
+.badge{font-size:10px;padding:0 6px;border:1px solid var(--pl);border-radius:var(--r);color:var(--pm);white-space:nowrap}
+
+/* 取词框 */
+.pop .tb{height:34px;padding:0 10px}
+.pop .entry{padding:14px 18px}
+.pop .entry h1{font-size:calc(var(--hs) * .72)}
+.pop .tabs{padding:8px 18px}
+.src{color:var(--pm);font-size:12px;padding-bottom:12px;border-bottom:1px solid var(--pl);margin-bottom:12px}
+.trans{font-size:15px;line-height:1.7}
+.foot{display:flex;gap:8px;margin-top:14px}
+.empty{text-align:center;padding:36px 10px 0}
+.empty h4{margin:0 0 6px;font:600 14px/1.4 var(--font)}
+.empty p{margin:0 0 16px;color:var(--pm);font-size:12px}
+
+/* 设置页 */
+.set{padding:22px 32px;overflow:hidden;flex:1}
+.set h2{margin:0;font:var(--hw) 20px/1.3 var(--hfont)}
+.set .sub{margin:2px 0 14px;color:var(--pm);font-size:12px}
+.drow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--pl)}
+.drow .h{color:var(--pm);cursor:grab}
+.drow .n{flex:1;min-width:0}
+.drow .n small{display:block;color:var(--pm);font-size:11px}
+.drow a{color:var(--pa);font-size:12px}
+.bar{height:3px;background:var(--pl);margin-top:4px;width:180px}
+.bar i{display:block;height:100%;width:62%;background:var(--pa)}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tc{border:1px solid var(--pl);border-radius:var(--r);padding:6px;font-size:11px;cursor:pointer;color:var(--pm)}
+.tc.on{outline:2px solid var(--pa);outline-offset:1px;color:var(--pt)}
+.th{height:36px;display:flex;margin-bottom:5px;border:1px solid rgba(128,128,128,.3)}
+.th i{display:block}
+.th .a{width:30%;position:relative}
+.th .a::after{content:"";position:absolute;left:4px;right:4px;top:8px;height:5px;background:var(--c)}
+.th .b{flex:1}
+
+/* ---------- 风格差异 ---------- */
+.s1 .tb .ttl{font-weight:800}
+.s1 .side{padding:0}
+.s1 .search{border:0;border-bottom:2px solid var(--sl);height:36px;margin:0;font-weight:700}
+.s1 .item{padding:6px 12px}
+.s1 .item.on{background:var(--ac);color:var(--oa);font-weight:700}
+.s1 .tabs{font-weight:700;font-size:11px;letter-spacing:.06em}
+.s1 .pos{font-weight:700;font-size:11px}
+.s1 .entry li::marker{font-weight:800;color:var(--pa)}
+.s1 .sec{font-weight:700}
+.s1 .btn{border:2px solid var(--pt);font-weight:700}
+.s1 .btn.primary{border-color:var(--pa)}
+
+.s2 .tb .ttl{letter-spacing:.3em;font-size:12px}
+.s2 .side{padding:8px 14px}
+.s2 .search{border:0;border-bottom:1px solid var(--sl);border-radius:0}
+.s2 .item{padding:6px 6px 6px 20px;letter-spacing:.03em}
+.s2 .item.on{padding-left:6px}
+.s2 .item.on::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--ac);margin:0 10px 2px 0;vertical-align:middle}
+.s2 .tabs{border-bottom:0;padding-top:14px;padding-bottom:0;gap:24px;letter-spacing:.08em}
+.s2 .tabs .on{border-bottom:1px solid var(--pa);padding-bottom:4px}
+.s2 .entry{line-height:1.75}
+.s2 .sec{letter-spacing:.2em}
+
+.s3 .tb{height:38px}
+.s3 .tb .ttl{font-weight:600}
+.s3 .side{padding:0 8px 8px}
+.s3 .search{background:color-mix(in srgb,var(--st) 6%,transparent)}
+.s3 .item{margin-bottom:1px}
+.s3 .item.on{background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:500}
+.s3 .paper{margin:0 6px 6px 0;border:1px solid var(--pl);border-radius:8px}
+.s3 .pop .paper{margin:0 6px 6px 6px}
+.s3 .tabs{gap:4px}
+.s3 .tabs span{padding:2px 8px;border-radius:5px}
+.s3 .tabs .on{background:color-mix(in srgb,var(--pt) 9%,transparent);font-weight:500}
+.s3 .pos{background:color-mix(in srgb,var(--pa) 15%,transparent);padding:1px 6px;border-radius:4px;font-size:11px}
+.s3 .ex{background:color-mix(in srgb,var(--pt) 4%,transparent);padding:6px 10px;border-radius:0 6px 6px 0}
+.s3 .notice{border-left:0;border-radius:6px}
+
+.s4 .tb .ttl{letter-spacing:.12em;font-size:12px}
+.s4 .tb .ttl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px}
+.s4 .side{padding:10px 0 0}
+.s4 .search{border-radius:15px;margin:0 10px 10px;padding:0 12px}
+.s4 .item{border-bottom:1px solid var(--sl);padding:6px 14px}
+.s4 .item:first-of-type{border-top:1px solid var(--sl)}
+.s4 .item.on{font-weight:600}
+.s4 .item.on::after{content:"";float:right;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-top:7px}
+.s4 .tabs{gap:0}
+.s4 .tabs span{border:1px solid var(--pl);padding:2px 12px;margin-left:-1px}
+.s4 .tabs .on{background:var(--pt);color:var(--pb);border-color:var(--pt)}
+.s4 .pos{text-transform:uppercase;font-size:10px;letter-spacing:.14em}
+.s4 .sec{letter-spacing:.2em}
+
+.s5 .tb{height:40px}
+.s5 .tb .ttl{font-weight:800}
+.s5 .tb .ttl::before{content:"✿";color:var(--ac);margin-right:6px}
+.s5 .side{padding:0 10px 10px}
+.s5 .search{border-radius:15px;background:var(--pb);color:var(--pt);padding:0 14px}
+.s5 .item{border-radius:14px;padding:5px 14px;margin-bottom:2px}
+.s5 .item.on{background:var(--ac);color:var(--oa);font-weight:700}
+.s5 .paper{margin:0 8px 8px 0;border:2px solid var(--pl);border-radius:14px}
+.s5 .pop .paper{margin:0 8px 8px}
+.s5 .tabs{gap:6px;border-bottom-style:dashed}
+.s5 .tabs span{padding:2px 12px;border-radius:12px;background:color-mix(in srgb,var(--pa) 10%,transparent)}
+.s5 .tabs .on{background:var(--pa);color:var(--poa);font-weight:700}
+.s5 .pos{background:color-mix(in srgb,var(--pa) 16%,transparent);padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.s5 .entry li::marker{color:var(--pa);font-weight:800}
+.s5 .ex{border-left:0;background:color-mix(in srgb,var(--pa) 9%,transparent);padding:8px 12px;border-radius:12px}
+.s5 .sec{border-top-style:dashed}
+.s5 .notice{border-left:0;border-radius:12px;padding:6px 12px}
+.s5 .drow{border-bottom-style:dashed}
+.s5 .tc{border-radius:12px}
+.s5 .badge{border-radius:9px}
+.s5 .th{border-radius:8px;overflow:hidden}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+</head>
+<body>
+<div class="top">
+  <b>轻语 · 界面草图</b>
+  <label>主题 <select id="pick"></select></label>
+  <span>切换主题可查看全部 20 套在各界面上的效果;也可以直接点击 F 图里的主题卡片。</span>
+</div>
+
+<div id="stage">
+  <div class="fig">
+    <p class="cap"><b>A</b>主窗口 · 查词(输入变形词 studies,经词形还原显示 study)</p>
+    <div class="win main">
+      <div class="tb"><span>‹&nbsp;&nbsp;›</span><span class="ttl">轻语</span><span class="sp"></span><span class="ctl">⚙—☐✕</span></div>
+      <div class="body">
+        <aside class="side">
+          <div class="search">studies</div>
+          <div class="item on">studies</div><div class="item">studio</div><div class="item">studio apartment</div><div class="item">studious</div><div class="item">studiously</div><div class="item">study</div><div class="item">study hall</div><div class="item">stuff</div><div class="item">stuffed</div><div class="item">stuffing</div><div class="item">stuffy</div><div class="item">stumble</div><div class="item">stump</div>
+        </aside>
+        <main class="paper">
+          <div class="tabs"><span class="on">牛津高阶</span><span>柯林斯</span><span>Bing 词典</span></div>
+          <div class="entry">
+            <div class="notice"><b>studies</b> 是 <b>study</b> 的变形</div>
+            <h1>study</h1>
+            <div class="ph">/ˈstʌdi/<span class="pos">noun</span></div>
+            <ol>
+              <li>学习;研究<em>the activity of learning or of finding out about a subject</em></li>
+              <li>(某一课题的)研究项目;调查<em>a detailed piece of research into a subject</em></li>
+              <li>书房<em>a room used for reading and writing</em></li>
+            </ol>
+            <div class="ex">Recent studies point to the same conclusion.<br>近期的几项研究都指向同一个结论。</div>
+            <div class="sec">柯林斯</div>
+            <h1 style="font-size:calc(var(--hs) * .6);margin-top:10px">study</h1>
+            <div class="ph">/ˈstʌdi/<span class="pos">verb</span></div>
+            <ol><li>学习;攻读<em>to spend time learning about a subject</em></li><li>仔细察看;端详<em>to look at something carefully</em></li></ol>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <p class="cap"><b>B · C · D</b>取词框 · 查词(已固定) / 整句翻译 / 未配置翻译密钥</p>
+    <div class="rowf">
+      <div class="win pop">
+        <div class="tb"><span>‹&nbsp;&nbsp;›</span><span class="ttl">went</span><span class="sp"></span>
+          <span class="pin on" title="已固定"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M5 1.500h4l-.5 4.500 2.500 2.500h-8l2.500-2.500zM7 8.500v4.500" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></span><span>✕</span></div>
+        <main class="paper">
+          <div class="tabs"><span class="on">牛津高阶</span><span>柯林斯</span><span>Bing 词典</span></div>
+          <div class="entry">
+            <div class="notice"><b>went</b> 是 <b>go</b> 的变形</div>
+            <h1>go</h1>
+            <div class="ph">/ɡəʊ/<span class="pos">verb</span></div>
+            <ol>
+              <li>去;走<em>to move from one place to another</em></li>
+              <li>离开;出发<em>to leave a place</em></li>
+              <li>变得;进入某种状态<em>to become different in a particular way</em></li>
+            </ol>
+            <div class="ex">She went home early.<br>她早早回家了。</div>
+            <div class="sec">柯林斯</div>
+            <ol style="margin-top:8px"><li>前往某处<em>to travel to a place</em></li></ol>
+          </div>
+        </main>
+      </div>
+
+      <div class="win pop">
+        <div class="tb"><span>‹&nbsp;&nbsp;›</span><span class="ttl">The index is built once and …</span><span class="sp"></span>
+          <span class="pin"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M5 1.500h4l-.5 4.500 2.500 2.500h-8l2.500-2.500zM7 8.500v4.500" fill="none" stroke="currentColor" stroke-linejoin="round"/></svg></span><span>✕</span></div>
+        <main class="paper">
+          <div class="tabs"><span class="on">Bing</span><span>DeepL</span><span>Google</span></div>
+          <div class="entry">
+            <div class="src">The index is built once and memory-mapped on later launches, so startup stays fast no matter how large the dictionary is.</div>
+            <div class="trans">索引只建立一次,之后每次启动直接内存映射,所以无论词典多大,启动都很快。</div>
+            <div class="foot"><span class="btn">复制译文</span></div>
+          </div>
+        </main>
+      </div>
+
+      <div class="win pop">
+        <div class="tb"><span>‹&nbsp;&nbsp;›</span><span class="ttl">Whatever happens, keep …</span><span class="sp"></span>
+          <span class="pin"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M5 1.500h4l-.5 4.500 2.500 2.500h-8l2.500-2.500zM7 8.500v4.500" fill="none" stroke="currentColor" stroke-linejoin="round"/></svg></span><span>✕</span></div>
+        <main class="paper">
+          <div class="entry">
+            <div class="src">Whatever happens, keep the callback short and return immediately.</div>
+            <div class="empty">
+              <h4>还没有可用的翻译引擎</h4>
+              <p>填写任意一个翻译引擎的密钥后,就能翻译整句。</p>
+              <span class="btn primary">去设置</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <p class="cap"><b>E</b>设置 · 词典(在主窗口内整页切换,左侧栏变为设置导航)</p>
+    <div class="win main">
+      <div class="tb"><span>‹</span><span class="ttl">设置</span><span class="sp"></span><span class="ctl">—☐✕</span></div>
+      <div class="body">
+        <aside class="side">
+          <div class="item on">词典</div><div class="item">翻译引擎</div><div class="item">外观</div><div class="item">快捷取词</div><div class="item">开发者</div>
+        </aside>
+        <main class="paper">
+          <div class="set">
+            <h2>词典</h2>
+            <p class="sub">本地词典和在线词典在这里统一管理。拖动左侧手柄调整显示顺序。</p>
+            <div class="drow"><span class="h">⠿</span><div class="n">牛津高阶英汉双解<small>18.5 万词条 · 含资源文件</small></div><span class="badge">本地</span><span class="toggle on"></span></div>
+            <div class="drow"><span class="h">⠿</span><div class="n">柯林斯 COBUILD<small>10.2 万词条</small></div><span class="badge">本地</span><span class="toggle on"></span></div>
+            <div class="drow"><span class="h">⠿</span><div class="n">Bing 词典<small>依赖网页结构,可能失效</small></div><span class="badge">在线</span><span class="toggle on"></span></div>
+            <div class="drow"><span class="h">⠿</span><div class="n">朗文当代<small>正在建立索引 62%</small><div class="bar"><i></i></div></div><span class="badge">本地</span><span class="toggle on"></span></div>
+            <div class="drow"><span class="h">⠿</span><div class="n">剑桥词典<small>需要密钥</small></div><a>填写密钥</a><span class="badge">在线</span><span class="toggle"></span></div>
+            <div class="foot"><span class="btn primary">添加本地词典</span><span class="btn">添加在线词典</span></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <p class="cap"><b>F</b>设置 · 外观(20 套主题,点击卡片即时切换)</p>
+    <div class="win main">
+      <div class="tb"><span>‹</span><span class="ttl">设置</span><span class="sp"></span><span class="ctl">—☐✕</span></div>
+      <div class="body">
+        <aside class="side">
+          <div class="item">词典</div><div class="item">翻译引擎</div><div class="item on">外观</div><div class="item">快捷取词</div><div class="item">开发者</div>
+        </aside>
+        <main class="paper">
+          <div class="set">
+            <h2>外观</h2>
+            <p class="sub">选择一套主题,立即生效。</p>
+            <div class="tg" id="tg"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const YH = '"Microsoft YaHei UI",sans-serif';
+const SHAPES = [
+  {k:'s1',name:'瑞士排版',v:{font:'"Helvetica Neue",Helvetica,Arial,'+YH,hfont:'"Helvetica Neue",Helvetica,Arial,'+YH,fw:400,hw:800,hs:'46px',hls:'-0.03em',r:'0px',rw:'0px',br:'0px',tr:'0px',lw:'2px',tbl:'2px'}},
+  {k:'s2',name:'日式留白',v:{font:'"Yu Gothic UI","Microsoft YaHei UI Light",'+YH,hfont:'Georgia,"Yu Mincho",SimSun,serif',fw:300,hw:400,hs:'36px',hls:'0.04em',r:'2px',rw:'2px',br:'2px',tr:'8px',lw:'1px',tbl:'0px'}},
+  {k:'s3',name:'Linear 风',v:{font:'Inter,"Segoe UI Variable","Segoe UI",'+YH,hfont:'Inter,"Segoe UI Variable","Segoe UI",'+YH,fw:400,hw:600,hs:'28px',hls:'-0.02em',r:'6px',rw:'10px',br:'6px',tr:'8px',lw:'1px',tbl:'0px'}},
+  {k:'s4',name:'德式功能主义',v:{font:'Bahnschrift,"DIN Alternate","Segoe UI",'+YH,hfont:'Bahnschrift,"DIN Alternate","Segoe UI",'+YH,fw:400,hw:500,hs:'32px',hls:'0.01em',r:'3px',rw:'4px',br:'14px',tr:'8px',lw:'1px',tbl:'1px'}},
+  {k:'s5',name:'可爱风',v:{font:'Nunito,Quicksand,"Segoe UI",'+YH,hfont:'Nunito,Quicksand,"Segoe UI",'+YH,fw:500,hw:800,hs:'34px',hls:'0em',r:'10px',rw:'16px',br:'14px',tr:'8px',lw:'2px',tbl:'0px'}}
+];
+const NAMES = ['信号红','青花蓝','宝石蓝','极夜黑','宣纸白','雾霭蓝','抹茶绿','松烟墨','晴空蓝','极光青','沙丘橙','深潭青','暖阳橙','橄榄灰','信号绿','海雾灰','樱花粉','蜜桃橘','薄荷绿','香芋紫'];
+const THEMES = [
+  {s:0,name:'白 / 黑 / 信号红', sb:'#FFFFFF',st:'#111111',sm:'#767676',sl:'#111111', pb:'#FFFFFF',pt:'#111111',pm:'#767676',pl:'#111111', ac:'#E30613',oa:'#FFFFFF'},
+  {s:0,name:'米纸 / 黑 / 钴蓝', sb:'#F1EDE2',st:'#1A1A1A',sm:'#7A756A',sl:'#1A1A1A', pb:'#F1EDE2',pt:'#1A1A1A',pm:'#7A756A',pl:'#1A1A1A', ac:'#0A3FE0',oa:'#FFFFFF'},
+  {s:0,name:'钴蓝外壳 / 白纸 / 柠黄', sb:'#1F3FD0',st:'#FFFFFF',sm:'#B9C4F2',sl:'#FFFFFF', pb:'#FFFFFF',pt:'#111111',pm:'#6F7480',pl:'#111111', ac:'#FFD91A',oa:'#111111',pa:'#1F3FD0'},
+  {s:0,name:'纯黑 / 白字 / 柠黄', sb:'#111111',st:'#F2F2F2',sm:'#8C8C8C',sl:'#F2F2F2', pb:'#111111',pt:'#F2F2F2',pm:'#8C8C8C',pl:'#F2F2F2', ac:'#FFD91A',oa:'#111111'},
+  {s:1,name:'生成色 / 墨 / 朱', sb:'#F7F5F0',st:'#3A3A38',sm:'#A09C94',sl:'#E4E0D8', pb:'#F7F5F0',pt:'#3A3A38',pm:'#A09C94',pl:'#E4E0D8', ac:'#B5483A',oa:'#FFFFFF'},
+  {s:1,name:'灰白 / 藍', sb:'#ECEEEF',st:'#2F3437',sm:'#9AA1A6',sl:'#DADEE0', pb:'#F8F9F9',pt:'#2F3437',pm:'#9AA1A6',pl:'#E4E7E8', ac:'#2F4B6E',oa:'#FFFFFF'},
+  {s:1,name:'抹茶', sb:'#E3E8DA',st:'#3B4036',sm:'#8E957F',sl:'#D2D8C6', pb:'#F6F7F1',pt:'#3B4036',pm:'#8E957F',pl:'#E3E6DA', ac:'#6B7F4F',oa:'#FFFFFF'},
+  {s:1,name:'墨色 / 金茶', sb:'#2B2B2A',st:'#DEDBD3',sm:'#8C8980',sl:'#3D3D3B', pb:'#323231',pt:'#DEDBD3',pm:'#8C8980',pl:'#454543', ac:'#C9A66B',oa:'#2B2B2A'},
+  {s:2,name:'冷灰白 / 蓝', sb:'#F3F4F6',st:'#1C1D21',sm:'#7B7F8A',sl:'#E0E2E7', pb:'#FFFFFF',pt:'#1C1D21',pm:'#7B7F8A',pl:'#E6E8EC', ac:'#3B6CF6',oa:'#FFFFFF'},
+  {s:2,name:'石墨 / 青绿', sb:'#151619',st:'#E6E7EA',sm:'#858893',sl:'#2A2C32', pb:'#1C1D21',pt:'#E6E7EA',pm:'#858893',pl:'#2A2C32', ac:'#4FC4B5',oa:'#0E1513'},
+  {s:2,name:'暖砂 / 橙', sb:'#EFEBE3',st:'#26231F',sm:'#8A8378',sl:'#DDD7CB', pb:'#FBF9F5',pt:'#26231F',pm:'#8A8378',pl:'#E8E3D9', ac:'#D9622B',oa:'#FFFFFF'},
+  {s:2,name:'深青外壳 / 浅纸', sb:'#103A3A',st:'#E4EFED',sm:'#86A9A5',sl:'#1F5352', pb:'#F6F9F8',pt:'#16302F',pm:'#6F8886',pl:'#DFE8E6', ac:'#5FD6C4',oa:'#0B2A29',pa:'#0B7F75'},
+  {s:3,name:'暖灰白 / 橙', sb:'#E9E6E0',st:'#1F1F1D',sm:'#85827A',sl:'#D2CFC7', pb:'#F7F6F2',pt:'#1F1F1D',pm:'#85827A',pl:'#E0DDD5', ac:'#F05A1A',oa:'#FFFFFF'},
+  {s:3,name:'橄榄灰外壳 / 黄', sb:'#B8B7AC',st:'#1E1E1A',sm:'#5E5D54',sl:'#A3A297', pb:'#EDECE4',pt:'#23231F',pm:'#7A796F',pl:'#D6D5CA', ac:'#F2C200',oa:'#1E1E1A',pa:'#9A7400'},
+  {s:3,name:'黑机身 / 浅纸 / 绿', sb:'#1E1E1C',st:'#E8E6DF',sm:'#8B897F',sl:'#343431', pb:'#F2F0EA',pt:'#1F1F1D',pm:'#807D74',pl:'#DDDAD1', ac:'#3DBE6B',oa:'#0F1F15',pa:'#1F8F49'},
+  {s:3,name:'蓝灰 / 红', sb:'#D5DDE1',st:'#1D2326',sm:'#6E7B82',sl:'#BFC9CE', pb:'#F5F7F8',pt:'#1D2326',pm:'#6E7B82',pl:'#DDE3E6', ac:'#D83A2E',oa:'#FFFFFF'},
+  {s:4,name:'奶油粉 / 莓粉', sb:'#FCE6EB',st:'#5A3E46',sm:'#B08D97',sl:'#F3CAD4', pb:'#FFFAFB',pt:'#5A3E46',pm:'#A88993',pl:'#F6DDE3', ac:'#EE6F93',oa:'#FFFFFF'},
+  {s:4,name:'奶油杏 / 蜜桃', sb:'#FBEADB',st:'#5B4636',sm:'#B39A86',sl:'#F1D6BE', pb:'#FFFCF8',pt:'#5B4636',pm:'#A8927F',pl:'#F3E3D3', ac:'#EE7B45',oa:'#FFFFFF'},
+  {s:4,name:'浅薄荷 / 薄荷', sb:'#DCF3EA',st:'#2F4F45',sm:'#7FA597',sl:'#BFE4D5', pb:'#FAFFFC',pt:'#2F4F45',pm:'#7B9C90',pl:'#D9EFE6', ac:'#2BA583',oa:'#FFFFFF'},
+  {s:4,name:'浅藕紫 / 香芋', sb:'#EBE4F8',st:'#453A5E',sm:'#9B8FB8',sl:'#D6CAEE', pb:'#FCFAFF',pt:'#453A5E',pm:'#9287AD',pl:'#E6DEF5', ac:'#9273DD',oa:'#FFFFFF'}
+];
+const stage = document.getElementById('stage'), pick = document.getElementById('pick'), tg = document.getElementById('tg');
+const num = i => String(i+1).padStart(2,'0');
+
+THEMES.forEach((t,i)=>{
+  pick.add(new Option(`${num(i)} ${NAMES[i]} · ${SHAPES[t.s].name}`, i));
+  const c = document.createElement('div');
+  c.className = 'tc';
+  c.innerHTML = `<div class="th"><i class="a" style="background:${t.sb};--c:${t.ac}"></i><i class="b" style="background:${t.pb}"></i></div>${num(i)} ${NAMES[i]}`;
+  c.onclick = () => apply(i);
+  tg.appendChild(c);
+});
+
+function apply(i){
+  const t = THEMES[i], s = SHAPES[t.s];
+  stage.className = s.k;
+  ['sb','st','sm','sl','pb','pt','pm','pl','ac','oa'].forEach(v=>stage.style.setProperty('--'+v, t[v]));
+  stage.style.setProperty('--pa', t.pa || t.ac);
+  stage.style.setProperty('--poa', t.pa ? '#FFFFFF' : t.oa);
+  Object.entries(s.v).forEach(([k,v])=>stage.style.setProperty('--'+k, v));
+  pick.value = i;
+  [...tg.children].forEach((c,j)=>c.classList.toggle('on', j===i));
+}
+pick.onchange = () => apply(+pick.value);
+apply(8);
+</script>
+</body>
+</html>

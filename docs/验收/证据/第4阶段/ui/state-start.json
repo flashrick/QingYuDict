@@ -1,0 +1,149 @@
+{
+  "api": 1,
+  "pid": 28764,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\cache\\webview"
+  },
+  "devtools": {
+    "port": 6558
+  },
+  "window": {
+    "hwnd": 3804020,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": null,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": false,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [],
+  "external_links": [],
+  "options": {
+    "open_external": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 19.7,
+      "window_ms": 891.0,
+      "dicts_ready_ms": 919.0,
+      "welcome_ready_ms": 949.3
+    },
+    "queries": [],
+    "suggests": []
+  },
+  "memory": {
+    "working_set": 95911936,
+    "private_bytes": 144113664
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

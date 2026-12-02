@@ -1,0 +1,64 @@
+/* 在线词典词条的内置样式,只用主题变量(见 /theme.css)。 */
+html { overflow: hidden; }
+body.qy-online {
+  margin: 0;
+  padding: 8px 16px 18px;
+  color: var(--paper-text);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-body);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.qy-head {
+  font-family: var(--font-head);
+  font-weight: var(--weight-head);
+  font-size: var(--size-head);
+  line-height: 1.25;
+  margin: 2px 0 4px;
+}
+
+.qy-prons { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--paper-muted); font-size: 13px; }
+.qy-pron-label { color: var(--accent-paper); }
+.qy-audio { color: var(--accent-paper); cursor: pointer; font-size: 11px; user-select: none; text-decoration: none; }
+.qy-audio:hover { opacity: 0.7; }
+
+.qy-senses { margin-top: 12px; }
+.qy-sense { display: flex; gap: 10px; padding: 3px 0; }
+.qy-pos {
+  flex: none;
+  min-width: 2.6em;
+  color: var(--accent-paper);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.qy-forms {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--paper-muted);
+  font-size: 13px;
+}
+.qy-form a { color: var(--accent-paper); text-decoration: none; }
+.qy-form a:hover { text-decoration: underline; }
+
+.qy-examples { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.qy-example {
+  padding: 6px 10px;
+  /* 按风格有四种画法(设计 3.4),由 /theme.css 的三个变量决定 */
+  border-left: var(--example-rule) solid var(--paper-line);
+  background: var(--example-bg);
+  border-radius: var(--example-radius);
+}
+.qy-zh { color: var(--paper-muted); font-size: 13px; }
+
+.qy-unavailable { padding: 10px 0; color: var(--paper-muted); }
+.qy-unavailable span { display: block; font-size: 12px; opacity: 0.8; }
+.qy-unavailable .qy-button { display: inline-block; margin-top: 8px; }
+
+/* 取词框:词头字号为主窗口的 0.72 倍,间距更紧。按窗口判断,不按宽度(第 7 阶段 D5);
+   data-qy-window 由 entry.js 按取词框 WebView 的初始化脚本设置 */
+html[data-qy-window="popup"] body.qy-online { padding: 6px 12px 14px; }
+html[data-qy-window="popup"] .qy-head { font-size: calc(var(--size-head) * 0.72); }

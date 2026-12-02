@@ -1,0 +1,456 @@
+{
+  "stylesheets": [
+    {
+      "href": "(内嵌)",
+      "rules": 3
+    },
+    {
+      "href": "/res/0/LM5style.css",
+      "rules": 624
+    },
+    {
+      "href": "/res/0/LM5style_switch.css",
+      "rules": 4
+    },
+    {
+      "href": "/res/0/LM5style_show.css",
+      "rules": 1
+    },
+    {
+      "href": "/res/0/LM5style.css",
+      "rules": 624
+    },
+    {
+      "href": "/res/0/LM5style_switch.css",
+      "rules": 4
+    },
+    {
+      "href": "/res/0/LM5style_show.css",
+      "rules": 1
+    },
+    {
+      "href": "(内嵌)",
+      "rules": 1
+    },
+    {
+      "href": "(内嵌)",
+      "rules": 0
+    },
+    {
+      "href": "(内嵌)",
+      "rules": 0
+    },
+    {
+      "href": "(内嵌)",
+      "rules": 0
+    },
+    {
+      "href": "/style/0/user.css",
+      "rules": 0
+    }
+  ],
+  "classes": [
+    {
+      "name": "defRef",
+      "count": 1975
+    },
+    {
+      "name": "span",
+      "count": 1479
+    },
+    {
+      "name": "neutral",
+      "count": 1165
+    },
+    {
+      "name": "LDOCE_switch_lang",
+      "count": 1091
+    },
+    {
+      "name": "exa",
+      "count": 888
+    },
+    {
+      "name": "NodeW",
+      "count": 830
+    },
+    {
+      "name": "cn_txt",
+      "count": 735
+    },
+    {
+      "name": "switch_siblings",
+      "count": 651
+    },
+    {
+      "name": "DEF",
+      "count": 483
+    },
+    {
+      "name": "EXAMPLE",
+      "count": 391
+    },
+    {
+      "name": "fa",
+      "count": 389
+    },
+    {
+      "name": "fa-volume-up",
+      "count": 389
+    },
+    {
+      "name": "speaker",
+      "count": 389
+    },
+    {
+      "name": "exafile",
+      "count": 383
+    },
+    {
+      "name": "english",
+      "count": 375
+    },
+    {
+      "name": "switch_children",
+      "count": 375
+    },
+    {
+      "name": "cexa1g1",
+      "count": 346
+    },
+    {
+      "name": "sensenum",
+      "count": 286
+    },
+    {
+      "name": "Sense",
+      "count": 268
+    },
+    {
+      "name": "newline",
+      "count": 202
+    },
+    {
+      "name": "corpus",
+      "count": 182
+    },
+    {
+      "name": "ACTIV",
+      "count": 157
+    },
+    {
+      "name": "cross_sense",
+      "count": 157
+    },
+    {
+      "name": "en_txt",
+      "count": 143
+    },
+    {
+      "name": "landscape",
+      "count": 135
+    },
+    {
+      "name": "portrait",
+      "count": 135
+    },
+    {
+      "name": "LDOCE5pp_sensefold_other",
+      "count": 133
+    },
+    {
+      "name": "cexa1g2",
+      "count": 132
+    },
+    {
+      "name": "assetlink",
+      "count": 125
+    },
+    {
+      "name": "exaGroup",
+      "count": 125
+    },
+    {
+      "name": "title",
+      "count": 125
+    },
+    {
+      "name": "SIGNPOST",
+      "count": 122
+    },
+    {
+      "name": "cexa1",
+      "count": 117
+    },
+    {
+      "name": "LDOCE5pp_sensefold",
+      "count": 106
+    },
+    {
+      "name": "foldblank",
+      "count": 106
+    },
+    {
+      "name": "foldsign",
+      "count": 106
+    },
+    {
+      "name": "foldsignbar1",
+      "count": 106
+    },
+    {
+      "name": "foldsignbar2",
+      "count": 106
+    },
+    {
+      "name": "cexa1g3",
+      "count": 93
+    },
+    {
+      "name": "REFHWD",
+      "count": 86
+    },
+    {
+      "name": "Subentry",
+      "count": 85
+    },
+    {
+      "name": "merge_sense",
+      "count": 67
+    },
+    {
+      "name": "asset_intro",
+      "count": 62
+    },
+    {
+      "name": "cexa1g4",
+      "count": 60
+    },
+    {
+      "name": "GramExa",
+      "count": 59
+    },
+    {
+      "name": "REGISTERLAB",
+      "count": 59
+    },
+    {
+      "name": "asset",
+      "count": 57
+    },
+    {
+      "name": "div",
+      "count": 57
+    },
+    {
+      "name": "yellow_box",
+      "count": 57
+    },
+    {
+      "name": "cexa1g5",
+      "count": 55
+    },
+    {
+      "name": "lm5pp_POS",
+      "count": 48
+    },
+    {
+      "name": "COLLOINEXA",
+      "count": 47
+    },
+    {
+      "name": "LEXUNIT",
+      "count": 45
+    },
+    {
+      "name": "GRAM",
+      "count": 41
+    },
+    {
+      "name": "cexa1g6",
+      "count": 39
+    },
+    {
+      "name": "PROPFORMPREP",
+      "count": 38
+    },
+    {
+      "name": "cap",
+      "count": 37
+    },
+    {
+      "name": "GEO",
+      "count": 32
+    },
+    {
+      "name": "cexa1g7",
+      "count": 29
+    },
+    {
+      "name": "crossRef",
+      "count": 26
+    },
+    {
+      "name": "Subsense",
+      "count": 25
+    },
+    {
+      "name": "cexa1g8",
+      "count": 25
+    },
+    {
+      "name": "GLOSS",
+      "count": 22
+    },
+    {
+      "name": "OBJECT",
+      "count": 22
+    },
+    {
+      "name": "PROPFORM",
+      "count": 21
+    },
+    {
+      "name": "cexa1g11",
+      "count": 20
+    },
+    {
+      "name": "COLLO",
+      "count": 18
+    },
+    {
+      "name": "ColloExa",
+      "count": 18
+    },
+    {
+      "name": "Head",
+      "count": 17
+    },
+    {
+      "name": "cexa2g2",
+      "count": 17
+    },
+    {
+      "name": "Crossref",
+      "count": 16
+    },
+    {
+      "name": "cexa2g1",
+      "count": 16
+    },
+    {
+      "name": "cexa2g3",
+      "count": 14
+    },
+    {
+      "name": "FIELD",
+      "count": 13
+    },
+    {
+      "name": "cexa1g13",
+      "count": 13
+    },
+    {
+      "name": "cexa1g9",
+      "count": 13
+    },
+    {
+      "name": "LEXVAR",
+      "count": 12
+    },
+    {
+      "name": "LINKWORD",
+      "count": 12
+    },
+    {
+      "name": "newfamily",
+      "count": 12
+    },
+    {
+      "name": "LDOCEVERSIONLOGO_new",
+      "count": 10
+    },
+    {
+      "name": "LDOCEVERSION_new",
+      "count": 10
+    },
+    {
+      "name": "NonDV",
+      "count": 10
+    },
+    {
+      "name": "Variant",
+      "count": 10
+    },
+    {
+      "name": "refsensenum",
+      "count": 10
+    },
+    {
+      "name": "HWD",
+      "count": 9
+    },
+    {
+      "name": "lm5pp_popupitem",
+      "count": 9
+    },
+    {
+      "name": "PRON",
+      "count": 8
+    },
+    {
+      "name": "PronCodes",
+      "count": 8
+    },
+    {
+      "name": "cexa1g10",
+      "count": 8
+    },
+    {
+      "name": "cexa2",
+      "count": 8
+    },
+    {
+      "name": "w",
+      "count": 8
+    },
+    {
+      "name": "REFHOMNUM",
+      "count": 7
+    },
+    {
+      "name": "Tail",
+      "count": 7
+    },
+    {
+      "name": "REFLEX",
+      "count": 6
+    },
+    {
+      "name": "cexa1g12",
+      "count": 6
+    },
+    {
+      "name": "fixed",
+      "count": 6
+    },
+    {
+      "name": "HOMNUM",
+      "count": 5
+    },
+    {
+      "name": "PhrVbEntry",
+      "count": 5
+    },
+    {
+      "name": "REFSENSENUM",
+      "count": 5
+    },
+    {
+      "name": "foldsign_fold",
+      "count": 5
+    }
+  ],
+  "outline": "body\n  link\n  link\n  link\n  span.lm5ppbody.windowsnt.desktop.chrome\n    div.entry_content\n      h1.pagetitle went\n      div.dictionary\n        div.dictentry\n          div.dictionary_intro.span\n            span.lm5ppMenu.goldlogo\n              span.switch_version.goldlogo#lm5ppMenu_logo\n                svg#longman_logo\n                  g#ldoce_logo\n                    path\n                    path\n                    path\n                    path\n                    path\n                    path\n                    path\n                    path\n                  g#ldoce_title\n                    g#letter_l\n                    g#letter_ongman\n                svg#longman_logo\n                  g#ldoce_logo\n                    path\n                    path\n                    path\n                    path\n                    path\n                    path\n                    path\n                    path\n                  g#ldoce_title\n                    g#letter_l\n                    g#letter_ongman\n              span.asset_intro.corpusegg\n              span.asset_intro.bussdictegg\n              span.lm5ppMenu_title.intro_active\n                span.en_title\n                span.cn_title\n              span.lm5ppMenu_title.mini.intro_active\n                span.en_title\n                span.cn_title\n          span.dictlink\n            a\n            div.ldoceEntry.Entry.langSwitch#went__entry_0\n              span.Head\n                span.HWD went\n                a.PronCodes\n                  span.neutral.span /\n                  span.PRON went\n                  span.neutral.span /\n                span.lm5pp_POS verb\n                a.speaker.brefile.fa.fa-volume-up\n                a.speaker.amefile.fa.fa-volume-up\n              a\n              div.Sense#went__1\n                span.FIELD x-ref\n                span.DEF.LDOCE_switch_lang.switch_siblings the of\n                  a.defRef past\n                  a.defRef tense\n                  span.NonDV go\n                span.DEF.LDOCE_switch_lang.switch_siblings\n                  span.cn_txt 的过去式\n                    span.en_txt go\n        span.etym\n          span.asset_intro Origin\n          span.Head\n            span.HWD went\n          div.Sense#went__3 From the old past tense of\n            span.CENTURY 1400-1500\n              span.neutral.span (\n              span.neutral.span )\n            span.ORIGIN wend\n    hr.qy-sep\n    link\n    link\n    link\n    span.lm5ppbody.notfirst.windowsnt.desktop.chrome\n      div.entry_content\n        h1.pagetitle go\n        div.dictionary\n          div.wordfams.newfamily\n            span.LDOCE5pp_sensefold.foldsign_fold\n              span.asset_intro Word family\n              span.foldsign\n                span.foldblank\n                span.foldsignbar1\n                span.foldsignbar2\n            span.LDOCE_word_family\n              span.pos.newfamily noun\n              a.crossRef.w.newfamily goer\n              a.crossRef.w.newfamily going\n              a.crossRef.w.newfamily go-between\n              a.crossRef.w.newfamily go-cart\n              a.crossRef.w.newfamily go-getter\n              a.crossRef.w.newfamily go-kart\n              span.pos.newfamily adjective\n              span.w.newfamily.notRef goey\n              span.pos.newfamily verb\n              span.crossRef.w.newfamily.rootword go\n          div.dictentry\n            span.dictlink\n              a\n              div.ldoceEntry.Entry.langSwitch#go__entry_0\n                span.frequent.Head\n                  span.HWD go\n                  span.HOMNUM 1\n                  a.PronCodes\n                    span.neutral.span /\n                    span.PRON ɡəʊ\n                    span.AMEVARPRON ɡoʊ\n                    span.neutral.span /\n                  span.tooltip.LEVEL ●●●\n                  span.FREQ S1\n                  span.FREQ W1\n                  span.lm5pp_POS verb\n                  span.Inflections\n                    span.neutral.span (\n                    span.PASTTENSE went\n                    span.PronCodes\n                    span.PASTPART gone\n                    span.PronCodes\n                    span.T3PERSSING goes\n                    span.PronCodes\n                    span.neutral.span )\n                  a.speaker.brefile.fa.fa-volume-up\n                  a.speaker.amefile.fa.fa-volume-up\n                a\n                div.newline.Sense.Subentry#go__1\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 1\n                    span.foldsign\n                  span.SIGNPOST.LDOCE5pp_sensefold_other move/travel\n                    span.cn_txt 移动旅行\n                  div.Subsense\n                    span.sensenum.span a)\n                    span.GRAM.LDOCE_switch_lang.switch_siblings always + /\n                    span.Inflections\n                    span.DEF.LDOCE_switch_lang.switch_siblings to travel or move to a place that is awa\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.RELATEDWD\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                  div.Subsense\n                    span.sensenum.span b)\n                    span.GRAM.LDOCE_switch_lang.switch_siblings ,\n                    span.DEF.LDOCE_switch_lang.switch_siblings to move or travel in a particular way or\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.ColloExa\n                  div.Subsense\n                    span.sensenum.span c)\n                    span.LEXUNIT go and do something\n                    span.Variant.LDOCE_switch_lang.switch_siblings\n                    span.GRAM.LDOCE_switch_lang.switch_siblings not in past tenses\n                    span.DEF.LDOCE_switch_lang.switch_siblings to move to a particular place in order t\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    div.EXAMPLE\n                    div.EXAMPLE\n                  span.Thesref\n                    span.thesref.span ► thesaurus\n                    a.crossRef\n                a\n                div.newline.Sense.Subentry#go__2\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 2\n                    span.foldsign\n                  span.REFHWD.merge_sense.LDOCE5pp_sensefold_other go flying/laughing/rushing etc\n                  span.neutral.span\n                  span.ACTIV FALL\n                  span.DEF.LDOCE_switch_lang.switch_siblings to move in a particular way, or to do so\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 飞过边走边笑奔过去等\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children The plate went crashing to the floor.\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children The bullet went flying over my head.\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children John went rushing off down the corridor.\n                  div.asset.div.corpus\n                    div.yellow_box\n                  div.assetlink.corpus\n                    span.exaGroup.cexa1\n                a\n                div.newline.Sense#go__3\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 3\n                    span.foldsign\n                  span.SIGNPOST.LDOCE5pp_sensefold_other attend\n                    span.cn_txt 参加\n                  div.Subsense\n                    span.sensenum.span a)\n                    span.GRAM.LDOCE_switch_lang.switch_siblings\n                    span.DEF.LDOCE_switch_lang.switch_siblings to be at a , party, meeting etc\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    div.GramExa\n                  div.Subsense\n                    span.sensenum.span b)\n                    span.LEXUNIT go to school/church/work etc\n                    span.DEF.LDOCE_switch_lang.switch_siblings to regularly school, a church etc\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    div.EXAMPLE\n                a\n                div.newline.Sense#go__4\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 4\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other leave\n                    span.cn_txt 离开\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.neutral.span ]\n                  span.ACTIV LEAVE A PLACE\n                  span.DEF.LDOCE_switch_lang.switch_siblings to leave a place\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 离开，出发\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children What time does the last train go?\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children Right, let’s go!\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children She turned to go.\n                  div.ColloExa\n                    span.COLLO be/get going\n                    div.EXAMPLE\n                a\n                div.newline.Sense.Subentry#go__5\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 5\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other do a particular activity\n                    span.cn_txt 从事某种活动\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other ,\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.landscape transitive\n                    span.portrait\n                    span.neutral.span ]\n                  span.DEF.LDOCE_switch_lang.switch_siblings to leave the place where you are, in ord\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 去做，去从事\n                  div.ColloExa\n                    span.COLLO go for a walk/swim etc\n                    div.EXAMPLE\n                  div.ColloExa\n                    span.COLLO go shopping/swimming/skiing etc\n                    div.EXAMPLE\n                  div.ColloExa\n                    span.COLLO go on a trip/tour/cruise etc\n                    div.EXAMPLE\n                a\n                div.newline.Sense#go__6\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 6\n                    span.foldsign\n                  span.REFHWD.merge_sense.LDOCE5pp_sensefold_other be going to do something\n                  span.neutral.span\n                  div.Subsense\n                    span.sensenum.span a)\n                    span.ACTIV WILL\n                    span.DEF.LDOCE_switch_lang.switch_siblings to to do something\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    div.EXAMPLE\n                  div.Subsense\n                    span.sensenum.span b)\n                    span.ACTIV WILL\n                    span.DEF.LDOCE_switch_lang.switch_siblings used to talk about what will happen in t\n                    span.DEF.LDOCE_switch_lang.switch_siblings\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    span.Crossref\n                  div.asset.div.corpus\n                    div.yellow_box\n                  div.assetlink.corpus\n                    span.exaGroup.cexa1\n                a\n                div.newline.Sense#go__7\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 7\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other change\n                    span.cn_txt 变化\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other linking verb\n                    span.neutral.span [\n                    span.neutral.span ]\n                  span.ACTIV BECOME\n                  span.DEF.LDOCE_switch_lang.switch_siblings to change in some way, especially by bec\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 变得，变成，变为〔尤指变坏〕\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children The company went bankrupt last year.\n                  div.ColloExa\n                    span.COLLO go bad/sour etc\n                    div.EXAMPLE\n                  div.ColloExa\n                    span.COLLO go grey/white etc\n                    div.EXAMPLE\n                  div.ColloExa\n                    span.COLLO go mad/deaf/bald etc\n                    div.EXAMPLE\n                  div.ColloExa\n                    span.COLLO go wild/mad/white etc with something\n                    div.EXAMPLE\n                  span.Thesref\n                    span.thesref.span ► thesaurus\n                    a.crossRef\n                  a\n                  span#go__1__GramBox\n                  div.GramBox.LDOCEVERSION_new.BoxHide.lm5ppBox\n                    span.LDOCEVERSIONLOGO_new n\n                    span.HEADING.lm5ppBoxHead.LDOCE5pp_sensefold.foldsign_fold\n                    div.BoxPanel\n                a\n                div.newline.Sense#go__8\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 8\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other happen\n                    span.cn_txt 发生\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other always + /\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.landscape adverb\n                    span.portrait adv\n                    span.landscape preposition\n                    span.portrait prep\n                    span.neutral.span ]\n                  span.ACTIV HAPPEN\n                  span.DEF.LDOCE_switch_lang.switch_siblings to happen or develop in a particular way\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 进行，进展\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children How did your French test go?\n                  div.ColloExa\n                    span.COLLO go well/smoothly/fine etc\n                    div.EXAMPLE\n                    div.EXAMPLE\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children I feel very encouraged by .\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children Many industries have been forced to cut \n                a\n                div.newline.Sense#go__9\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 9\n                    span.foldsign\n                  span.REFHWD.merge_sense.LDOCE5pp_sensefold_other how are things going?/how’s it going?/ho\n                  span.neutral.span\n                  span.REGISTERLAB.LDOCE_switch_lang.switch_siblings spoken\n                  span.DEF.LDOCE_switch_lang.switch_siblings used to someone what is happening in the\n                    a.defRef ask\n                    a.defRef greeting\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 怎么样？好吗？〔尤用作问候语〕\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children ‘Hi Jane. How’s it going?’ ‘Fine, thanks\n                  div.asset.div.corpus\n                    div.yellow_box\n                  div.assetlink.corpus\n                    span.exaGroup.cexa1\n                a\n                div.newline.Sense#go__10\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 10\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other reach\n                    span.cn_txt 到达\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other always + /\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.landscape adverb\n                    span.portrait adv\n                    span.landscape preposition\n                    span.portrait prep\n                    span.neutral.span ]\n                  span.ACTIV REACH\n                  span.DEF.LDOCE_switch_lang.switch_siblings to reach as far as a particular place or\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 通往，通向\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children The road goes through the middle of the \n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children The belt won’t go around my waist.\n                a\n                div.newline.Sense#go__11\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 11\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other usual position\n                    span.cn_txt 通常的位置\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other always + /, not in progressive\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.landscape adverb\n                    span.portrait adv\n                    span.landscape preposition\n                    span.portrait prep\n                    span.neutral.span ]\n                  span.ACTIV PLACE\n                  span.DEF.LDOCE_switch_lang.switch_siblings if something goes somewhere, that is its\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 放在〔通常的位置上〕\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children Where do the plates go?\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children The book goes on the top shelf.\n                a\n                div.newline.Sense#go__12\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 12\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other fit\n                    span.cn_txt 合适\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.neutral.span ]\n                  span.ACTIV FIT/BE THE RIGHT SIZE\n                  span.DEF.LDOCE_switch_lang.switch_siblings to be the right size, shape, or amount f\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 放进〔某个空间〕，装得进，装得下\n                  div.GramExa\n                    span.PROPFORMPREP go in/under/inside etc\n                    div.EXAMPLE\n                a\n                div.newline.Sense.Subentry#go__13\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 13\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other be sent\n                    span.cn_txt 被送出\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other\n                    span.neutral.span [\n                    span.landscape intransitive\n                    span.portrait\n                    span.neutral.span ]\n                  span.ACTIV SEND\n                  span.DEF.LDOCE_switch_lang.switch_siblings to be sent or passed on\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 被寄出，被传递\n                  div.GramExa\n                    span.PROPFORMPREP go by/through/to etc\n                    div.EXAMPLE\n                    div.EXAMPLE\n                    div.EXAMPLE\n                a\n                div.newline.Sense#go__14\n                  span.LDOCE5pp_sensefold\n                    span.sensenum.span 14\n                    span.foldsign\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other be in a particular state/condition\n                    span.cn_txt 处于某种状态状况\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other linking verb\n                    span.neutral.span [\n                    span.neutral.span ]\n                  span.ACTIV BE\n                  span.DEF.LDOCE_switch_lang.switch_siblings to be in a particular state or condition\n                  span.DEF.LDOCE_switch_lang.switch_siblings\n                    span.cn_txt 处于〔尤指不好的状态〕\n                  div.EXAMPLE\n                    a.speaker.exafile.fa.fa-volume-up\n                    span.english.LDOCE_switch_lang.switch_children Many families are forced to .\n                a\n                div.newline.Sense#go__15\n                  span.LDOCE5pp_sensefold\n",
+  "truncated": true
+}

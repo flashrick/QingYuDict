@@ -1,0 +1,21 @@
+[package]
+name = "online"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+# 在线词典(以及以后的翻译引擎):统一接口、各家实现、结果的结构化类型。
+# 返回的是数据而不是网页,排版由 render 完成。
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "gzip", "charset", "json", "system-proxy"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+scraper = "0.23"
+async-channel = "2"
+thiserror.workspace = true
+
+[dev-dependencies]
+# 测试里在本机起的假服务器(第 7 阶段 D2)
+tiny_http = "0.12"

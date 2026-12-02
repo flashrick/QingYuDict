@@ -1,0 +1,9 @@
+﻿   Compiling app v0.1.0 (E:\workspace\www\QingYuDict\crates\app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 20.25s
+     Running tests\stage4_ui.rs (target\release\deps\stage4_ui-021f6379ce281abc.exe)
+
+running 1 test
+test stage4_perf ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 30.25s
+

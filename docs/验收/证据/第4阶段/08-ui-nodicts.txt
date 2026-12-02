@@ -1,0 +1,23 @@
+﻿warning: app@0.1.0: 未找到测试词典目录 Z:\no-such-dir,app 里依赖真实词典的测试将被跳过
+warning: realdict@0.1.0: 未找到测试词典目录 Z:\no-such-dir,依赖真实词典的测试将被跳过
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running tests\stage4_ui.rs (target\debug\deps\stage4_ui-6009d0085aabed4e.exe)
+
+running 1 test
+test stage4_normal_mode ... FAILED
+
+failures:
+
+---- stage4_normal_mode stdout ----
+
+thread 'stage4_normal_mode' (24948) panicked at crates\app\tests\ui\mod.rs:34:5:
+找不到测试词典目录 Z:\no-such-dir(用环境变量 QINGYU_TEST_DICTS 指定);第 2 层检查需要真实词典
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    stage4_normal_mode
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.57s
+
+error: test failed, to rerun pass `-p app --test stage4_ui`

@@ -1,0 +1,6 @@
+/* 深色主题下反转白底词典的颜色(设计文档第 7 节;第 5 阶段 G-02)。
+   放在词条框架里、用户覆盖样式之前:由 /style/<词典>.css 在深色主题、且这本词典开了反色时输出。
+   hue-rotate 让反转后的彩色大致保持原来的色相;图片和视频再反转一次,恢复原样。
+   html 设白底:反转后接近黑色,框架里没有内容的部分不会是一块透明的空洞。 */
+html { filter: invert(1) hue-rotate(180deg); background: #fff; }
+img, video, picture, canvas, svg image, object, embed { filter: invert(1) hue-rotate(180deg); }

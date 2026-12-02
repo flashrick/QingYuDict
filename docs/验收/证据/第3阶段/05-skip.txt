@@ -1,0 +1,59 @@
+   Compiling realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+warning: realdict@0.1.0: 未找到测试词典目录 Z:/no-such-dir,依赖真实词典的测试将被跳过
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+     Running unittests src\lib.rs (target\debug\deps\realdict-e9c5f67353c0b7a8.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\index.rs (target\debug\deps\index-d9c44a114d50f114.exe)
+
+running 6 tests
+test c01_prefix ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c02_wildcard ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c03_fuzzy ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c04_syllable_dots ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c05_resource_paths ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c06_cache ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\mdx.rs (target\debug\deps\mdx-5207dd137de6f48d.exe)
+
+running 5 tests
+test b01_headers ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test b02_read_every_entry ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test b03_ldoce_samples ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test b04_format_coverage ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test entry_samples ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\query.rs (target\debug\deps\query-d581b088dbbf4056.exe)
+
+running 15 tests
+test l06_candidates_over_coca_headwords ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q01_direct_hit ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q02_link_is_followed ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q03_body_and_link_both_kept ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q04_lemma_samples ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q05_no_lemma_when_word_exists ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q07_not_found_and_odd_inputs ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q08_parallel_matches_sequential ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q09_cancel ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q10_broken_dict_is_isolated ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q11_suggest ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q12_spelling ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q13_resources ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test titles ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test q06_link_loops_terminate ... ok
+
+test result: ok. 1 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests realdict
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

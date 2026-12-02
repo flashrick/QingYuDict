@@ -1,0 +1,87 @@
+== info
+文件:   D:/Program Files/pack_en/content/LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+类型:   Mdx
+标题:   LDOCE5++ En-Cn V2.15
+版本:   2
+编码:   UTF-8
+词条数: 283110
+内容块: 11590
+  GeneratedByEngineVersion = 2.0
+  RequiredEngineVersion = 2.0
+  Format = Html
+  KeyCaseSensitive = No
+  StripKey = Yes
+  Encrypted = 2
+  RegisterBy = EMail
+  Encoding = UTF-8
+  CreationDate = 2019-1-22
+  Compact = Yes
+  Compat = Yes
+  Left2Right = Yes
+  DataSourceFormat = 106
+== lookup went (metadata lines only)
+[打开 370.1µs / 索引构建 268.3ms / 244841 个词头]
+── went (块 11299 偏移 46365 长度 3189,156.7µs)
+── went (块 11299 偏移 49554 长度 13,173.1µs)
+→ 跳转到 go
+── go (块 4199 偏移 0 长度 639657,1.2ms)
+== prefix appl
+[打开 276.5µs / 索引加载 180.4µs / 244841 个词头]
+applaud
+applaudable
+applaudably
+applauded
+applauder
+applauders
+applauding
+applauds
+applause
+applauses
+apple
+apple macintosh
+apple polisher
+apple-macintosh
+apple-polisher
+apple-polishing
+applemacintosh
+applepolisher
+apples
+appleseed, johnny
+[20 个,60.9µs]
+== wild c?t
+[打开 260.9µs / 索引加载 162.6µs / 244841 个词头]
+cat
+cbt
+cdt
+cgt
+cot
+crt
+cut
+cwt
+[8 个,125.6µs]
+== fuzzy recieve 2
+[打开 261.5µs / 索引加载 161.5µs / 244841 个词头]
+receive
+relieve
+reeve
+recede
+recipe
+recite
+relive
+revive
+believe
+relieved
+[10 个,3.7ms]
+== bench
+打开文件(读头部和块目录): 260.90µs
+构建索引: 280.41ms,索引文件 12.1 MB
+加载索引(内存映射): 70.60µs,244841 个词头
+精确查找 2007 次: 共 4.46ms,平均 2.22µs
+查找+读取内容 500 次(冷缓存起步): 共 39.88ms,平均 79.77µs,1557 KB
+前缀联想(取 20 条)500 次: 平均 4.85µs(9691 条)
+编辑距离 1 建议 100 次: 平均 586.69µs
+编辑距离 2 建议 50 次: 平均 5.29ms
+缓存占用: 25.2 MB;命中词条 2356
+== check
+读出 283110 个关键字(声明 283110),36.16ms
+读取全部词条: 1.47s,失败 0,空内容 0

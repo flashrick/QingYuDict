@@ -1,0 +1,360 @@
+{
+  "startup": {
+    "main_ms": 19.3,
+    "window_ms": 870.8,
+    "dicts_ready_ms": 906.4,
+    "welcome_ready_ms": 947.8
+  },
+  "queries": [
+    {
+      "query": 10,
+      "word": "go",
+      "record": true,
+      "started_ms": 5448.7,
+      "result_ms": 5462.3,
+      "ready_ms": 5708.3,
+      "cancelled": false
+    },
+    {
+      "query": 11,
+      "word": "went",
+      "record": true,
+      "started_ms": 5885.2,
+      "result_ms": 5895.3,
+      "ready_ms": 6157.6,
+      "cancelled": false
+    },
+    {
+      "query": 12,
+      "word": "go",
+      "record": true,
+      "started_ms": 6317.0,
+      "result_ms": 6327.0,
+      "ready_ms": 6567.6,
+      "cancelled": false
+    },
+    {
+      "query": 13,
+      "word": "went",
+      "record": true,
+      "started_ms": 6720.6,
+      "result_ms": 6731.1,
+      "ready_ms": 7014.0,
+      "cancelled": false
+    },
+    {
+      "query": 14,
+      "word": "go",
+      "record": true,
+      "started_ms": 7174.8,
+      "result_ms": 7193.6,
+      "ready_ms": 7432.5,
+      "cancelled": false
+    },
+    {
+      "query": 15,
+      "word": "went",
+      "record": true,
+      "started_ms": 7594.6,
+      "result_ms": 7604.3,
+      "ready_ms": 7840.1,
+      "cancelled": false
+    },
+    {
+      "query": 16,
+      "word": "go",
+      "record": true,
+      "started_ms": 8002.5,
+      "result_ms": 8016.2,
+      "ready_ms": 8253.7,
+      "cancelled": false
+    },
+    {
+      "query": 17,
+      "word": "went",
+      "record": true,
+      "started_ms": 8406.1,
+      "result_ms": 8415.6,
+      "ready_ms": 8643.9,
+      "cancelled": false
+    },
+    {
+      "query": 18,
+      "word": "go",
+      "record": true,
+      "started_ms": 8813.6,
+      "result_ms": 8823.1,
+      "ready_ms": 9087.4,
+      "cancelled": false
+    },
+    {
+      "query": 19,
+      "word": "went",
+      "record": true,
+      "started_ms": 9250.2,
+      "result_ms": 9260.2,
+      "ready_ms": 9505.5,
+      "cancelled": false
+    },
+    {
+      "query": 20,
+      "word": "go",
+      "record": true,
+      "started_ms": 9657.8,
+      "result_ms": 9672.9,
+      "ready_ms": 9920.4,
+      "cancelled": false
+    },
+    {
+      "query": 21,
+      "word": "went",
+      "record": true,
+      "started_ms": 10095.7,
+      "result_ms": 10104.8,
+      "ready_ms": 10422.9,
+      "cancelled": false
+    },
+    {
+      "query": 22,
+      "word": "apple",
+      "record": true,
+      "started_ms": 10660.2,
+      "result_ms": 10679.6,
+      "ready_ms": 10755.2,
+      "cancelled": false
+    },
+    {
+      "query": 23,
+      "word": "banana",
+      "record": true,
+      "started_ms": 10903.3,
+      "result_ms": 10914.2,
+      "ready_ms": 10975.6,
+      "cancelled": false
+    },
+    {
+      "query": 24,
+      "word": "computer",
+      "record": true,
+      "started_ms": 11137.5,
+      "result_ms": 11146.2,
+      "ready_ms": 11242.2,
+      "cancelled": false
+    },
+    {
+      "query": 25,
+      "word": "dictionary",
+      "record": true,
+      "started_ms": 11403.6,
+      "result_ms": 11415.7,
+      "ready_ms": 11497.6,
+      "cancelled": false
+    },
+    {
+      "query": 26,
+      "word": "elephant",
+      "record": true,
+      "started_ms": 11668.5,
+      "result_ms": 11670.0,
+      "ready_ms": 11738.7,
+      "cancelled": false
+    },
+    {
+      "query": 27,
+      "word": "family",
+      "record": true,
+      "started_ms": 11889.0,
+      "result_ms": 11900.5,
+      "ready_ms": 12017.9,
+      "cancelled": false
+    },
+    {
+      "query": 28,
+      "word": "government",
+      "record": true,
+      "started_ms": 12210.0,
+      "result_ms": 12212.3,
+      "ready_ms": 12317.0,
+      "cancelled": false
+    },
+    {
+      "query": 29,
+      "word": "house",
+      "record": true,
+      "started_ms": 12494.7,
+      "result_ms": 12508.6,
+      "ready_ms": 12673.5,
+      "cancelled": false
+    },
+    {
+      "query": 30,
+      "word": "information",
+      "record": true,
+      "started_ms": 12837.7,
+      "result_ms": 12847.3,
+      "ready_ms": 12946.0,
+      "cancelled": false
+    },
+    {
+      "query": 31,
+      "word": "journey",
+      "record": true,
+      "started_ms": 13105.3,
+      "result_ms": 13115.3,
+      "ready_ms": 13193.8,
+      "cancelled": false
+    },
+    {
+      "query": 32,
+      "word": "knowledge",
+      "record": true,
+      "started_ms": 13366.6,
+      "result_ms": 13375.4,
+      "ready_ms": 13484.7,
+      "cancelled": false
+    },
+    {
+      "query": 33,
+      "word": "language",
+      "record": true,
+      "started_ms": 13662.7,
+      "result_ms": 13677.3,
+      "ready_ms": 13766.4,
+      "cancelled": false
+    },
+    {
+      "query": 34,
+      "word": "mountain",
+      "record": true,
+      "started_ms": 13939.9,
+      "result_ms": 13952.5,
+      "ready_ms": 14044.1,
+      "cancelled": false
+    },
+    {
+      "query": 35,
+      "word": "network",
+      "record": true,
+      "started_ms": 14192.0,
+      "result_ms": 14205.6,
+      "ready_ms": 14285.1,
+      "cancelled": false
+    },
+    {
+      "query": 36,
+      "word": "ocean",
+      "record": true,
+      "started_ms": 14456.5,
+      "result_ms": 14467.5,
+      "ready_ms": 14542.7,
+      "cancelled": false
+    },
+    {
+      "query": 37,
+      "word": "people",
+      "record": true,
+      "started_ms": 14719.5,
+      "result_ms": 14732.3,
+      "ready_ms": 14879.7,
+      "cancelled": false
+    },
+    {
+      "query": 38,
+      "word": "question",
+      "record": true,
+      "started_ms": 15038.0,
+      "result_ms": 15041.0,
+      "ready_ms": 15204.0,
+      "cancelled": false
+    },
+    {
+      "query": 39,
+      "word": "river",
+      "record": true,
+      "started_ms": 15358.3,
+      "result_ms": 15362.0,
+      "ready_ms": 15457.5,
+      "cancelled": false
+    },
+    {
+      "query": 40,
+      "word": "science",
+      "record": true,
+      "started_ms": 15607.8,
+      "result_ms": 15609.6,
+      "ready_ms": 15706.2,
+      "cancelled": false
+    },
+    {
+      "query": 41,
+      "word": "teacher",
+      "record": true,
+      "started_ms": 15859.2,
+      "result_ms": 15875.8,
+      "ready_ms": 15959.2,
+      "cancelled": false
+    }
+  ],
+  "suggests": [
+    {
+      "text": "appl",
+      "started_ms": 10597.8,
+      "updated_ms": 10603.6,
+      "count": 79
+    },
+    {
+      "text": "bana",
+      "started_ms": 10607.1,
+      "updated_ms": 10607.5,
+      "count": 29
+    },
+    {
+      "text": "comp",
+      "started_ms": 10612.2,
+      "updated_ms": 10612.8,
+      "count": 200
+    },
+    {
+      "text": "dict",
+      "started_ms": 10616.3,
+      "updated_ms": 10616.7,
+      "count": 33
+    },
+    {
+      "text": "elep",
+      "started_ms": 10619.8,
+      "updated_ms": 10620.2,
+      "count": 15
+    },
+    {
+      "text": "fami",
+      "started_ms": 10625.2,
+      "updated_ms": 10625.8,
+      "count": 200
+    },
+    {
+      "text": "gove",
+      "started_ms": 10629.5,
+      "updated_ms": 10630.5,
+      "count": 200
+    },
+    {
+      "text": "hous",
+      "started_ms": 10645.8,
+      "updated_ms": 10646.6,
+      "count": 200
+    },
+    {
+      "text": "info",
+      "started_ms": 10650.2,
+      "updated_ms": 10650.7,
+      "count": 76
+    },
+    {
+      "text": "jour",
+      "started_ms": 10654.0,
+      "updated_ms": 10654.3,
+      "count": 29
+    }
+  ]
+}

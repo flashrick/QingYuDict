@@ -1,0 +1,38 @@
+   Compiling realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+warning: realdict@0.1.0: 未找到测试词典目录 Z:/no-such-dir,依赖真实词典的测试将被跳过
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s
+     Running unittests src\lib.rs (target\debug\deps\realdict-58b6ec8d4c5173e2.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\index.rs (target\debug\deps\index-f2a9c5a111198143.exe)
+
+running 6 tests
+test c01_prefix ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c02_wildcard ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c03_fuzzy ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c04_syllable_dots ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c05_resource_paths ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test c06_cache ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\mdx.rs (target\debug\deps\mdx-f26e3c76dfcca3a4.exe)
+
+running 5 tests
+test b01_headers ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test b02_read_every_entry ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test b03_ldoce_samples ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test b04_format_coverage ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+test entry_samples ... ignored, 未找到测试词典目录(QINGYU_TEST_DICTS)
+
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests realdict
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,318 @@
+{
+  "api": 1,
+  "pid": 28764,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\25304-stage4-test\\cache\\webview"
+  },
+  "devtools": {
+    "port": 6558
+  },
+  "window": {
+    "hwnd": 3804020,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "minimized": false,
+    "maximized": false,
+    "active": false
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": "banana"
+  },
+  "candidates": {
+    "count": 21,
+    "selected": 0,
+    "items": [
+      "banana",
+      "banana oil",
+      "banana peel",
+      "banana peels",
+      "banana republic",
+      "banana republic.",
+      "banana republics",
+      "banana skin",
+      "banana skins",
+      "banana split",
+      "banana splits",
+      "banana-peel",
+      "banana-republic",
+      "banana-skin",
+      "banana-skins",
+      "banana-split",
+      "bananapeel",
+      "bananarepublic",
+      "bananas",
+      "bananaskin",
+      "bananasplit"
+    ]
+  },
+  "current": {
+    "word": "banana",
+    "query": 13,
+    "page_url": "http://dict.localhost/page/13",
+    "page_ready": true,
+    "tabs": [
+      {
+        "key": 0,
+        "title": "LDOCE5++ En-Cn V2.15",
+        "loading": false
+      },
+      {
+        "key": 2,
+        "title": "21世纪英汉汉英双向词典",
+        "loading": false
+      }
+    ],
+    "active_tab": 0
+  },
+  "history": {
+    "items": [
+      "went",
+      "travel",
+      "apple",
+      "recieve",
+      "receive",
+      "apple",
+      "banana",
+      "cherry"
+    ],
+    "index": 6,
+    "can_back": true,
+    "can_forward": true
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": null,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 11,
+    "name": "11 沙丘橙",
+    "custom": false
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": false,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [],
+  "external_links": [
+    "https://example.com/qy-w12"
+  ],
+  "options": {
+    "open_external": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 19.7,
+      "window_ms": 891.0,
+      "dicts_ready_ms": 919.0,
+      "welcome_ready_ms": 949.3
+    },
+    "queries": [
+      {
+        "query": 1,
+        "word": "went",
+        "record": true,
+        "started_ms": 1181.6,
+        "result_ms": 1197.2,
+        "ready_ms": 1539.4,
+        "cancelled": false
+      },
+      {
+        "query": 2,
+        "word": "past",
+        "record": true,
+        "started_ms": 2610.2,
+        "result_ms": 2616.3,
+        "ready_ms": 2786.7,
+        "cancelled": false
+      },
+      {
+        "query": 3,
+        "word": "went",
+        "record": false,
+        "started_ms": 2946.0,
+        "result_ms": 2955.2,
+        "ready_ms": 3188.4,
+        "cancelled": false
+      },
+      {
+        "query": 4,
+        "word": "travel",
+        "record": true,
+        "started_ms": 3386.3,
+        "result_ms": 3392.8,
+        "ready_ms": 3498.2,
+        "cancelled": false
+      },
+      {
+        "query": 5,
+        "word": "apple",
+        "record": true,
+        "started_ms": 3676.4,
+        "result_ms": 3683.8,
+        "ready_ms": 3750.3,
+        "cancelled": false
+      },
+      {
+        "query": 6,
+        "word": "recieve",
+        "record": true,
+        "started_ms": 3926.9,
+        "result_ms": 3948.4,
+        "ready_ms": 3971.1,
+        "cancelled": false
+      },
+      {
+        "query": 7,
+        "word": "receive",
+        "record": true,
+        "started_ms": 4131.2,
+        "result_ms": 4146.6,
+        "ready_ms": 4280.3,
+        "cancelled": false
+      },
+      {
+        "query": 8,
+        "word": "apple",
+        "record": true,
+        "started_ms": 4461.5,
+        "result_ms": 4463.7,
+        "ready_ms": 4537.3,
+        "cancelled": false
+      },
+      {
+        "query": 9,
+        "word": "banana",
+        "record": true,
+        "started_ms": 4678.3,
+        "result_ms": 4692.3,
+        "ready_ms": 4752.8,
+        "cancelled": false
+      },
+      {
+        "query": 10,
+        "word": "cherry",
+        "record": true,
+        "started_ms": 4914.2,
+        "result_ms": 4927.4,
+        "ready_ms": 5018.6,
+        "cancelled": false
+      },
+      {
+        "query": 11,
+        "word": "banana",
+        "record": false,
+        "started_ms": 5623.7,
+        "result_ms": 5635.9,
+        "ready_ms": 5693.2,
+        "cancelled": false
+      },
+      {
+        "query": 12,
+        "word": "apple",
+        "record": false,
+        "started_ms": 6250.0,
+        "result_ms": 6258.6,
+        "ready_ms": 6324.2,
+        "cancelled": false
+      },
+      {
+        "query": 13,
+        "word": "banana",
+        "record": false,
+        "started_ms": 6921.9,
+        "result_ms": 6932.6,
+        "ready_ms": 6992.3,
+        "cancelled": false
+      }
+    ],
+    "suggests": [
+      {
+        "text": "appl",
+        "started_ms": 1157.7,
+        "updated_ms": 1159.1,
+        "count": 79
+      }
+    ]
+  },
+  "memory": {
+    "working_set": 124784640,
+    "private_bytes": 166342656
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

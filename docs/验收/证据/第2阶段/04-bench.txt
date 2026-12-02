@@ -1,0 +1,134 @@
+    Finished `bench` profile [optimized + debuginfo] target(s) in 0.35s
+     Running unittests src\lib.rs (target\release\deps\realdict-dd6b2e1033d7ba87.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches\lookup.rs (target\release\deps\lookup-f8713cf3c8268b1d.exe)
+Benchmarking open
+Benchmarking open: Warming up for 1.0000 s
+Benchmarking open: Collecting 100 samples in estimated 3.4329 s (20k iterations)
+Benchmarking open: Analyzing
+open                    time:   [285.66 µs 292.09 µs 299.16 µs]
+                        change: [+79.807% +88.936% +98.294%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+
+Benchmarking slow/build_index
+Benchmarking slow/build_index: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 5.7s.
+Benchmarking slow/build_index: Collecting 10 samples in estimated 5.6730 s (10 iterations)
+Benchmarking slow/build_index: Analyzing
+slow/build_index        time:   [564.63 ms 583.63 ms 601.59 ms]
+                        change: [+11.130% +24.820% +43.120%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+
+Benchmarking load_index
+Benchmarking load_index: Warming up for 1.0000 s
+Benchmarking load_index: Collecting 100 samples in estimated 3.3638 s (45k iterations)
+Benchmarking load_index: Analyzing
+load_index              time:   [77.713 µs 79.490 µs 81.602 µs]
+                        change: [−1.3341% +1.7384% +5.4278%] (p = 0.30 > 0.05)
+                        No change in performance detected.
+Found 10 outliers among 100 measurements (10.00%)
+  2 (2.00%) high mild
+  8 (8.00%) high severe
+
+Benchmarking exact
+Benchmarking exact: Warming up for 1.0000 s
+Benchmarking exact: Collecting 100 samples in estimated 3.0011 s (8.1M iterations)
+Benchmarking exact: Analyzing
+exact                   time:   [360.55 ns 364.45 ns 368.76 ns]
+                        change: [−3.5968% −1.4473% +0.6104%] (p = 0.19 > 0.05)
+                        No change in performance detected.
+Found 3 outliers among 100 measurements (3.00%)
+  1 (1.00%) low mild
+  2 (2.00%) high mild
+
+Benchmarking prefix_20
+Benchmarking prefix_20: Warming up for 1.0000 s
+Benchmarking prefix_20: Collecting 100 samples in estimated 3.0273 s (439k iterations)
+Benchmarking prefix_20: Analyzing
+prefix_20               time:   [7.2811 µs 7.4582 µs 7.6540 µs]
+                        change: [+1.2721% +3.9951% +6.8541%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 9 outliers among 100 measurements (9.00%)
+  3 (3.00%) high mild
+  6 (6.00%) high severe
+
+Benchmarking lookup_read_cold
+Benchmarking lookup_read_cold: Warming up for 1.0000 s
+
+Warning: Unable to complete 100 samples in 3.0s. You may wish to increase target time to 3.2s, enable flat sampling, or reduce sample count to 60.
+Benchmarking lookup_read_cold: Collecting 100 samples in estimated 3.1537 s (5050 iterations)
+Benchmarking lookup_read_cold: Analyzing
+lookup_read_cold        time:   [331.40 µs 338.52 µs 347.23 µs]
+                        change: [−2.9412% +0.2707% +3.6859%] (p = 0.88 > 0.05)
+                        No change in performance detected.
+Found 7 outliers among 100 measurements (7.00%)
+  1 (1.00%) low mild
+  2 (2.00%) high mild
+  4 (4.00%) high severe
+
+Benchmarking fuzzy_d1
+Benchmarking fuzzy_d1: Warming up for 1.0000 s
+Benchmarking fuzzy_d1: Collecting 100 samples in estimated 5.3744 s (10k iterations)
+Benchmarking fuzzy_d1: Analyzing
+fuzzy_d1                time:   [509.73 µs 518.02 µs 526.77 µs]
+                        change: [+6.7649% +9.0766% +11.418%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 8 outliers among 100 measurements (8.00%)
+  3 (3.00%) low mild
+  5 (5.00%) high mild
+
+Benchmarking fuzzy_d2
+Benchmarking fuzzy_d2: Warming up for 1.0000 s
+Benchmarking fuzzy_d2: Collecting 100 samples in estimated 3.0283 s (500 iterations)
+Benchmarking fuzzy_d2: Analyzing
+fuzzy_d2                time:   [6.0257 ms 6.1211 ms 6.2164 ms]
+                        change: [−0.8403% +1.9539% +4.6654%] (p = 0.16 > 0.05)
+                        No change in performance detected.
+Found 6 outliers among 100 measurements (6.00%)
+  3 (3.00%) low mild
+  3 (3.00%) high mild
+
+Benchmarking exact_largest
+Benchmarking exact_largest: Warming up for 1.0000 s
+Benchmarking exact_largest: Collecting 100 samples in estimated 3.0004 s (8.9M iterations)
+Benchmarking exact_largest: Analyzing
+exact_largest           time:   [324.28 ns 329.12 ns 336.04 ns]
+                        change: [−4.8019% −2.7966% −0.7111%] (p = 0.01 < 0.05)
+                        Change within noise threshold.
+Found 7 outliers among 100 measurements (7.00%)
+  1 (1.00%) low severe
+  2 (2.00%) low mild
+  4 (4.00%) high severe
+
+Benchmarking exact_smallest
+Benchmarking exact_smallest: Warming up for 1.0000 s
+Benchmarking exact_smallest: Collecting 100 samples in estimated 3.0000 s (9.4M iterations)
+Benchmarking exact_smallest: Analyzing
+exact_smallest          time:   [309.92 ns 314.43 ns 319.54 ns]
+                        change: [+34.648% +43.650% +53.679%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 4 outliers among 100 measurements (4.00%)
+  1 (1.00%) low mild
+  2 (2.00%) high mild
+  1 (1.00%) high severe
+
+
+词典: 朗文 5++ 244841 个词头 / USE THE RIGHT WORD 5029 个词头;D-08 用词: mistake
+
+编号     项目                                   平均耗时           阈值  结果
+D-01   打开词典                            272.62 µs      5.00 ms  通过
+D-02   首次建索引                           583.63 ms   1000.00 ms  通过
+D-03   加载已有索引                           79.43 µs      2.00 ms  通过
+D-04   精确查找                               368 ns     20.00 µs  通过
+D-05   前缀联想取 20 条                        7.28 µs     50.00 µs  通过
+D-06   查找并读取词条(冷块缓存)                   338.77 µs      1.00 ms  通过
+D-07   拼写建议,距离 1                       520.74 µs      5.00 ms  通过
+D-07   拼写建议,距离 2                         6.12 ms     30.00 ms  通过
+D-08   精确查找 最大/最小词典 332 ns / 312 ns = 1.06 倍(上限 3)  通过
+
+性能阈值: 全部通过

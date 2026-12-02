@@ -1,0 +1,3 @@
+   Compiling dict-core v0.1.0 (E:\workspace\www\QingYuDict\crates\dict-core)
+   Compiling qy-cli v0.1.0 (E:\workspace\www\QingYuDict\tools\qy-cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.29s

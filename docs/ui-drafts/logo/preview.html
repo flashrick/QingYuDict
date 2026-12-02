@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>轻语 · 图标草案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 40px 60px;background:#E6E6E4;color:#222;font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+h1{margin:0 0 4px;font-size:22px}
+p.lead{margin:0 0 8px;color:#555;max-width:980px}
+.rec{margin:16px 0 36px;padding:12px 16px;background:#fff;border-left:3px solid #3B6CF6;max-width:980px}
+section{margin-bottom:48px}
+section>h2{margin:0 0 4px;font-size:18px}
+section>p{margin:0 0 14px;color:#444;max-width:980px;font-size:13px}
+.row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.panel{padding:14px 16px 10px;border-radius:6px}
+.panel .t{font-size:11px;margin-bottom:10px;opacity:.75}
+.sizes{display:flex;align-items:flex-end;gap:18px}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sizes figcaption{font:10px/1 Consolas,monospace;opacity:.7}
+.sizes img{display:block}
+.px{display:flex;align-items:flex-end;gap:16px}
+canvas{image-rendering:pixelated;display:block}
+.label{font-size:12px;color:#555;margin:4px 0 6px}
+</style>
+</head>
+<body>
+<h1>轻语 · 图标草案</h1>
+<p class="lead">三个方案,每个方案有:主图标(256 网格,用于 32 像素以上)、16 像素简化版、托盘用的单色版(深色任务栏用白色,浅色任务栏用深色,共两个)。推荐的 B 另有 20、24 像素网格的版本(彩色和托盘单色都有),对应 125%、150% 缩放下的托盘和小图标;A、C 若被选中也要补这两档。颜色只用晴空蓝的强调色 <code>#3B6CF6</code>、白色,以及单色版的深色 <code>#1C1D21</code>。</p>
+<p class="lead">注意:浏览器按 CSS 像素显示,在 150% 缩放的屏幕上,“16”实际是 24 个物理像素,会比真实效果清楚。每个方案最后一行“真实像素”是把图标画进 16×16(和 24×24)的画布再放大 4 倍,看到的才是任务栏和托盘里的真实效果。</p>
+<div class="rec"><b>推荐:B · 划词。</b>它画的是本程序的核心动作(选中一个词并查它),与“词典”“取词”直接相关;全部是对齐像素网格的矩形,16 像素下最锐利;托盘里的邻居多是气泡、云、盾牌、喇叭,它不会和它们混淆。A 在托盘里像聊天软件,还可能被看成放大镜;C 好看但要靠解释才能和词典联系起来。</div>
+<div id="out"></div>
+<script>
+const SVG = {"logo-a-16": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <rect width=\"16\" height=\"16\" rx=\"3.5\" fill=\"#3B6CF6\"/>\n  <circle cx=\"7.5\" cy=\"7.25\" r=\"3.75\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\"/>\n  <path d=\"M9.4 10.4 Q10.6 12.4 13 12.6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n</svg>", "logo-a-tray-dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <circle cx=\"7\" cy=\"7\" r=\"5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\"/>\n  <path d=\"M9.6 11.2 Q11.4 14 15 14.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n</svg>", "logo-a-tray-light": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <circle cx=\"7\" cy=\"7\" r=\"5\" fill=\"none\" stroke=\"#1C1D21\" stroke-width=\"2\"/>\n  <path d=\"M9.6 11.2 Q11.4 14 15 14.2\" fill=\"none\" stroke=\"#1C1D21\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n</svg>", "logo-a": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\">\n  <rect width=\"256\" height=\"256\" rx=\"56\" fill=\"#3B6CF6\"/>\n  <circle cx=\"122\" cy=\"118\" r=\"62\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"28\"/>\n  <path d=\"M150 170 Q170 196 206 200\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"28\" stroke-linecap=\"round\"/>\n</svg>", "logo-b-16": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <rect width=\"16\" height=\"16\" rx=\"3.5\" fill=\"#3B6CF6\"/>\n  <rect x=\"3\" y=\"3\" width=\"10\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"3\" y=\"7\" width=\"2\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"6\" y=\"6\" width=\"7\" height=\"4\" fill=\"#FFFFFF\"/>\n  <rect x=\"3\" y=\"11\" width=\"7\" height=\"2\" fill=\"#FFFFFF\"/>\n</svg>", "logo-b-20": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n  <rect width=\"20\" height=\"20\" rx=\"4.5\" fill=\"#3B6CF6\"/>\n  <rect x=\"4\" y=\"4\" width=\"12\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"4\" y=\"9\" width=\"2\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"8\" y=\"8\" width=\"8\" height=\"4\" fill=\"#FFFFFF\"/>\n  <rect x=\"4\" y=\"14\" width=\"8\" height=\"2\" fill=\"#FFFFFF\"/>\n</svg>", "logo-b-24": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\n  <rect width=\"24\" height=\"24\" rx=\"5\" fill=\"#3B6CF6\"/>\n  <rect x=\"5\" y=\"5\" width=\"14\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"5\" y=\"11\" width=\"3\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"10\" y=\"9\" width=\"9\" height=\"6\" rx=\"0.5\" fill=\"#FFFFFF\"/>\n  <rect x=\"5\" y=\"17\" width=\"10\" height=\"2\" fill=\"#FFFFFF\"/>\n</svg>", "logo-b-tray-dark-20": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n  <rect x=\"1\" y=\"3\" width=\"18\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"1\" y=\"9\" width=\"4\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"7\" y=\"7\" width=\"12\" height=\"6\" fill=\"#FFFFFF\"/>\n  <rect x=\"1\" y=\"15\" width=\"12\" height=\"2\" fill=\"#FFFFFF\"/>\n</svg>", "logo-b-tray-dark-24": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\n  <rect x=\"2\" y=\"4\" width=\"20\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"2\" y=\"11\" width=\"4\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"8\" y=\"9\" width=\"14\" height=\"6\" fill=\"#FFFFFF\"/>\n  <rect x=\"2\" y=\"18\" width=\"14\" height=\"2\" fill=\"#FFFFFF\"/>\n</svg>", "logo-b-tray-dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <rect x=\"1\" y=\"2\" width=\"14\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"1\" y=\"7\" width=\"3\" height=\"2\" fill=\"#FFFFFF\"/>\n  <rect x=\"6\" y=\"6\" width=\"9\" height=\"4\" fill=\"#FFFFFF\"/>\n  <rect x=\"1\" y=\"12\" width=\"10\" height=\"2\" fill=\"#FFFFFF\"/>\n</svg>", "logo-b-tray-light-20": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\">\n  <rect x=\"1\" y=\"3\" width=\"18\" height=\"2\" fill=\"#1C1D21\"/>\n  <rect x=\"1\" y=\"9\" width=\"4\" height=\"2\" fill=\"#1C1D21\"/>\n  <rect x=\"7\" y=\"7\" width=\"12\" height=\"6\" fill=\"#1C1D21\"/>\n  <rect x=\"1\" y=\"15\" width=\"12\" height=\"2\" fill=\"#1C1D21\"/>\n</svg>", "logo-b-tray-light-24": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\n  <rect x=\"2\" y=\"4\" width=\"20\" height=\"2\" fill=\"#1C1D21\"/>\n  <rect x=\"2\" y=\"11\" width=\"4\" height=\"2\" fill=\"#1C1D21\"/>\n  <rect x=\"8\" y=\"9\" width=\"14\" height=\"6\" fill=\"#1C1D21\"/>\n  <rect x=\"2\" y=\"18\" width=\"14\" height=\"2\" fill=\"#1C1D21\"/>\n</svg>", "logo-b-tray-light": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <rect x=\"1\" y=\"2\" width=\"14\" height=\"2\" fill=\"#1C1D21\"/>\n  <rect x=\"1\" y=\"7\" width=\"3\" height=\"2\" fill=\"#1C1D21\"/>\n  <rect x=\"6\" y=\"6\" width=\"9\" height=\"4\" fill=\"#1C1D21\"/>\n  <rect x=\"1\" y=\"12\" width=\"10\" height=\"2\" fill=\"#1C1D21\"/>\n</svg>", "logo-b": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\">\n  <rect width=\"256\" height=\"256\" rx=\"56\" fill=\"#3B6CF6\"/>\n  <rect x=\"56\" y=\"64\" width=\"144\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\"/>\n  <rect x=\"56\" y=\"116\" width=\"40\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\"/>\n  <rect x=\"112\" y=\"100\" width=\"88\" height=\"56\" rx=\"12\" fill=\"#FFFFFF\"/>\n  <rect x=\"56\" y=\"168\" width=\"104\" height=\"24\" rx=\"12\" fill=\"#FFFFFF\"/>\n</svg>", "logo-c-16": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <rect width=\"16\" height=\"16\" rx=\"3.5\" fill=\"#3B6CF6\"/>\n  <path d=\"M3 13 C3 7.5 7.5 3 13 3 C13 8.5 8.5 13 3 13 Z\" fill=\"#FFFFFF\"/>\n  <path d=\"M5 11 L9.5 6.5\" fill=\"none\" stroke=\"#3B6CF6\" stroke-width=\"1.25\" stroke-linecap=\"round\"/>\n</svg>", "logo-c-tray-dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <defs><mask id=\"m\"><rect width=\"16\" height=\"16\" fill=\"#fff\"/><path d=\"M3.5 12.5 L10 6\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></mask></defs>\n  <path d=\"M1.5 14.5 C1.5 7 7 1.5 14.5 1.5 C14.5 9 9 14.5 1.5 14.5 Z\" fill=\"#FFFFFF\" mask=\"url(#m)\"/>\n</svg>", "logo-c-tray-light": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n  <defs><mask id=\"m\"><rect width=\"16\" height=\"16\" fill=\"#fff\"/><path d=\"M3.5 12.5 L10 6\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></mask></defs>\n  <path d=\"M1.5 14.5 C1.5 7 7 1.5 14.5 1.5 C14.5 9 9 14.5 1.5 14.5 Z\" fill=\"#1C1D21\" mask=\"url(#m)\"/>\n</svg>", "logo-c": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\">\n  <rect width=\"256\" height=\"256\" rx=\"56\" fill=\"#3B6CF6\"/>\n  <path d=\"M64 192 C64 112 112 64 192 64 C192 144 144 192 64 192 Z\" fill=\"#FFFFFF\"/>\n  <path d=\"M84 172 L156 100\" fill=\"none\" stroke=\"#3B6CF6\" stroke-width=\"12\" stroke-linecap=\"round\"/>\n  <path d=\"M46 210 L64 192\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"14\" stroke-linecap=\"round\"/>\n</svg>"};
+const CONCEPTS = [{"id": "a", "name": "A · 语泡", "why": "一个圆环,右下方一笔向右收住的尾巴:既是“语”的对话气泡,也是 QingYu 的 Q。线条粗、形状少,16 像素下仍然清楚。缺点有两个:托盘里聊天软件(微信、QQ、Teams)的图标多是气泡,容易认错;圆环加右下方的一笔,缩小后有被看成放大镜(搜索)的风险,这正是要避开的“书加放大镜”一类俗套。"}, {"id": "b", "name": "B · 划词", "why": "三行文字,中间一行有一个词被选中。它画的就是本程序最核心的动作:选中一个词,查它(主窗口查词、Ctrl+C+C 取词都是这样)。全部由横平竖直的矩形组成,16 像素版本每条边都落在整像素上,是三个方案里小尺寸最锐利的。气质上接近 Linear 风的克制。缺点:单看图形偏抽象,可能被当成“文档/笔记”类图标;需要靠蓝底和“被选中的那个块”建立辨识度。"}, {"id": "c", "name": "C · 一叶", "why": "一片叶子。“叶”与“页”同音,一片叶子即一页纸;叶子又轻,对应“轻语”的“轻”。造型只有一个杏仁形和一条叶脉,安静、不俗。缺点:叶子常见于环保、健康、记账类应用,和“词典”的关联要靠解释;带叶柄的主图标也容易被看成羽毛笔(写作类应用);16 像素下叶脉只剩一像素多,在托盘里接近一个实心叶形,但轮廓仍可辨认。"}];
+const url = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+const BG = [["浅色背景", "#FFFFFF", "#222"], ["深色任务栏 #202020", "#202020", "#ddd"], ["浅色任务栏 #F3F3F3", "#F3F3F3", "#222"]];
+const SIZES = [16, 20, 24, 32, 48, 256];
+function el(tag, attrs, ...kids) { const e = document.createElement(tag); Object.assign(e, attrs || {}); for (const k of kids) e.append(k); return e; }
+function sizesPanel(title, bg, fg, pick, sizes) {
+  const p = el("div", {className: "panel"}); p.style.background = bg; p.style.color = fg;
+  p.append(el("div", {className: "t", textContent: title}));
+  const s = el("div", {className: "sizes"});
+  for (const n of sizes) {
+    const img = el("img", {src: url(pick(n)), width: n, height: n, alt: ""});
+    s.append(el("figure", {}, img, el("figcaption", {textContent: n})));
+  }
+  p.append(s); return p;
+}
+function pixelPanel(title, bg, fg, items) {
+  const p = el("div", {className: "panel"}); p.style.background = bg; p.style.color = fg;
+  p.append(el("div", {className: "t", textContent: title}));
+  const row = el("div", {className: "px"});
+  for (const [svg, n] of items) {
+    const c = el("canvas", {width: n, height: n}); c.style.width = (n * 4) + "px"; c.style.height = (n * 4) + "px";
+    const ctx = c.getContext("2d"); ctx.fillStyle = bg; ctx.fillRect(0, 0, n, n);
+    const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, n, n); img.src = url(svg);
+    row.append(el("figure", {style: "margin:0"}, c, el("figcaption", {textContent: n + "×" + n, style: "font:10px Consolas;opacity:.7;margin-top:4px"})));
+  }
+  p.append(row); return p;
+}
+const out = document.getElementById("out");
+for (const c of CONCEPTS) {
+  const main = SVG["logo-" + c.id], small = SVG["logo-" + c.id + "-16"];
+  const trayD = SVG["logo-" + c.id + "-tray-dark"], trayL = SVG["logo-" + c.id + "-tray-light"];
+  const v = (base, n) => SVG[base + "-" + n];
+  const pick = n => v("logo-" + c.id, n) || (n <= 20 ? small : main);
+  const tD = n => v("logo-" + c.id + "-tray-dark", n) || trayD;
+  const tL = n => v("logo-" + c.id + "-tray-light", n) || trayL;
+  const sec = el("section", {}, el("h2", {textContent: c.name}), el("p", {textContent: c.why}));
+  sec.append(el("div", {className: "label", textContent: "彩色图标(16、20、24 用对齐像素网格的简化版,没有 20、24 专用版的用 16 版或主图标缩放;32 以上用主图标)"}));
+  const r1 = el("div", {className: "row"});
+  for (const [t, bg, fg] of BG) r1.append(sizesPanel(t, bg, fg, pick, SIZES));
+  sec.append(r1);
+  sec.append(el("div", {className: "label", textContent: "托盘单色版(深色任务栏用白色,浅色任务栏用深色)"}));
+  const r2 = el("div", {className: "row"});
+  r2.append(sizesPanel("深色任务栏 #202020", "#202020", "#ddd", tD, [16, 20, 24, 32]));
+  r2.append(sizesPanel("浅色任务栏 #F3F3F3", "#F3F3F3", "#222", tL, [16, 20, 24, 32]));
+  r2.append(sizesPanel("彩色版放在任务栏上(深 / 浅)", "#202020", "#ddd", pick, [16, 20, 24]));
+  r2.append(sizesPanel("", "#F3F3F3", "#222", pick, [16, 20, 24]));
+  sec.append(r2);
+  sec.append(el("div", {className: "label", textContent: "真实像素(画进 16×16、24×24 的画布后放大 4 倍;24 对应 150% 缩放下的托盘)"}));
+  const r3 = el("div", {className: "row"});
+  r3.append(pixelPanel("彩色 · 浅色背景", "#FFFFFF", "#222", [[pick(16), 16], [pick(24), 24]]));
+  r3.append(pixelPanel("单色 · 深色任务栏", "#202020", "#ddd", [[tD(16), 16], [tD(24), 24]]));
+  r3.append(pixelPanel("单色 · 浅色任务栏", "#F3F3F3", "#222", [[tL(16), 16], [tL(24), 24]]));
+  r3.append(pixelPanel("彩色 · 深色任务栏", "#202020", "#ddd", [[pick(16), 16], [pick(24), 24]]));
+  sec.append(r3);
+  out.append(sec);
+}
+</script>
+</body>
+</html>

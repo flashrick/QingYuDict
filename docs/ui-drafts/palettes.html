@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>轻语 · 风格与配色草图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 40px 60px;background:#DCDCDA;color:#222;font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+h2.page{margin:0 0 4px;font-size:22px}
+p.lead{margin:0 0 28px;color:#555}
+section{margin-bottom:44px}
+section>h3{margin:0;font-size:17px}
+section>p{margin:2px 0 16px;color:#555;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(620px,1fr));gap:30px 28px}
+figure{margin:0;width:620px}
+figcaption{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.num{font:700 22px/1 "Segoe UI",sans-serif;color:#111}
+.nm{font-size:13px;color:#333}
+.sw{display:flex;gap:14px;margin-top:8px;font:11px/1 Consolas,monospace;color:#444}
+.sw span{display:flex;align-items:center;gap:5px}
+.sw i{width:14px;height:14px;border:1px solid rgba(0,0,0,.25);display:inline-block}
+
+/* ---------- 通用窗口骨架 ---------- */
+.win{width:620px;height:390px;display:flex;flex-direction:column;background:var(--sb);color:var(--st);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:12px;line-height:1.5}
+.tb{height:32px;display:flex;align-items:center;padding:0 12px;gap:10px;color:var(--sm);flex:none}
+.tb .ttl{color:var(--st)}
+.tb .sp{flex:1}
+.tb .ctl{letter-spacing:12px;font-size:11px}
+.body{flex:1;display:flex;min-height:0}
+.side{width:176px;flex:none;display:flex;flex-direction:column;padding:8px}
+.search{height:28px;display:flex;align-items:center;padding:0 8px;border:1px solid var(--sl);color:var(--st)}
+.cands{list-style:none;margin:8px 0 0;padding:0}
+.cands li{padding:4px 8px;color:var(--sm);white-space:nowrap}
+.cands li.on{color:var(--st)}
+.paper{flex:1;background:var(--pb);color:var(--pt);display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:14px;padding:8px 24px;color:var(--pm);border-bottom:1px solid var(--pl);flex:none}
+.tabs .on{color:var(--pt)}
+.entry{padding:16px 24px;overflow:hidden}
+.entry h1{margin:0;font-size:30px;line-height:1.15}
+.ph{color:var(--pm);margin:4px 0 10px}
+.pos{color:var(--pa);margin-left:8px}
+.entry ol{margin:0;padding-left:18px}
+.entry li{margin-bottom:4px}
+.entry li em{display:block;color:var(--pm);font-style:normal}
+.ex{margin:10px 0;padding-left:10px;border-left:2px solid var(--pa);color:var(--pm)}
+.sec{margin-top:14px;padding-top:10px;border-top:1px solid var(--pl);font-size:11px;color:var(--pm)}
+
+/* ---------- 1 瑞士排版 ---------- */
+.s1{font-family:"Helvetica Neue",Helvetica,Arial,"Microsoft YaHei UI",sans-serif}
+.s1 .tb{border-bottom:2px solid var(--sl)}
+.s1 .tb .ttl{font-weight:800;letter-spacing:.02em}
+.s1 .side{border-right:2px solid var(--sl);padding:0}
+.s1 .search{border:0;border-bottom:2px solid var(--sl);height:34px;padding:0 12px;font-weight:700}
+.s1 .cands{margin:0}
+.s1 .cands li{padding:5px 12px}
+.s1 .cands li.on{background:var(--ac);color:var(--oa);font-weight:700}
+.s1 .tabs{font-size:10px;font-weight:700;letter-spacing:.08em;border-bottom:2px solid var(--pl);padding:9px 24px}
+.s1 .entry h1{font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.s1 .ph{margin-top:8px}
+.s1 .pos{font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.08em}
+.s1 .entry li::marker{font-weight:800;color:var(--pa)}
+.s1 .ex{border-left-width:4px}
+.s1 .sec{border-top:2px solid var(--pl);font-weight:700;letter-spacing:.08em}
+
+/* ---------- 2 日式留白 ---------- */
+.s2{font-family:"Yu Gothic UI","Microsoft YaHei UI Light","Microsoft YaHei UI",sans-serif;font-weight:300}
+.s2 .tb{height:38px;padding:0 18px}
+.s2 .tb .ttl{letter-spacing:.5em;font-size:11px}
+.s2 .side{padding:6px 14px}
+.s2 .search{border:0;border-bottom:1px solid var(--sl);padding:0 6px}
+.s2 .cands{margin-top:12px}
+.s2 .cands li{padding:6px 6px 6px 20px;letter-spacing:.03em}
+.s2 .cands li.on{padding-left:6px}
+.s2 .cands li.on::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--ac);margin:0 10px 2px 0;vertical-align:middle}
+.s2 .tabs{border-bottom:0;padding:14px 36px 0;gap:24px;font-size:11px;letter-spacing:.08em}
+.s2 .tabs .on{border-bottom:1px solid var(--pa);padding-bottom:4px}
+.s2 .entry{padding:16px 36px;line-height:1.7}
+.s2 .entry h1{font-family:Georgia,"Yu Mincho","Songti SC",SimSun,serif;font-weight:400;font-size:34px;letter-spacing:.04em}
+.s2 .ph{margin:6px 0 14px;letter-spacing:.04em}
+.s2 .ex{border-left-width:1px;padding-left:14px}
+.s2 .sec{letter-spacing:.2em}
+
+/* ---------- 3 Linear 风 ---------- */
+.s3{font-family:Inter,"Segoe UI Variable","Segoe UI","Microsoft YaHei UI",sans-serif;border-radius:10px}
+.s3 .tb .ttl{font-weight:600}
+.s3 .side{padding:2px 8px 8px}
+.s3 .search{border-radius:6px;background:color-mix(in srgb,var(--st) 6%,transparent);justify-content:space-between}
+.s3 .search::after{content:"Ctrl K";font-size:10px;color:var(--sm);border:1px solid var(--sl);border-radius:4px;padding:0 4px}
+.s3 .cands li{border-radius:6px;margin-bottom:1px}
+.s3 .cands li.on{background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:500}
+.s3 .paper{margin:0 6px 6px 0;border:1px solid var(--pl);border-radius:8px}
+.s3 .tabs{gap:4px;padding:8px 18px}
+.s3 .tabs span{padding:2px 8px;border-radius:5px}
+.s3 .tabs .on{background:color-mix(in srgb,var(--pt) 9%,transparent);font-weight:500}
+.s3 .entry h1{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.s3 .pos{background:color-mix(in srgb,var(--pa) 15%,transparent);padding:1px 6px;border-radius:4px;font-size:11px}
+.s3 .ex{border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--pt) 4%,transparent);padding:6px 10px}
+
+/* ---------- 4 德式功能主义 ---------- */
+.s4{font-family:Bahnschrift,"DIN Alternate","Segoe UI","Microsoft YaHei UI",sans-serif;border-radius:4px}
+.s4 .tb{border-bottom:1px solid var(--sl)}
+.s4 .tb .ttl{font-size:10px;letter-spacing:.24em}
+.s4 .tb .ttl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px}
+.s4 .side{border-right:1px solid var(--sl);padding:10px 0 0}
+.s4 .search{border-radius:14px;margin:0 10px;padding:0 12px}
+.s4 .cands{margin-top:10px;border-top:1px solid var(--sl)}
+.s4 .cands li{border-bottom:1px solid var(--sl);padding:5px 14px}
+.s4 .cands li.on{font-weight:600}
+.s4 .cands li.on::after{content:"";float:right;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-top:6px}
+.s4 .tabs{gap:0;padding:10px 24px}
+.s4 .tabs span{border:1px solid var(--pl);padding:2px 12px;margin-left:-1px;font-size:11px}
+.s4 .tabs .on{background:var(--pt);color:var(--pb);border-color:var(--pt)}
+.s4 .entry h1{font-size:30px;font-weight:500;letter-spacing:.01em}
+.s4 .pos{text-transform:uppercase;font-size:10px;letter-spacing:.14em}
+.s4 .sec{letter-spacing:.2em}
+
+/* ---------- 5 可爱风 ---------- */
+.s5{font-family:Nunito,Quicksand,"Segoe UI","Microsoft YaHei UI",sans-serif;font-weight:500;border-radius:16px}
+.s5 .tb{height:36px}
+.s5 .tb .ttl{font-weight:800}
+.s5 .tb .ttl::before{content:"✿";color:var(--ac);margin-right:6px}
+.s5 .side{padding:0 8px 8px}
+.s5 .search{border-radius:14px;background:var(--pb);color:var(--pt);padding:0 12px}
+.s5 .cands li{border-radius:12px;padding:4px 12px;margin-bottom:2px}
+.s5 .cands li.on{background:var(--ac);color:var(--oa);font-weight:700}
+.s5 .paper{margin:0 8px 8px 0;border:2px solid var(--pl);border-radius:14px}
+.s5 .tabs{gap:6px;padding:8px 18px;border-bottom:2px dashed var(--pl)}
+.s5 .tabs span{padding:1px 10px;border-radius:11px;background:color-mix(in srgb,var(--pa) 10%,transparent)}
+.s5 .tabs .on{background:var(--pa);color:var(--oa);font-weight:700}
+.s5 .entry h1{font-weight:800;font-size:30px}
+.s5 .pos{background:color-mix(in srgb,var(--pa) 16%,transparent);padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.s5 .entry li::marker{color:var(--pa);font-weight:800}
+.s5 .ex{border-left:0;background:color-mix(in srgb,var(--pa) 9%,transparent);padding:6px 12px;border-radius:12px}
+.s5 .sec{border-top:2px dashed var(--pl)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+</head>
+<body>
+<h2 class="page">轻语 · 风格与配色草图</h2>
+<p class="lead">5 种风格 × 4 套配色,共 20 个方案,每个方案有一个三字名称。每个方案展示主窗口:左侧搜索与候选词,右侧词条区。请按编号挑选,也可以组合,例如"05 的配色 + 09 的结构"。</p>
+<div id="root"></div>
+
+<script>
+const STYLES = [
+  {k:'s1', name:'瑞士排版', desc:'直角、粗分隔线、超大词头、强调色整块填充。靠字号对比和网格建立秩序。'},
+  {k:'s2', name:'日式留白', desc:'细字重、宽行距、衬线词头、几乎没有边框。选中项只用一个小圆点标记。'},
+  {k:'s3', name:'Linear 风', desc:'圆角、紧凑、词条区做成内嵌卡片、选中项为浅色胶囊。键盘优先的工具感。'},
+  {k:'s4', name:'德式功能主义', desc:'面板分区像仪器面板,分段按钮,信号色只以小圆点出现。'},
+  {k:'s5', name:'可爱风', desc:'大圆角、圆润字体、粉彩底色、虚线分隔。选中项和标签是实心胶囊,标题前有一朵小花。'}
+];
+const NAMES = ['信号红','青花蓝','宝石蓝','极夜黑','宣纸白','雾霭蓝','抹茶绿','松烟墨','晴空蓝','极光青','沙丘橙','深潭青','暖阳橙','橄榄灰','信号绿','海雾灰','樱花粉','蜜桃橘','薄荷绿','香芋紫'];
+// sb/st/sm/sl = 外壳的底色/文字/次要文字/线条; pb/pt/pm/pl = 词条区同上; ac = 强调色; oa = 强调色上的文字; pa = 词条区内的强调色
+const THEMES = [
+  {s:0,name:'白 / 黑 / 信号红', sb:'#FFFFFF',st:'#111111',sm:'#767676',sl:'#111111', pb:'#FFFFFF',pt:'#111111',pm:'#767676',pl:'#111111', ac:'#E30613',oa:'#FFFFFF'},
+  {s:0,name:'米纸 / 黑 / 钴蓝', sb:'#F1EDE2',st:'#1A1A1A',sm:'#7A756A',sl:'#1A1A1A', pb:'#F1EDE2',pt:'#1A1A1A',pm:'#7A756A',pl:'#1A1A1A', ac:'#0A3FE0',oa:'#FFFFFF'},
+  {s:0,name:'钴蓝外壳 / 白纸 / 柠黄', sb:'#1F3FD0',st:'#FFFFFF',sm:'#B9C4F2',sl:'#FFFFFF', pb:'#FFFFFF',pt:'#111111',pm:'#6F7480',pl:'#111111', ac:'#FFD91A',oa:'#111111',pa:'#1F3FD0'},
+  {s:0,name:'纯黑 / 白字 / 柠黄', sb:'#111111',st:'#F2F2F2',sm:'#8C8C8C',sl:'#F2F2F2', pb:'#111111',pt:'#F2F2F2',pm:'#8C8C8C',pl:'#F2F2F2', ac:'#FFD91A',oa:'#111111'},
+
+  {s:1,name:'生成色 / 墨 / 朱', sb:'#F7F5F0',st:'#3A3A38',sm:'#A09C94',sl:'#E4E0D8', pb:'#F7F5F0',pt:'#3A3A38',pm:'#A09C94',pl:'#E4E0D8', ac:'#B5483A',oa:'#FFFFFF'},
+  {s:1,name:'灰白 / 藍', sb:'#ECEEEF',st:'#2F3437',sm:'#9AA1A6',sl:'#DADEE0', pb:'#F8F9F9',pt:'#2F3437',pm:'#9AA1A6',pl:'#E4E7E8', ac:'#2F4B6E',oa:'#FFFFFF'},
+  {s:1,name:'抹茶', sb:'#E3E8DA',st:'#3B4036',sm:'#8E957F',sl:'#D2D8C6', pb:'#F6F7F1',pt:'#3B4036',pm:'#8E957F',pl:'#E3E6DA', ac:'#6B7F4F',oa:'#FFFFFF'},
+  {s:1,name:'墨色 / 金茶', sb:'#2B2B2A',st:'#DEDBD3',sm:'#8C8980',sl:'#3D3D3B', pb:'#323231',pt:'#DEDBD3',pm:'#8C8980',pl:'#454543', ac:'#C9A66B',oa:'#2B2B2A'},
+
+  {s:2,name:'冷灰白 / 蓝', sb:'#F3F4F6',st:'#1C1D21',sm:'#7B7F8A',sl:'#E0E2E7', pb:'#FFFFFF',pt:'#1C1D21',pm:'#7B7F8A',pl:'#E6E8EC', ac:'#3B6CF6',oa:'#FFFFFF'},
+  {s:2,name:'石墨 / 青绿', sb:'#151619',st:'#E6E7EA',sm:'#858893',sl:'#2A2C32', pb:'#1C1D21',pt:'#E6E7EA',pm:'#858893',pl:'#2A2C32', ac:'#4FC4B5',oa:'#0E1513'},
+  {s:2,name:'暖砂 / 橙', sb:'#EFEBE3',st:'#26231F',sm:'#8A8378',sl:'#DDD7CB', pb:'#FBF9F5',pt:'#26231F',pm:'#8A8378',pl:'#E8E3D9', ac:'#D9622B',oa:'#FFFFFF'},
+  {s:2,name:'深青外壳 / 浅纸', sb:'#103A3A',st:'#E4EFED',sm:'#86A9A5',sl:'#1F5352', pb:'#F6F9F8',pt:'#16302F',pm:'#6F8886',pl:'#DFE8E6', ac:'#5FD6C4',oa:'#0B2A29',pa:'#0B7F75'},
+
+  {s:3,name:'暖灰白 / 橙', sb:'#E9E6E0',st:'#1F1F1D',sm:'#85827A',sl:'#D2CFC7', pb:'#F7F6F2',pt:'#1F1F1D',pm:'#85827A',pl:'#E0DDD5', ac:'#F05A1A',oa:'#FFFFFF'},
+  {s:3,name:'橄榄灰外壳 / 黄', sb:'#B8B7AC',st:'#1E1E1A',sm:'#5E5D54',sl:'#A3A297', pb:'#EDECE4',pt:'#23231F',pm:'#7A796F',pl:'#D6D5CA', ac:'#F2C200',oa:'#1E1E1A',pa:'#9A7400'},
+  {s:3,name:'黑机身 / 浅纸 / 绿', sb:'#1E1E1C',st:'#E8E6DF',sm:'#8B897F',sl:'#343431', pb:'#F2F0EA',pt:'#1F1F1D',pm:'#807D74',pl:'#DDDAD1', ac:'#3DBE6B',oa:'#0F1F15',pa:'#1F8F49'},
+  {s:3,name:'蓝灰 / 红', sb:'#D5DDE1',st:'#1D2326',sm:'#6E7B82',sl:'#BFC9CE', pb:'#F5F7F8',pt:'#1D2326',pm:'#6E7B82',pl:'#DDE3E6', ac:'#D83A2E',oa:'#FFFFFF'},
+
+  {s:4,name:'奶油粉 / 莓粉', sb:'#FCE6EB',st:'#5A3E46',sm:'#B08D97',sl:'#F3CAD4', pb:'#FFFAFB',pt:'#5A3E46',pm:'#A88993',pl:'#F6DDE3', ac:'#EE6F93',oa:'#FFFFFF'},
+  {s:4,name:'奶油杏 / 蜜桃', sb:'#FBEADB',st:'#5B4636',sm:'#B39A86',sl:'#F1D6BE', pb:'#FFFCF8',pt:'#5B4636',pm:'#A8927F',pl:'#F3E3D3', ac:'#EE7B45',oa:'#FFFFFF'},
+  {s:4,name:'浅薄荷 / 薄荷', sb:'#DCF3EA',st:'#2F4F45',sm:'#7FA597',sl:'#BFE4D5', pb:'#FAFFFC',pt:'#2F4F45',pm:'#7B9C90',pl:'#D9EFE6', ac:'#2BA583',oa:'#FFFFFF'},
+  {s:4,name:'浅藕紫 / 香芋', sb:'#EBE4F8',st:'#453A5E',sm:'#9B8FB8',sl:'#D6CAEE', pb:'#FCFAFF',pt:'#453A5E',pm:'#9287AD',pl:'#E6DEF5', ac:'#9273DD',oa:'#FFFFFF'}
+];
+
+const CANDS = ['serendipity','serendipitous','serene','serenely','serenity','serf','serge','sergeant','serial','series'];
+
+function win(t){
+  const k = STYLES[t.s].k;
+  const vars = ['sb','st','sm','sl','pb','pt','pm','pl','ac','oa'].map(v=>`--${v}:${t[v]}`).join(';') + `;--pa:${t.pa||t.ac}`;
+  const tabs = k==='s1' ? ['OXFORD','COLLINS','BING'] : ['牛津高阶','柯林斯','Bing 词典'];
+  return `<div class="win ${k}" style="${vars}">
+    <div class="tb"><span>‹&nbsp;&nbsp;›</span><span class="ttl">${k==='s4'?'QINGYU':'轻语'}</span><span class="sp"></span><span class="ctl">⚙—☐✕</span></div>
+    <div class="body">
+      <aside class="side">
+        <div class="search">serendip</div>
+        <ul class="cands">${CANDS.map((c,i)=>`<li${i===0?' class="on"':''}>${c}</li>`).join('')}</ul>
+      </aside>
+      <main class="paper">
+        <div class="tabs">${tabs.map((x,i)=>`<span${i===0?' class="on"':''}>${x}</span>`).join('')}</div>
+        <div class="entry">
+          <h1>serendipity</h1>
+          <div class="ph">/ˌserənˈdɪpəti/<span class="pos">noun</span></div>
+          <ol>
+            <li>机缘巧合;意外发现美好事物的运气<em>finding something good without looking for it</em></li>
+            <li>偶然得来的发现<em>a lucky and unexpected discovery</em></li>
+          </ol>
+          <div class="ex">We found the café by pure serendipity.<br>我们找到那家咖啡馆纯属偶然。</div>
+          <div class="sec">${k==='s1'?'COLLINS':'柯林斯'}</div>
+          <ol><li>不期而遇的好运<em>the luck of making pleasant discoveries by accident</em></li></ol>
+        </div>
+      </main>
+    </div>
+  </div>`;
+}
+
+const root = document.getElementById('root');
+STYLES.forEach((s,si)=>{
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h3>风格 ${si+1} · ${s.name}</h3><p>${s.desc}</p><div class="grid"></div>`;
+  const grid = sec.querySelector('.grid');
+  THEMES.forEach((t,i)=>{
+    if(t.s!==si) return;
+    const n = String(i+1).padStart(2,'0');
+    const sw = [['外壳',t.sb],['词条区',t.pb],['文字',t.pt],['强调',t.ac]].map(([l,c])=>`<span><i style="background:${c}"></i>${l} ${c}</span>`).join('');
+    const f = document.createElement('figure');
+    f.innerHTML = `<figcaption><span class="num">${n}</span><span class="nm"><b>${NAMES[i]}</b> · ${s.name} · ${t.name}</span></figcaption>${win(t)}<div class="sw">${sw}</div>`;
+    grid.appendChild(f);
+  });
+  root.appendChild(sec);
+});
+</script>
+</body>
+</html>

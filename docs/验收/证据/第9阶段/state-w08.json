@@ -1,0 +1,802 @@
+{
+  "api": 1,
+  "pid": 36920,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\cache\\webview"
+  },
+  "devtools": {
+    "port": 3071
+  },
+  "window": {
+    "hwnd": 658246,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": "zebra"
+  },
+  "candidates": {
+    "count": 12,
+    "selected": 0,
+    "items": [
+      "zebra",
+      "zebra crossing",
+      "zebra crossings",
+      "zebra finch",
+      "zebra fish",
+      "zebra-crossing",
+      "zebracrossing",
+      "zebraic",
+      "zebralike",
+      "zebras",
+      "zebrass",
+      "zebrawood"
+    ]
+  },
+  "current": {
+    "word": "zebra",
+    "query": 12,
+    "page_url": "http://dict.localhost/page/12",
+    "page_ready": true,
+    "tabs": [
+      {
+        "key": 0,
+        "title": "LDOCE5++ En-Cn V2.15",
+        "loading": false
+      },
+      {
+        "key": 2,
+        "title": "21世纪英汉汉英双向词典",
+        "loading": false
+      }
+    ],
+    "active_tab": 0
+  },
+  "history": {
+    "items": [
+      "appal",
+      "Ru",
+      "went"
+    ],
+    "index": 2,
+    "can_back": true,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "style_id": "LDOCE5V215-c5d175c9",
+      "has_style": false,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 75,
+      "started_ms": 789.976,
+      "ready_ms": 1919.2411,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "style_id": "牛津高阶英汉双解词典第9版汉英同义词例句反查-1e3eb9f3",
+      "has_style": false,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 72,
+      "started_ms": 790.0006,
+      "ready_ms": 1149.7564,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "style_id": "21世纪英汉汉英双向词典-2a4448e9",
+      "has_style": false,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 73,
+      "started_ms": 790.007,
+      "ready_ms": 1182.188,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": null,
+      "style_id": "online-bing",
+      "has_style": false,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false,
+    "base": 9,
+    "style": "linear",
+    "file": false,
+    "ui_font": "Inter"
+  },
+  "fonts": {
+    "bundled": [
+      "Inter",
+      "Nunito"
+    ]
+  },
+  "styles": {
+    "files": [],
+    "rejected": []
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 0,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 1767012
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0,
+    "folder_scan": false,
+    "history_loading": false,
+    "vocab_loading": false,
+    "wordlog_writing": false
+  },
+  "idle": true,
+  "popups": [
+    {
+      "id": 1,
+      "hwnd": 7932834,
+      "visible": true,
+      "pinned": false,
+      "word": "apple",
+      "query": 10,
+      "page": "result",
+      "page_ready": true,
+      "auto_height": true,
+      "from_spare": true,
+      "activated": false,
+      "outer": {
+        "x": 1483,
+        "y": 352,
+        "width": 592,
+        "height": 851
+      },
+      "client": {
+        "width": 570,
+        "height": 840
+      },
+      "scale": 1.5,
+      "window_scale": 1.5,
+      "work": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 1528
+      },
+      "anchor": [
+        1471,
+        1215
+      ],
+      "side": "above",
+      "content_h": 1649.0,
+      "tabs": [
+        {
+          "key": 0,
+          "title": "LDOCE5++ En-Cn V2.15",
+          "loading": false
+        },
+        {
+          "key": 2,
+          "title": "21世纪英汉汉英双向词典",
+          "loading": false
+        }
+      ],
+      "active_tab": 0,
+      "translations": {},
+      "history": {
+        "items": [
+          "apple",
+          "cargo"
+        ],
+        "index": 0,
+        "can_back": false,
+        "can_forward": true
+      },
+      "bar": {
+        "back": {
+          "x": 1500,
+          "y": 365,
+          "width": 26,
+          "height": 26
+        },
+        "forward": {
+          "x": 1529,
+          "y": 365,
+          "width": 26,
+          "height": 26
+        },
+        "title": {
+          "x": 1558,
+          "y": 353,
+          "width": 413,
+          "height": 51
+        },
+        "star": {
+          "x": 1974,
+          "y": 365,
+          "width": 26,
+          "height": 26
+        },
+        "pin": {
+          "x": 2003,
+          "y": 365,
+          "width": 26,
+          "height": 26
+        },
+        "close": {
+          "x": 2032,
+          "y": 365,
+          "width": 26,
+          "height": 26
+        }
+      },
+      "corner": "round",
+      "trigger_ms": 3519.6517999999996,
+      "shown_ms": 3531.5071,
+      "ready_ms": 3905.3266,
+      "star": {
+        "word": "apple",
+        "visible": true,
+        "enabled": true,
+        "on": false
+      }
+    },
+    {
+      "id": 2,
+      "hwnd": 4328004,
+      "visible": true,
+      "pinned": false,
+      "word": "this is a long sentence",
+      "query": 11,
+      "page": "translation",
+      "page_ready": true,
+      "auto_height": true,
+      "from_spare": true,
+      "activated": false,
+      "outer": {
+        "x": 1483,
+        "y": 832,
+        "width": 592,
+        "height": 371
+      },
+      "client": {
+        "width": 570,
+        "height": 360
+      },
+      "scale": 1.5,
+      "window_scale": 1.5,
+      "work": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 1528
+      },
+      "anchor": [
+        1471,
+        1215
+      ],
+      "side": "above",
+      "content_h": 109.0,
+      "tabs": [],
+      "active_tab": null,
+      "translations": {},
+      "history": {
+        "items": [
+          "this is a long sentence"
+        ],
+        "index": 0,
+        "can_back": false,
+        "can_forward": false
+      },
+      "bar": {
+        "back": {
+          "x": 1500,
+          "y": 845,
+          "width": 26,
+          "height": 26
+        },
+        "forward": {
+          "x": 1529,
+          "y": 845,
+          "width": 26,
+          "height": 26
+        },
+        "title": {
+          "x": 1558,
+          "y": 833,
+          "width": 442,
+          "height": 51
+        },
+        "pin": {
+          "x": 2003,
+          "y": 845,
+          "width": 26,
+          "height": 26
+        },
+        "close": {
+          "x": 2032,
+          "y": 845,
+          "width": 26,
+          "height": 26
+        }
+      },
+      "corner": "round",
+      "trigger_ms": 4260.8678,
+      "shown_ms": 4273.3198,
+      "ready_ms": 4311.5648,
+      "star": {
+        "word": null,
+        "visible": false,
+        "enabled": false,
+        "on": false
+      }
+    }
+  ],
+  "spare": {
+    "id": 3,
+    "hwnd": 12389252,
+    "ready": false
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 3735626,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "134a97f86412cf9a",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": false,
+    "endpoints": null,
+    "block_external": false,
+    "timeout_ms": 8000,
+    "inflight": 0,
+    "requests": 0,
+    "cache_entries": 0
+  },
+  "translators": [
+    {
+      "id": "azure",
+      "name": "Bing(Azure 翻译)",
+      "position": 0,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 1,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 2,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": false
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 3,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "system",
+    "writes": 0,
+    "last": null
+  },
+  "external_links": [],
+  "external_link_windows": [],
+  "options": {
+    "open_external": false,
+    "activate_popups": true
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 27.5,
+      "window_ms": 801.2,
+      "dicts_ready_ms": 1919.4,
+      "welcome_ready_ms": 1942.9
+    },
+    "queries": [
+      {
+        "query": 1,
+        "word": "app.",
+        "record": false,
+        "started_ms": 2129.0,
+        "result_ms": 2143.3,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 2,
+        "word": "appal",
+        "record": false,
+        "started_ms": 2135.6,
+        "result_ms": 2143.4,
+        "ready_ms": 2239.9,
+        "cancelled": false
+      },
+      {
+        "query": 3,
+        "word": "appal",
+        "record": true,
+        "started_ms": 2390.3,
+        "result_ms": 2391.0,
+        "ready_ms": 2441.4,
+        "cancelled": false
+      },
+      {
+        "query": 4,
+        "word": "Ru",
+        "record": true,
+        "started_ms": 2609.6,
+        "result_ms": 2610.9,
+        "ready_ms": 2646.2,
+        "cancelled": false
+      },
+      {
+        "query": 5,
+        "word": "went",
+        "record": true,
+        "started_ms": 2800.0,
+        "result_ms": 2815.9,
+        "ready_ms": 2927.8,
+        "cancelled": false
+      },
+      {
+        "query": 6,
+        "word": "Ru",
+        "record": false,
+        "started_ms": 3049.9,
+        "result_ms": 3050.5,
+        "ready_ms": 3085.6,
+        "cancelled": false
+      },
+      {
+        "query": 7,
+        "word": "went",
+        "record": false,
+        "started_ms": 3269.1,
+        "result_ms": 3279.8,
+        "ready_ms": 3375.2,
+        "cancelled": false
+      },
+      {
+        "query": 12,
+        "word": "zebra",
+        "record": false,
+        "started_ms": 4462.9,
+        "result_ms": 4466.2,
+        "ready_ms": 4517.6,
+        "cancelled": false
+      }
+    ],
+    "suggests": [
+      {
+        "text": "app",
+        "started_ms": 2106.4,
+        "updated_ms": 2106.9,
+        "count": 200
+      },
+      {
+        "text": "app",
+        "started_ms": 2390.3,
+        "updated_ms": 2390.9,
+        "count": 200
+      },
+      {
+        "text": "ru",
+        "started_ms": 2593.4,
+        "updated_ms": 2594.0,
+        "count": 200
+      }
+    ],
+    "sidebar": {
+      "switch_ms": null
+    },
+    "history_record_us": 56.5,
+    "vocab_star_us": null
+  },
+  "sidebar": {
+    "view": "candidates",
+    "header": null,
+    "empty_text": null,
+    "selected": 0,
+    "rendered_rows": 0,
+    "picker_open": false
+  },
+  "folder_scan": {
+    "running": false,
+    "last": null
+  },
+  "memory": {
+    "working_set": 151003136,
+    "private_bytes": 246468608
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "port": null,
+    "token": null,
+    "error": null,
+    "calls": 0,
+    "last": null,
+    "recent": []
+  },
+  "search_history": {
+    "loaded": true,
+    "count": 5,
+    "items": [
+      {
+        "word": "cargo",
+        "at_ms": 1795006375787
+      },
+      {
+        "word": "apple",
+        "at_ms": 1795006375524
+      },
+      {
+        "word": "went",
+        "at_ms": 1795006374804
+      },
+      {
+        "word": "Ru",
+        "at_ms": 1795006374614
+      },
+      {
+        "word": "appal",
+        "at_ms": 1795006374395
+      }
+    ],
+    "file": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\config\\history.txt",
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "bad_lines": 0,
+    "file_lines": 0,
+    "load_ms": 0.1416,
+    "records": 5,
+    "compactions": 0,
+    "confirming": false
+  },
+  "vocab": {
+    "loaded": true,
+    "writable": true,
+    "load_error": null,
+    "notice": null,
+    "last_write_error": null,
+    "current": 1,
+    "dir": "E:\\tmp\\qingyu-tests\\33396-stage9-words\\config\\vocab",
+    "load_ms": 0.0621,
+    "books": [
+      {
+        "id": 1,
+        "name": "默认生词本",
+        "count": 0,
+        "current": true,
+        "can_delete": false,
+        "error": null,
+        "bad_lines": 0
+      }
+    ],
+    "items": [],
+    "star": {
+      "word": "zebra",
+      "visible": true,
+      "enabled": true,
+      "on": false
+    },
+    "confirming": null,
+    "export": null
+  }
+}

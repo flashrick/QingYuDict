@@ -1,0 +1,783 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "stage8-check",
+          "version": "1"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {
+          "tools": {}
+        },
+        "serverInfo": {
+          "name": "qingyu-dict",
+          "title": "轻语",
+          "version": "0.1.0"
+        },
+        "instructions": "轻语词典的外观调整服务。先用 list_targets 看有哪些词典和主题项;改主题用 set_theme,改某本词典的显示样式用 set_dict_style;改完用 preview 查一个词、看截图确认效果。所有改动都可以用 reset_theme、reset_dict_style 撤回。"
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+    },
+    "status": 202,
+    "reply": null
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 900,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "x",
+          "version": "1"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 900,
+      "result": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {
+          "tools": {}
+        },
+        "serverInfo": {
+          "name": "qingyu-dict",
+          "title": "轻语",
+          "version": "0.1.0"
+        },
+        "instructions": "轻语词典的外观调整服务。先用 list_targets 看有哪些词典和主题项;改主题用 set_theme,改某本词典的显示样式用 set_dict_style;改完用 preview 查一个词、看截图确认效果。所有改动都可以用 reset_theme、reset_dict_style 撤回。"
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "ping",
+      "params": {}
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {}
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/list",
+      "params": {}
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "tools": [
+          {
+            "name": "list_targets",
+            "title": "列出可调整的对象",
+            "description": "列出可以调整的对象:有哪些词典(本地和在线,附标识、是否已有自定义样式),以及主题里有哪些可改的项和取值范围。先调用它。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_theme",
+            "title": "读取主题",
+            "description": "读取当前主题的全部内容(名称、风格、11 个颜色、形状参数)。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "set_theme",
+            "title": "改主题",
+            "description": "修改当前主题。只写要改的项,其余保持不变,例如 {\"changes\": {\"colors\": {\"accent\": \"#FF6600\"}, \"shape\": {\"control_radius\": 8}}}。整份校验通过才生效;立即显示在界面上并保存。返回修改后的完整主题。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "changes": {
+                  "type": "object",
+                  "description": "要改的项,结构与 get_theme 的结果相同;把 accent_paper 设为 null 表示跟着 accent"
+                }
+              },
+              "required": [
+                "changes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "reset_theme",
+            "title": "恢复预设主题",
+            "description": "把主题恢复成一套预设。不给 preset 时恢复默认主题(09 晴空蓝)。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "preset": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "description": "预设主题的编号 1–20"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_dict_style",
+            "title": "读取词典样式",
+            "description": "读取某本词典的用户覆盖样式(CSS)。没有自定义过时是空的。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "dict": {
+                  "type": "string",
+                  "description": "词典的标识,来自 list_targets"
+                }
+              },
+              "required": [
+                "dict"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "set_dict_style",
+            "title": "改词典样式",
+            "description": "写入某本词典的用户覆盖样式(CSS)。它在词典自带的样式之后加载,只影响这本词典的词条;不会改动词典文件。整份替换原来的覆盖样式。不能用 @import,url() 和字符串都不能指向外部地址,最大 64 KB。相对地址(如 url(img/a.png))指向这本词典自己的资源。写本地词典的样式前,先用 inspect_entry 看词条用了哪些类名。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "dict": {
+                  "type": "string",
+                  "description": "词典的标识,来自 list_targets"
+                },
+                "css": {
+                  "type": "string",
+                  "description": "完整的覆盖样式"
+                }
+              },
+              "required": [
+                "dict",
+                "css"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "reset_dict_style",
+            "title": "恢复词典样式",
+            "description": "删除某本词典的用户覆盖样式,恢复词典自带的样子。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "dict": {
+                  "type": "string",
+                  "description": "词典的标识,来自 list_targets"
+                }
+              },
+              "required": [
+                "dict"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "preview",
+            "title": "预览",
+            "description": "让软件在主窗口里查询一个词(不记进历史),等页面加载完后返回主窗口的截图(PNG),用来检查主题或样式改动的效果。给了 dict 时会先滚动到那本词典。主窗口在托盘里或最小化时会出错,请用户先打开主窗口。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "description": "要查的词"
+                },
+                "dict": {
+                  "type": "string",
+                  "description": "可选:滚动到这本词典(标识来自 list_targets)"
+                }
+              },
+              "required": [
+                "word"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "inspect_entry",
+            "title": "查看词条结构",
+            "description": "在主窗口里查询一个词(不记进历史),返回某本词典这条词条的结构:用到的样式表、出现最多的类名,以及标记的提纲(标签名.类名#id 和前 40 个字,最多 10 层、500 行)。用来决定覆盖样式该写哪些选择器。只读。",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "description": "要查的词"
+                },
+                "dict": {
+                  "type": "string",
+                  "description": "词典的标识,来自 list_targets"
+                }
+              },
+              "required": [
+                "word",
+                "dict"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 901,
+      "method": "ping"
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 901,
+      "result": {}
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 901,
+      "method": "ping"
+    },
+    "status": 400,
+    "reply": null
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "get_theme",
+        "arguments": {}
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"name\": \"晴空蓝\",\n  \"base\": 9,\n  \"style\": \"linear\",\n  \"colors\": {\n    \"shell_bg\": \"#F3F4F6\",\n    \"shell_text\": \"#1C1D21\",\n    \"shell_muted\": \"#7B7F8A\",\n    \"shell_line\": \"#E0E2E7\",\n    \"paper_bg\": \"#FFFFFF\",\n    \"paper_text\": \"#1C1D21\",\n    \"paper_muted\": \"#7B7F8A\",\n    \"paper_line\": \"#E6E8EC\",\n    \"accent\": \"#3B6CF6\",\n    \"accent_on\": \"#FFFFFF\"\n  },\n  \"shape\": {\n    \"ui_font\": \"Inter, Segoe UI\",\n    \"head_font\": \"Inter, Segoe UI\",\n    \"body_weight\": 400,\n    \"head_weight\": 600,\n    \"head_size\": 28.0,\n    \"control_radius\": 6.0,\n    \"window_radius\": 10.0,\n    \"button_radius\": 6.0,\n    \"line_width\": 1.0,\n    \"line_dashed\": false,\n    \"titlebar_rule\": 0.0,\n    \"selection\": \"soft_pill\",\n    \"tabs\": \"soft_pill\",\n    \"paper_card_inset\": 6.0,\n    \"paper_card_border\": 1.0,\n    \"example\": \"tinted_left_rule\",\n    \"decoration\": \"none\"\n  }\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "run_command",
+        "arguments": {}
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "error": {
+        "code": -32602,
+        "message": "没有名为 run_command 的工具"
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "resources/list",
+      "params": {}
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "error": {
+        "code": -32601,
+        "message": "不支持的方法 resources/list"
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "set_theme",
+        "arguments": {
+          "changes": {
+            "colors": {
+              "accent": "#000000"
+            }
+          },
+          "script": "x"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "error": {
+        "code": -32602,
+        "message": "工具 set_theme 没有参数 script"
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+        "name": "get_theme",
+        "arguments": {}
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"name\": \"晴空蓝\",\n  \"base\": 9,\n  \"style\": \"linear\",\n  \"colors\": {\n    \"shell_bg\": \"#F3F4F6\",\n    \"shell_text\": \"#1C1D21\",\n    \"shell_muted\": \"#7B7F8A\",\n    \"shell_line\": \"#E0E2E7\",\n    \"paper_bg\": \"#FFFFFF\",\n    \"paper_text\": \"#1C1D21\",\n    \"paper_muted\": \"#7B7F8A\",\n    \"paper_line\": \"#E6E8EC\",\n    \"accent\": \"#3B6CF6\",\n    \"accent_on\": \"#FFFFFF\"\n  },\n  \"shape\": {\n    \"ui_font\": \"Inter, Segoe UI\",\n    \"head_font\": \"Inter, Segoe UI\",\n    \"body_weight\": 400,\n    \"head_weight\": 600,\n    \"head_size\": 28.0,\n    \"control_radius\": 6.0,\n    \"window_radius\": 10.0,\n    \"button_radius\": 6.0,\n    \"line_width\": 1.0,\n    \"line_dashed\": false,\n    \"titlebar_rule\": 0.0,\n    \"selection\": \"soft_pill\",\n    \"tabs\": \"soft_pill\",\n    \"paper_card_inset\": 6.0,\n    \"paper_card_border\": 1.0,\n    \"example\": \"tinted_left_rule\",\n    \"decoration\": \"none\"\n  }\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "tools/call",
+      "params": {
+        "name": "list_targets",
+        "arguments": {}
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"dictionaries\": [\n    {\n      \"id\": \"LDOCE5V215-c5d175c9\",\n      \"name\": \"LDOCE5++ En-Cn V2.15\",\n      \"kind\": \"local\",\n      \"enabled\": true,\n      \"has_custom_style\": false\n    },\n    {\n      \"id\": \"牛津高阶英汉双解词典第9版汉英同义词例句反查-1e3eb9f3\",\n      \"name\": \"牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）\",\n      \"kind\": \"local\",\n      \"enabled\": true,\n      \"has_custom_style\": false\n    },\n    {\n      \"id\": \"21世纪英汉汉英双向词典-2a4448e9\",\n      \"name\": \"21世纪英汉汉英双向词典\",\n      \"kind\": \"local\",\n      \"enabled\": true,\n      \"has_custom_style\": false\n    },\n    {\n      \"id\": \"online-bing\",\n      \"name\": \"Bing 词典\",\n      \"kind\": \"online\",\n      \"enabled\": true,\n      \"has_custom_style\": false\n    }\n  ],\n  \"current_theme\": \"09 晴空蓝\",\n  \"theme_fields\": \"name: 主题名称(1–40 字)\\nstyle: swiss | japanese | linear | german | cute(只是标记这套形状出自哪种风格)\\ncolors.*: #RRGGBB。shell_bg/shell_text/shell_muted/shell_line 是外壳(标题栏、侧栏);paper_bg/paper_text/paper_muted/paper_line 是词条区;accent 是强调色,accent_on 是压在强调色上的文字色,accent_paper(可省略)是词条区里用的强调色\\nshape.ui_font, shape.head_font: 逗号分隔的字体名\\nshape.line_dashed: true | false\\nshape.selection: fill | dot | soft_pill | bold_trailing_dot | solid_pill(候选词选中项的画法)\\nshape.tabs: bold_text | underline | soft_pill | segmented | pills(词典标签的画法)\\nshape.example: left_rule | thin_left_rule | tinted_left_rule | accent_block\\nshape.decoration: none | signal_dot | flower\\nshape.body_weight: 100 到 900\\nshape.head_weight: 100 到 900\\nshape.head_size: 12 到 72\\nshape.control_radius: 0 到 24\\nshape.window_radius: 0 到 32\\nshape.button_radius: 0 到 32\\nshape.line_width: 0 到 4\\nshape.titlebar_rule: 0 到 4\\nshape.paper_card_inset: 0 到 24\\nshape.paper_card_border: 0 到 4\\n\",\n  \"presets\": [\n    {\n      \"preset\": 1,\n      \"name\": \"01 信号红\",\n      \"style\": \"瑞士排版\"\n    },\n    {\n      \"preset\": 2,\n      \"name\": \"02 青花蓝\",\n      \"style\": \"瑞士排版\"\n    },\n    {\n      \"preset\": 3,\n      \"name\": \"03 宝石蓝\",\n      \"style\": \"瑞士排版\"\n    },\n    {\n      \"preset\": 4,\n      \"name\": \"04 极夜黑\",\n      \"style\": \"瑞士排版\"\n    },\n    {\n      \"preset\": 5,\n      \"name\": \"05 宣纸白\",\n      \"style\": \"日式留白\"\n    },\n    {\n      \"preset\": 6,\n      \"name\": \"06 雾霭蓝\",\n      \"style\": \"日式留白\"\n    },\n    {\n      \"preset\": 7,\n      \"name\": \"07 抹茶绿\",\n      \"style\": \"日式留白\"\n    },\n    {\n      \"preset\": 8,\n      \"name\": \"08 松烟墨\",\n      \"style\": \"日式留白\"\n    },\n    {\n      \"preset\": 9,\n      \"name\": \"09 晴空蓝\",\n      \"style\": \"Linear 风\"\n    },\n    {\n      \"preset\": 10,\n      \"name\": \"10 极光青\",\n      \"style\": \"Linear 风\"\n    },\n    {\n      \"preset\": 11,\n      \"name\": \"11 沙丘橙\",\n      \"style\": \"Linear 风\"\n    },\n    {\n      \"preset\": 12,\n      \"name\": \"12 深潭青\",\n      \"style\": \"Linear 风\"\n    },\n    {\n      \"preset\": 13,\n      \"name\": \"13 暖阳橙\",\n      \"style\": \"德式功能主义\"\n    },\n    {\n      \"preset\": 14,\n      \"name\": \"14 橄榄灰\",\n      \"style\": \"德式功能主义\"\n    },\n    {\n      \"preset\": 15,\n      \"name\": \"15 信号绿\",\n      \"style\": \"德式功能主义\"\n    },\n    {\n      \"preset\": 16,\n      \"name\": \"16 海雾灰\",\n      \"style\": \"德式功能主义\"\n    },\n    {\n      \"preset\": 17,\n      \"name\": \"17 樱花粉\",\n      \"style\": \"可爱风\"\n    },\n    {\n      \"preset\": 18,\n      \"name\": \"18 蜜桃橘\",\n      \"style\": \"可爱风\"\n    },\n    {\n      \"preset\": 19,\n      \"name\": \"19 薄荷绿\",\n      \"style\": \"可爱风\"\n    },\n    {\n      \"preset\": 20,\n      \"name\": \"20 香芋紫\",\n      \"style\": \"可爱风\"\n    }\n  ],\n  \"notes\": \"本地词典用它自带的样式,自定义样式叠加在后面;写之前先用 inspect_entry 看词条用了哪些类名。自定义样式里的相对地址(如 url(img/a.png))指向这本词典自己的资源。在线词典用软件内置的样式(类名以 qy- 开头),并使用主题变量,如 var(--accent-paper)、var(--paper-muted)。主题和样式改动都立即生效;用 preview 查一个词看截图。\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "tools/call",
+      "params": {
+        "name": "set_theme",
+        "arguments": {
+          "changes": {
+            "colors": {
+              "accent": "#FF6600"
+            }
+          }
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "已生效。现在的主题:\n{\n  \"name\": \"晴空蓝\",\n  \"base\": 0,\n  \"style\": \"linear\",\n  \"colors\": {\n    \"shell_bg\": \"#F3F4F6\",\n    \"shell_text\": \"#1C1D21\",\n    \"shell_muted\": \"#7B7F8A\",\n    \"shell_line\": \"#E0E2E7\",\n    \"paper_bg\": \"#FFFFFF\",\n    \"paper_text\": \"#1C1D21\",\n    \"paper_muted\": \"#7B7F8A\",\n    \"paper_line\": \"#E6E8EC\",\n    \"accent\": \"#FF6600\",\n    \"accent_on\": \"#FFFFFF\"\n  },\n  \"shape\": {\n    \"ui_font\": \"Inter, Segoe UI\",\n    \"head_font\": \"Inter, Segoe UI\",\n    \"body_weight\": 400,\n    \"head_weight\": 600,\n    \"head_size\": 28.0,\n    \"control_radius\": 6.0,\n    \"window_radius\": 10.0,\n    \"button_radius\": 6.0,\n    \"line_width\": 1.0,\n    \"line_dashed\": false,\n    \"titlebar_rule\": 0.0,\n    \"selection\": \"soft_pill\",\n    \"tabs\": \"soft_pill\",\n    \"paper_card_inset\": 6.0,\n    \"paper_card_border\": 1.0,\n    \"example\": \"tinted_left_rule\",\n    \"decoration\": \"none\"\n  }\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "tools/call",
+      "params": {
+        "name": "reset_theme",
+        "arguments": {}
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "已恢复为预设主题 09 晴空蓝"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": "hello"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "已在主窗口查询「hello」,下面是截图。"
+          },
+          {
+            "type": "image",
+            "data": "<base64 585092 字节>",
+            "mimeType": "image/png"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": "hello",
+          "dict": "online-bing"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "已在主窗口查询「hello」,下面是截图。"
+          },
+          {
+            "type": "image",
+            "data": "<base64 614820 字节>",
+            "mimeType": "image/png"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": "hello",
+          "dict": "nope"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "没有启用标识为 nope 的词典;先用 list_targets 看有哪些"
+          }
+        ],
+        "isError": true
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": " "
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "word 不能是空的"
+          }
+        ],
+        "isError": true
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": "hello"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "主窗口现在没有显示(在托盘里或已最小化)。请先打开轻语的主窗口,再预览。"
+          }
+        ],
+        "isError": true
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": "hello"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "主窗口现在没有显示(在托盘里或已最小化)。请先打开轻语的主窗口,再预览。"
+          }
+        ],
+        "isError": true
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 18,
+      "method": "tools/call",
+      "params": {
+        "name": "preview",
+        "arguments": {
+          "word": "hello"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 18,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "已在主窗口查询「hello」,下面是截图。"
+          },
+          {
+            "type": "image",
+            "data": "<base64 585636 字节>",
+            "mimeType": "image/png"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 19,
+      "method": "tools/call",
+      "params": {
+        "name": "inspect_entry",
+        "arguments": {
+          "word": "went",
+          "dict": "LDOCE5V215-c5d175c9"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 19,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"stylesheets\": [\n    {\n      \"href\": \"(内嵌)\",\n      \"rules\": 3\n    },\n    {\n      \"href\": \"/res/0/LM5style.css\",\n      \"rules\": 624\n    },\n    {\n      \"href\": \"/res/0/LM5style_switch.css\",\n      \"rules\": 4\n    },\n    {\n      \"href\": \"/res/0/LM5style_show.css\",\n      \"rules\": 1\n    },\n    {\n      \"href\": \"/res/0/LM5style.css\",\n      \"rules\": 624\n    },\n    {\n      \"href\": \"/res/0/LM5style_switch.css\",\n      \"rules\": 4\n    },\n    {\n      \"href\": \"/res/0/LM5style_show.css\",\n      \"rules\": 1\n    },\n    {\n      \"href\": \"(内嵌)\",\n      \"rules\": 1\n    },\n    {\n      \"href\": \"(内嵌)\",\n      \"rules\": 0\n    },\n    {\n      \"href\": \"(内嵌)\",\n      \"rules\": 0\n    },\n    {\n      \"href\": \"(内嵌)\",\n      \"rules\": 0\n    },\n    {\n      \"href\": \"/style/0/user.css\",\n      \"rules\": 0\n    }\n  ],\n  \"classes\": [\n    {\n      \"name\": \"defRef\",\n      \"count\": 1975\n    },\n    {\n      \"name\": \"span\",\n      \"count\": 1479\n    },\n    {\n      \"name\": \"neutral\",\n      \"count\": 1165\n    },\n    {\n      \"name\": \"LDOCE_switch_lang\",\n      \"count\": 1091\n    },\n    {\n      \"name\": \"exa\",\n      \"count\": 888\n    },\n    {\n      \"name\": \"NodeW\",\n      \"count\": 830\n    },\n    {\n      \"name\": \"cn_txt\",\n      \"count\": 735\n    },\n    {\n      \"name\": \"switch_siblings\",\n      \"count\": 651\n    },\n    {\n      \"name\": \"DEF\",\n      \"count\": 483\n    },\n    {\n      \"name\": \"EXAMPLE\",\n      \"count\": 391\n    },\n    {\n      \"name\": \"fa\",\n      \"count\": 389\n    },\n    {\n      \"name\": \"fa-volume-up\",\n      \"count\": 389\n    },\n    {\n      \"name\": \"speaker\",\n      \"count\": 389\n    },\n    {\n      \"name\": \"exafile\",\n      \"count\": 383\n    },\n    {\n      \"name\": \"english\",\n      \"count\": 375\n    },\n    {\n      \"name\": \"switch_children\",\n      \"count\": 375\n    },\n    {\n      \"name\": \"cexa1g1\",\n      \"count\": 346\n    },\n    {\n      \"name\": \"sensenum\",\n      \"count\": 286\n    },\n    {\n      \"name\": \"Sense\",\n      \"count\": 268\n    },\n    {\n      \"name\": \"newline\",\n      \"count\": 202\n    },\n    {\n      \"name\": \"corpus\",\n      \"count\": 182\n    },\n    {\n      \"name\": \"ACTIV\",\n      \"count\": 157\n    },\n    {\n      \"name\": \"cross_sense\",\n      \"count\": 157\n    },\n    {\n      \"name\": \"en_txt\",\n      \"count\": 143\n    },\n    {\n      \"name\": \"landscape\",\n      \"count\": 135\n    },\n    {\n      \"name\": \"portrait\",\n      \"count\": 135\n    },\n    {\n      \"name\": \"LDOCE5pp_sensefold_other\",\n      \"count\": 133\n    },\n    {\n      \"name\": \"cexa1g2\",\n      \"count\": 132\n    },\n    {\n      \"name\": \"assetlink\",\n      \"count\": 125\n    },\n    {\n      \"name\": \"exaGroup\",\n      \"count\": 125\n    },\n    {\n      \"name\": \"title\",\n      \"count\": 125\n    },\n    {\n      \"name\": \"SIGNPOST\",\n      \"count\": 122\n    },\n    {\n      \"name\": \"cexa1\",\n      \"count\": 117\n    },\n    {\n      \"name\": \"LDOCE5pp_sensefold\",\n      \"count\": 106\n    },\n    {\n      \"name\": \"foldblank\",\n      \"count\": 106\n    },\n    {\n      \"name\": \"foldsign\",\n      \"count\": 106\n    },\n    {\n      \"name\": \"foldsignbar1\",\n      \"count\": 106\n    },\n    {\n      \"name\": \"foldsignbar2\",\n      \"count\": 106\n    },\n    {\n      \"name\": \"cexa1g3\",\n      \"count\": 93\n    },\n    {\n      \"name\": \"REFHWD\",\n      \"count\": 86\n    },\n    {\n      \"name\": \"Subentry\",\n      \"count\": 85\n    },\n    {\n      \"name\": \"merge_sense\",\n      \"count\": 67\n    },\n    {\n      \"name\": \"asset_intro\",\n      \"count\": 62\n    },\n    {\n      \"name\": \"cexa1g4\",\n      \"count\": 60\n    },\n    {\n      \"name\": \"GramExa\",\n      \"count\": 59\n    },\n    {\n      \"name\": \"REGISTERLAB\",\n      \"count\": 59\n    },\n    {\n      \"name\": \"asset\",\n      \"count\": 57\n    },\n    {\n      \"name\": \"div\",\n      \"count\": 57\n    },\n    {\n      \"name\": \"yellow_box\",\n      \"count\": 57\n    },\n    {\n      \"name\": \"cexa1g5\",\n      \"count\": 55\n    },\n    {\n      \"name\": \"lm5pp_POS\",\n      \"count\": 48\n    },\n    {\n      \"name\": \"COLLOINEXA\",\n      \"count\": 47\n    },\n    {\n      \"name\": \"LEXUNIT\",\n      \"count\": 45\n    },\n    {\n      \"name\": \"GRAM\",\n      \"count\": 41\n    },\n    {\n      \"name\": \"cexa1g6\",\n      \"count\": 39\n    },\n    {\n      \"name\": \"PROPFORMPREP\",\n      \"count\": 38\n    },\n    {\n      \"name\": \"cap\",\n      \"count\": 37\n    },\n    {\n      \"name\": \"GEO\",\n      \"count\": 32\n    },\n    {\n      \"name\": \"cexa1g7\",\n      \"count\": 29\n    },\n    {\n      \"name\": \"crossRef\",\n      \"count\": 26\n    },\n    {\n      \"name\": \"Subsense\",\n      \"count\": 25\n    },\n    {\n      \"name\": \"cexa1g8\",\n      \"count\": 25\n    },\n    {\n      \"name\": \"GLOSS\",\n      \"count\": 22\n    },\n    {\n      \"name\": \"OBJECT\",\n      \"count\": 22\n    },\n    {\n      \"name\": \"PROPFORM\",\n      \"count\": 21\n    },\n    {\n      \"name\": \"cexa1g11\",\n      \"count\": 20\n    },\n    {\n      \"name\": \"COLLO\",\n      \"count\": 18\n    },\n    {\n      \"name\": \"ColloExa\",\n      \"count\": 18\n    },\n    {\n      \"name\": \"Head\",\n      \"count\": 17\n    },\n    {\n      \"name\": \"cexa2g2\",\n      \"count\": 17\n    },\n    {\n      \"name\": \"Crossref\",\n      \"count\": 16\n    },\n    {\n      \"name\": \"cexa2g1\",\n      \"count\": 16\n    },\n    {\n      \"name\": \"cexa2g3\",\n      \"count\": 14\n    },\n    {\n      \"name\": \"FIELD\",\n      \"count\": 13\n    },\n    {\n      \"name\": \"cexa1g13\",\n      \"count\": 13\n    },\n    {\n      \"name\": \"cexa1g9\",\n      \"count\": 13\n    },\n    {\n      \"name\": \"LEXVAR\",\n      \"count\": 12\n    },\n    {\n      \"name\": \"LINKWORD\",\n      \"count\": 12\n    },\n    {\n      \"name\": \"newfamily\",\n      \"count\": 12\n    },\n    {\n      \"name\": \"LDOCEVERSIONLOGO_new\",\n      \"count\": 10\n    },\n    {\n      \"name\": \"LDOCEVERSION_new\",\n      \"count\": 10\n    },\n    {\n      \"name\": \"NonDV\",\n      \"count\": 10\n    },\n    {\n      \"name\": \"Variant\",\n      \"count\": 10\n    },\n    {\n      \"name\": \"refsensenum\",\n      \"count\": 10\n    },\n    {\n      \"name\": \"HWD\",\n      \"count\": 9\n    },\n    {\n      \"name\": \"lm5pp_popupitem\",\n      \"count\": 9\n    },\n    {\n      \"name\": \"PRON\",\n      \"count\": 8\n    },\n    {\n      \"name\": \"PronCodes\",\n      \"count\": 8\n    },\n    {\n      \"name\": \"cexa1g10\",\n      \"count\": 8\n    },\n    {\n      \"name\": \"cexa2\",\n      \"count\": 8\n    },\n    {\n      \"name\": \"w\",\n      \"count\": 8\n    },\n    {\n      \"name\": \"REFHOMNUM\",\n      \"count\": 7\n    },\n    {\n      \"name\": \"Tail\",\n      \"count\": 7\n    },\n    {\n      \"name\": \"REFLEX\",\n      \"count\": 6\n    },\n    {\n      \"name\": \"cexa1g12\",\n      \"count\": 6\n    },\n    {\n      \"name\": \"fixed\",\n      \"count\": 6\n    },\n    {\n      \"name\": \"HOMNUM\",\n      \"count\": 5\n    },\n    {\n      \"name\": \"PhrVbEntry\",\n      \"count\": 5\n    },\n    {\n      \"name\": \"REFSENSENUM\",\n      \"count\": 5\n    },\n    {\n      \"name\": \"foldsign_fold\",\n      \"count\": 5\n    }\n  ],\n  \"outline\": \"body\\n  link\\n  link\\n  link\\n  span.lm5ppbody.windowsnt.desktop.chrome\\n    div.entry_content\\n      h1.pagetitle went\\n      div.dictionary\\n        div.dictentry\\n          div.dictionary_intro.span\\n            span.lm5ppMenu.goldlogo\\n              span.switch_version.goldlogo#lm5ppMenu_logo\\n                svg#longman_logo\\n                  g#ldoce_logo\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                  g#ldoce_title\\n                    g#letter_l\\n                    g#letter_ongman\\n                svg#longman_logo\\n                  g#ldoce_logo\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                    path\\n                  g#ldoce_title\\n                    g#letter_l\\n                    g#letter_ongman\\n              span.asset_intro.corpusegg\\n              span.asset_intro.bussdictegg\\n              span.lm5ppMenu_title.intro_active\\n                span.en_title\\n                span.cn_title\\n              span.lm5ppMenu_title.mini.intro_active\\n                span.en_title\\n                span.cn_title\\n          span.dictlink\\n            a\\n            div.ldoceEntry.Entry.langSwitch#went__entry_0\\n              span.Head\\n                span.HWD went\\n                a.PronCodes\\n                  span.neutral.span /\\n                  span.PRON went\\n                  span.neutral.span /\\n                span.lm5pp_POS verb\\n                a.speaker.brefile.fa.fa-volume-up\\n                a.speaker.amefile.fa.fa-volume-up\\n              a\\n              div.Sense#went__1\\n                span.FIELD x-ref\\n                span.DEF.LDOCE_switch_lang.switch_siblings the of\\n                  a.defRef past\\n                  a.defRef tense\\n                  span.NonDV go\\n                span.DEF.LDOCE_switch_lang.switch_siblings\\n                  span.cn_txt 的过去式\\n                    span.en_txt go\\n        span.etym\\n          span.asset_intro Origin\\n          span.Head\\n            span.HWD went\\n          div.Sense#went__3 From the old past tense of\\n            span.CENTURY 1400-1500\\n              span.neutral.span (\\n              span.neutral.span )\\n            span.ORIGIN wend\\n    hr.qy-sep\\n    link\\n    link\\n    link\\n    span.lm5ppbody.notfirst.windowsnt.desktop.chrome\\n      div.entry_content\\n        h1.pagetitle go\\n        div.dictionary\\n          div.wordfams.newfamily\\n            span.LDOCE5pp_sensefold.foldsign_fold\\n              span.asset_intro Word family\\n              span.foldsign\\n                span.foldblank\\n                span.foldsignbar1\\n                span.foldsignbar2\\n            span.LDOCE_word_family\\n              span.pos.newfamily noun\\n              a.crossRef.w.newfamily goer\\n              a.crossRef.w.newfamily going\\n              a.crossRef.w.newfamily go-between\\n              a.crossRef.w.newfamily go-cart\\n              a.crossRef.w.newfamily go-getter\\n              a.crossRef.w.newfamily go-kart\\n              span.pos.newfamily adjective\\n              span.w.newfamily.notRef goey\\n              span.pos.newfamily verb\\n              span.crossRef.w.newfamily.rootword go\\n          div.dictentry\\n            span.dictlink\\n              a\\n              div.ldoceEntry.Entry.langSwitch#go__entry_0\\n                span.frequent.Head\\n                  span.HWD go\\n                  span.HOMNUM 1\\n                  a.PronCodes\\n                    span.neutral.span /\\n                    span.PRON ɡəʊ\\n                    span.AMEVARPRON ɡoʊ\\n                    span.neutral.span /\\n                  span.tooltip.LEVEL ●●●\\n                  span.FREQ S1\\n                  span.FREQ W1\\n                  span.lm5pp_POS verb\\n                  span.Inflections\\n                    span.neutral.span (\\n                    span.PASTTENSE went\\n                    span.PronCodes\\n                    span.PASTPART gone\\n                    span.PronCodes\\n                    span.T3PERSSING goes\\n                    span.PronCodes\\n                    span.neutral.span )\\n                  a.speaker.brefile.fa.fa-volume-up\\n                  a.speaker.amefile.fa.fa-volume-up\\n                a\\n                div.newline.Sense.Subentry#go__1\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 1\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE5pp_sensefold_other move/travel\\n                    span.cn_txt 移动旅行\\n                  div.Subsense\\n                    span.sensenum.span a)\\n                    span.GRAM.LDOCE_switch_lang.switch_siblings always + /\\n                    span.Inflections\\n                    span.DEF.LDOCE_switch_lang.switch_siblings to travel or move to a place that is awa\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.RELATEDWD\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                  div.Subsense\\n                    span.sensenum.span b)\\n                    span.GRAM.LDOCE_switch_lang.switch_siblings ,\\n                    span.DEF.LDOCE_switch_lang.switch_siblings to move or travel in a particular way or\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.ColloExa\\n                  div.Subsense\\n                    span.sensenum.span c)\\n                    span.LEXUNIT go and do something\\n                    span.Variant.LDOCE_switch_lang.switch_siblings\\n                    span.GRAM.LDOCE_switch_lang.switch_siblings not in past tenses\\n                    span.DEF.LDOCE_switch_lang.switch_siblings to move to a particular place in order t\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                  span.Thesref\\n                    span.thesref.span ► thesaurus\\n                    a.crossRef\\n                a\\n                div.newline.Sense.Subentry#go__2\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 2\\n                    span.foldsign\\n                  span.REFHWD.merge_sense.LDOCE5pp_sensefold_other go flying/laughing/rushing etc\\n                  span.neutral.span\\n                  span.ACTIV FALL\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to move in a particular way, or to do so\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 飞过边走边笑奔过去等\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children The plate went crashing to the floor.\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children The bullet went flying over my head.\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children John went rushing off down the corridor.\\n                  div.asset.div.corpus\\n                    div.yellow_box\\n                  div.assetlink.corpus\\n                    span.exaGroup.cexa1\\n                a\\n                div.newline.Sense#go__3\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 3\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE5pp_sensefold_other attend\\n                    span.cn_txt 参加\\n                  div.Subsense\\n                    span.sensenum.span a)\\n                    span.GRAM.LDOCE_switch_lang.switch_siblings\\n                    span.DEF.LDOCE_switch_lang.switch_siblings to be at a , party, meeting etc\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    div.GramExa\\n                  div.Subsense\\n                    span.sensenum.span b)\\n                    span.LEXUNIT go to school/church/work etc\\n                    span.DEF.LDOCE_switch_lang.switch_siblings to regularly school, a church etc\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    div.EXAMPLE\\n                a\\n                div.newline.Sense#go__4\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 4\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other leave\\n                    span.cn_txt 离开\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.neutral.span ]\\n                  span.ACTIV LEAVE A PLACE\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to leave a place\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 离开，出发\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children What time does the last train go?\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children Right, let’s go!\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children She turned to go.\\n                  div.ColloExa\\n                    span.COLLO be/get going\\n                    div.EXAMPLE\\n                a\\n                div.newline.Sense.Subentry#go__5\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 5\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other do a particular activity\\n                    span.cn_txt 从事某种活动\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other ,\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.landscape transitive\\n                    span.portrait\\n                    span.neutral.span ]\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to leave the place where you are, in ord\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 去做，去从事\\n                  div.ColloExa\\n                    span.COLLO go for a walk/swim etc\\n                    div.EXAMPLE\\n                  div.ColloExa\\n                    span.COLLO go shopping/swimming/skiing etc\\n                    div.EXAMPLE\\n                  div.ColloExa\\n                    span.COLLO go on a trip/tour/cruise etc\\n                    div.EXAMPLE\\n                a\\n                div.newline.Sense#go__6\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 6\\n                    span.foldsign\\n                  span.REFHWD.merge_sense.LDOCE5pp_sensefold_other be going to do something\\n                  span.neutral.span\\n                  div.Subsense\\n                    span.sensenum.span a)\\n                    span.ACTIV WILL\\n                    span.DEF.LDOCE_switch_lang.switch_siblings to to do something\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    div.EXAMPLE\\n                  div.Subsense\\n                    span.sensenum.span b)\\n                    span.ACTIV WILL\\n                    span.DEF.LDOCE_switch_lang.switch_siblings used to talk about what will happen in t\\n                    span.DEF.LDOCE_switch_lang.switch_siblings\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    span.Crossref\\n                  div.asset.div.corpus\\n                    div.yellow_box\\n                  div.assetlink.corpus\\n                    span.exaGroup.cexa1\\n                a\\n                div.newline.Sense#go__7\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 7\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other change\\n                    span.cn_txt 变化\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other linking verb\\n                    span.neutral.span [\\n                    span.neutral.span ]\\n                  span.ACTIV BECOME\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to change in some way, especially by bec\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 变得，变成，变为〔尤指变坏〕\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children The company went bankrupt last year.\\n                  div.ColloExa\\n                    span.COLLO go bad/sour etc\\n                    div.EXAMPLE\\n                  div.ColloExa\\n                    span.COLLO go grey/white etc\\n                    div.EXAMPLE\\n                  div.ColloExa\\n                    span.COLLO go mad/deaf/bald etc\\n                    div.EXAMPLE\\n                  div.ColloExa\\n                    span.COLLO go wild/mad/white etc with something\\n                    div.EXAMPLE\\n                  span.Thesref\\n                    span.thesref.span ► thesaurus\\n                    a.crossRef\\n                  a\\n                  span#go__1__GramBox\\n                  div.GramBox.LDOCEVERSION_new.BoxHide.lm5ppBox\\n                    span.LDOCEVERSIONLOGO_new n\\n                    span.HEADING.lm5ppBoxHead.LDOCE5pp_sensefold.foldsign_fold\\n                    div.BoxPanel\\n                a\\n                div.newline.Sense#go__8\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 8\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other happen\\n                    span.cn_txt 发生\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other always + /\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.landscape adverb\\n                    span.portrait adv\\n                    span.landscape preposition\\n                    span.portrait prep\\n                    span.neutral.span ]\\n                  span.ACTIV HAPPEN\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to happen or develop in a particular way\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 进行，进展\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children How did your French test go?\\n                  div.ColloExa\\n                    span.COLLO go well/smoothly/fine etc\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children I feel very encouraged by .\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children Many industries have been forced to cut \\n                a\\n                div.newline.Sense#go__9\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 9\\n                    span.foldsign\\n                  span.REFHWD.merge_sense.LDOCE5pp_sensefold_other how are things going?/how’s it going?/ho\\n                  span.neutral.span\\n                  span.REGISTERLAB.LDOCE_switch_lang.switch_siblings spoken\\n                  span.DEF.LDOCE_switch_lang.switch_siblings used to someone what is happening in the\\n                    a.defRef ask\\n                    a.defRef greeting\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 怎么样？好吗？〔尤用作问候语〕\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children ‘Hi Jane. How’s it going?’ ‘Fine, thanks\\n                  div.asset.div.corpus\\n                    div.yellow_box\\n                  div.assetlink.corpus\\n                    span.exaGroup.cexa1\\n                a\\n                div.newline.Sense#go__10\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 10\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other reach\\n                    span.cn_txt 到达\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other always + /\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.landscape adverb\\n                    span.portrait adv\\n                    span.landscape preposition\\n                    span.portrait prep\\n                    span.neutral.span ]\\n                  span.ACTIV REACH\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to reach as far as a particular place or\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 通往，通向\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children The road goes through the middle of the \\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children The belt won’t go around my waist.\\n                a\\n                div.newline.Sense#go__11\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 11\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other usual position\\n                    span.cn_txt 通常的位置\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other always + /, not in progressive\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.landscape adverb\\n                    span.portrait adv\\n                    span.landscape preposition\\n                    span.portrait prep\\n                    span.neutral.span ]\\n                  span.ACTIV PLACE\\n                  span.DEF.LDOCE_switch_lang.switch_siblings if something goes somewhere, that is its\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 放在〔通常的位置上〕\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children Where do the plates go?\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children The book goes on the top shelf.\\n                a\\n                div.newline.Sense#go__12\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 12\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other fit\\n                    span.cn_txt 合适\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.neutral.span ]\\n                  span.ACTIV FIT/BE THE RIGHT SIZE\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to be the right size, shape, or amount f\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 放进〔某个空间〕，装得进，装得下\\n                  div.GramExa\\n                    span.PROPFORMPREP go in/under/inside etc\\n                    div.EXAMPLE\\n                a\\n                div.newline.Sense.Subentry#go__13\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 13\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other be sent\\n                    span.cn_txt 被送出\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other\\n                    span.neutral.span [\\n                    span.landscape intransitive\\n                    span.portrait\\n                    span.neutral.span ]\\n                  span.ACTIV SEND\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to be sent or passed on\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 被寄出，被传递\\n                  div.GramExa\\n                    span.PROPFORMPREP go by/through/to etc\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                    div.EXAMPLE\\n                a\\n                div.newline.Sense#go__14\\n                  span.LDOCE5pp_sensefold\\n                    span.sensenum.span 14\\n                    span.foldsign\\n                  span.SIGNPOST.LDOCE_switch_lang.LDOCE5pp_sensefold_other be in a particular state/condition\\n                    span.cn_txt 处于某种状态状况\\n                  span.GRAM.LDOCE_switch_lang.LDOCE5pp_sensefold_other linking verb\\n                    span.neutral.span [\\n                    span.neutral.span ]\\n                  span.ACTIV BE\\n                  span.DEF.LDOCE_switch_lang.switch_siblings to be in a particular state or condition\\n                  span.DEF.LDOCE_switch_lang.switch_siblings\\n                    span.cn_txt 处于〔尤指不好的状态〕\\n                  div.EXAMPLE\\n                    a.speaker.exafile.fa.fa-volume-up\\n                    span.english.LDOCE_switch_lang.switch_children Many families are forced to .\\n                a\\n                div.newline.Sense#go__15\\n                  span.LDOCE5pp_sensefold\\n\",\n  \"truncated\": true\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 20,
+      "method": "tools/call",
+      "params": {
+        "name": "inspect_entry",
+        "arguments": {
+          "word": "went",
+          "dict": "online-bing"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 20,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"stylesheets\": [\n    {\n      \"href\": \"/theme.css\",\n      \"rules\": 4\n    },\n    {\n      \"href\": \"/qy/online.css\",\n      \"rules\": 21\n    },\n    {\n      \"href\": \"/style/1000/user.css\",\n      \"rules\": 0\n    }\n  ],\n  \"classes\": [\n    {\n      \"name\": \"qy-en\",\n      \"count\": 5\n    },\n    {\n      \"name\": \"qy-example\",\n      \"count\": 5\n    },\n    {\n      \"name\": \"qy-zh\",\n      \"count\": 5\n    },\n    {\n      \"name\": \"qy-form\",\n      \"count\": 3\n    },\n    {\n      \"name\": \"qy-audio\",\n      \"count\": 2\n    },\n    {\n      \"name\": \"qy-def\",\n      \"count\": 2\n    },\n    {\n      \"name\": \"qy-pos\",\n      \"count\": 2\n    },\n    {\n      \"name\": \"qy-pron\",\n      \"count\": 2\n    },\n    {\n      \"name\": \"qy-pron-label\",\n      \"count\": 2\n    },\n    {\n      \"name\": \"qy-sense\",\n      \"count\": 2\n    },\n    {\n      \"name\": \"qy-examples\",\n      \"count\": 1\n    },\n    {\n      \"name\": \"qy-forms\",\n      \"count\": 1\n    },\n    {\n      \"name\": \"qy-head\",\n      \"count\": 1\n    },\n    {\n      \"name\": \"qy-online\",\n      \"count\": 1\n    },\n    {\n      \"name\": \"qy-prons\",\n      \"count\": 1\n    },\n    {\n      \"name\": \"qy-senses\",\n      \"count\": 1\n    }\n  ],\n  \"outline\": \"body.qy-online\\n  div.qy-head went\\n  div.qy-prons\\n    span.qy-pron /went/\\n      span.qy-pron-label 美\\n      a.qy-audio ►\\n    span.qy-pron /went/\\n      span.qy-pron-label 英\\n      a.qy-audio ►\\n  div.qy-senses\\n    div.qy-sense\\n      span.qy-pos v.\\n      span.qy-def “go”的过去式；〈古〉“wend”的过去式\\n    div.qy-sense\\n      span.qy-pos 网络\\n      span.qy-def 走；go的过去式；去了\\n  div.qy-forms\\n    span.qy-form 一般现在时\\n      a goes\\n    span.qy-form 过去分词\\n      a gone\\n    span.qy-form 现在分词\\n      a going\\n  div.qy-examples\\n    div.qy-example\\n      div.qy-en Then God opened her eyes and she saw a w\\n      div.qy-zh 上帝使夏甲的眼睛明亮，他就看见一口水井，便去将皮袋盛满了水，给童子喝。\\n    div.qy-example\\n      div.qy-en The boat went on without her and a few s\\n      div.qy-zh 那个小船没过几秒钟就沉到水底了。\\n    div.qy-example\\n      div.qy-en Every man with royal blood wants the thr\\n      div.qy-zh 每个皇族都可能觊觎王位。她的母亲因失去了他而丧失了心智，至今仍被关在冷宫里。\\n    div.qy-example\\n      div.qy-en Then he crawled completely out of the di\\n      div.qy-zh 然后他完全脱离爬行的壕沟，以尖刀拔举步维艰不好，径直在敌人。他交错而下跌。\\n    div.qy-example\\n      div.qy-en They went inside, sat down, ate somethin\\n      div.qy-zh 他们走进旅店，吃了东西，就去睡觉。\\n\",\n  \"truncated\": false\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 21,
+      "method": "tools/call",
+      "params": {
+        "name": "inspect_entry",
+        "arguments": {
+          "word": "went",
+          "dict": "nope"
+        }
+      }
+    },
+    "status": 200,
+    "reply": {
+      "jsonrpc": "2.0",
+      "id": 21,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "没有启用标识为 nope 的词典;先用 list_targets 看有哪些"
+          }
+        ],
+        "isError": true
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 901,
+      "method": "ping"
+    },
+    "status": 401,
+    "reply": null
+  }
+]

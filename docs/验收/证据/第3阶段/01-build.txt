@@ -1,0 +1,5 @@
+   Compiling dict-core v0.1.0 (E:\workspace\www\QingYuDict\crates\dict-core)
+   Compiling realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+   Compiling app v0.1.0 (E:\workspace\www\QingYuDict\crates\app)
+   Compiling qy-cli v0.1.0 (E:\workspace\www\QingYuDict\tools\qy-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.69s

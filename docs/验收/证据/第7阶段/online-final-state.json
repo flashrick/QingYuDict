@@ -1,0 +1,709 @@
+{
+  "api": 1,
+  "pid": 32340,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\8548-stage7-online\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\8548-stage7-online\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\8548-stage7-online\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\8548-stage7-online\\cache\\webview"
+  },
+  "devtools": {
+    "port": 2613
+  },
+  "window": {
+    "hwnd": 2951538,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1673,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.6666259765625,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": "the quick brown fox jumps"
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": "the quick brown fox jumps",
+    "query": 44,
+    "page_url": "http://dict.localhost/page/44",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [
+      "hello",
+      "went",
+      "gone",
+      "give up",
+      "hangry",
+      "xyzzyq",
+      "hello",
+      "went",
+      "helen clark",
+      "went",
+      "hello",
+      "study",
+      "hello",
+      "study",
+      "hello",
+      "know",
+      "nasty",
+      "the quick brown fox jumps"
+    ],
+    "index": 17,
+    "can_back": true,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 938.7642,
+      "ready_ms": 979.7456,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 938.8022,
+      "ready_ms": 979.9772,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 938.812,
+      "ready_ms": 980.0608,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": 1000,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 1,
+    "name": "01 信号红",
+    "custom": false,
+    "dark": false
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\8548-stage7-online\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 12,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 2714990
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 6,
+    "hwnd": 6686304,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 5901332,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "b0d58f6e529b3319",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": true,
+    "endpoints": {
+      "bing": "http://127.0.0.1:2228/bing",
+      "azure": "http://127.0.0.1:2228/azure",
+      "google": "http://127.0.0.1:2228/google",
+      "youdao": "http://127.0.0.1:2228/youdao",
+      "deepl": "http://127.0.0.1:2228/deepl",
+      "deepl_free": "http://127.0.0.1:2228/deepl-free"
+    },
+    "block_external": true,
+    "timeout_ms": 8000,
+    "inflight": 0,
+    "requests": 27,
+    "cache_entries": 4
+  },
+  "translators": [
+    {
+      "id": "azure",
+      "name": "Bing(Azure 翻译)",
+      "position": 0,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 1,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 2,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": false
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 3,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "memory",
+    "writes": 0,
+    "last": null
+  },
+  "external_links": [],
+  "external_link_windows": [],
+  "options": {
+    "open_external": false,
+    "activate_popups": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 30.1,
+      "window_ms": 954.7,
+      "dicts_ready_ms": 980.2,
+      "welcome_ready_ms": 1015.0
+    },
+    "queries": [
+      {
+        "query": 8,
+        "word": "went",
+        "record": true,
+        "started_ms": 3829.3,
+        "result_ms": 3845.0,
+        "ready_ms": 3974.4,
+        "cancelled": false
+      },
+      {
+        "query": 9,
+        "word": "gone",
+        "record": true,
+        "started_ms": 4048.0,
+        "result_ms": 4058.2,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 10,
+        "word": "gone",
+        "record": false,
+        "started_ms": 4082.9,
+        "result_ms": 4093.4,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 11,
+        "word": "give up",
+        "record": true,
+        "started_ms": 4093.3,
+        "result_ms": 4103.7,
+        "ready_ms": 4195.9,
+        "cancelled": false
+      },
+      {
+        "query": 12,
+        "word": "hangry",
+        "record": true,
+        "started_ms": 4217.1,
+        "result_ms": 4217.7,
+        "ready_ms": 4240.7,
+        "cancelled": false
+      },
+      {
+        "query": 13,
+        "word": "xyzzyq",
+        "record": true,
+        "started_ms": 5093.2,
+        "result_ms": 5093.8,
+        "ready_ms": 5131.3,
+        "cancelled": false
+      },
+      {
+        "query": 14,
+        "word": "hello",
+        "record": true,
+        "started_ms": 5187.7,
+        "result_ms": 5188.5,
+        "ready_ms": 5268.2,
+        "cancelled": false
+      },
+      {
+        "query": 15,
+        "word": "hello",
+        "record": true,
+        "started_ms": 5717.9,
+        "result_ms": 5718.9,
+        "ready_ms": 5780.3,
+        "cancelled": false
+      },
+      {
+        "query": 16,
+        "word": "hello",
+        "record": true,
+        "started_ms": 7659.0,
+        "result_ms": 7665.3,
+        "ready_ms": 7739.7,
+        "cancelled": false
+      },
+      {
+        "query": 17,
+        "word": "hello",
+        "record": true,
+        "started_ms": 7783.8,
+        "result_ms": 7784.7,
+        "ready_ms": 7855.2,
+        "cancelled": false
+      },
+      {
+        "query": 18,
+        "word": "hello",
+        "record": true,
+        "started_ms": 8313.4,
+        "result_ms": 8314.5,
+        "ready_ms": 8375.7,
+        "cancelled": false
+      },
+      {
+        "query": 19,
+        "word": "hello",
+        "record": true,
+        "started_ms": 10795.6,
+        "result_ms": 10801.5,
+        "ready_ms": 10866.7,
+        "cancelled": false
+      },
+      {
+        "query": 20,
+        "word": "went",
+        "record": true,
+        "started_ms": 10898.3,
+        "result_ms": 10908.7,
+        "ready_ms": 11019.8,
+        "cancelled": false
+      },
+      {
+        "query": 21,
+        "word": "helcosis",
+        "record": false,
+        "started_ms": 12947.5,
+        "result_ms": 12983.1,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 22,
+        "word": "held",
+        "record": false,
+        "started_ms": 12954.3,
+        "result_ms": null,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 23,
+        "word": "held fast",
+        "record": false,
+        "started_ms": 12961.3,
+        "result_ms": 12983.2,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 24,
+        "word": "helen",
+        "record": false,
+        "started_ms": 12967.7,
+        "result_ms": 12983.2,
+        "ready_ms": null,
+        "cancelled": true
+      },
+      {
+        "query": 25,
+        "word": "helen clark",
+        "record": false,
+        "started_ms": 12975.5,
+        "result_ms": 12983.2,
+        "ready_ms": 13039.2,
+        "cancelled": false
+      },
+      {
+        "query": 26,
+        "word": "helen clark",
+        "record": true,
+        "started_ms": 13986.7,
+        "result_ms": 13987.5,
+        "ready_ms": 14027.3,
+        "cancelled": false
+      },
+      {
+        "query": 27,
+        "word": "went",
+        "record": true,
+        "started_ms": 14209.0,
+        "result_ms": 14218.9,
+        "ready_ms": 14323.7,
+        "cancelled": false
+      },
+      {
+        "query": 28,
+        "word": "hello",
+        "record": true,
+        "started_ms": 14347.8,
+        "result_ms": 14355.9,
+        "ready_ms": 14439.7,
+        "cancelled": false
+      },
+      {
+        "query": 29,
+        "word": "hello",
+        "record": true,
+        "started_ms": 14457.4,
+        "result_ms": 14458.6,
+        "ready_ms": 14521.1,
+        "cancelled": false
+      },
+      {
+        "query": 30,
+        "word": "went",
+        "record": false,
+        "started_ms": 14552.7,
+        "result_ms": 14565.3,
+        "ready_ms": 14660.3,
+        "cancelled": false
+      },
+      {
+        "query": 31,
+        "word": "hello",
+        "record": false,
+        "started_ms": 14941.0,
+        "result_ms": 14950.3,
+        "ready_ms": 15020.7,
+        "cancelled": false
+      },
+      {
+        "query": 33,
+        "word": "study",
+        "record": true,
+        "started_ms": 16175.6,
+        "result_ms": 16183.7,
+        "ready_ms": 16299.9,
+        "cancelled": false
+      },
+      {
+        "query": 34,
+        "word": "hello",
+        "record": true,
+        "started_ms": 16311.8,
+        "result_ms": 16312.7,
+        "ready_ms": 16380.3,
+        "cancelled": false
+      },
+      {
+        "query": 35,
+        "word": "study",
+        "record": true,
+        "started_ms": 16407.2,
+        "result_ms": 16409.0,
+        "ready_ms": 16486.1,
+        "cancelled": false
+      },
+      {
+        "query": 37,
+        "word": "hello",
+        "record": true,
+        "started_ms": 18064.1,
+        "result_ms": 18065.3,
+        "ready_ms": 18126.0,
+        "cancelled": false
+      },
+      {
+        "query": 38,
+        "word": "hello",
+        "record": true,
+        "started_ms": 22789.7,
+        "result_ms": 22802.4,
+        "ready_ms": 22936.1,
+        "cancelled": false
+      },
+      {
+        "query": 39,
+        "word": "know",
+        "record": true,
+        "started_ms": 23044.9,
+        "result_ms": 23057.2,
+        "ready_ms": 23194.3,
+        "cancelled": false
+      },
+      {
+        "query": 43,
+        "word": "nasty",
+        "record": true,
+        "started_ms": 24541.2,
+        "result_ms": 24547.1,
+        "ready_ms": 24630.1,
+        "cancelled": false
+      },
+      {
+        "query": 44,
+        "word": "the quick brown fox jumps",
+        "record": true,
+        "started_ms": 24979.7,
+        "result_ms": 25016.0,
+        "ready_ms": 25040.2,
+        "cancelled": false
+      }
+    ],
+    "suggests": [
+      {
+        "text": "hel",
+        "started_ms": 12927.1,
+        "updated_ms": 12927.5,
+        "count": 200
+      },
+      {
+        "text": "hel",
+        "started_ms": 13986.8,
+        "updated_ms": 13987.5,
+        "count": 200
+      },
+      {
+        "text": "the quick brown fox jumps",
+        "started_ms": 24974.2,
+        "updated_ms": 24974.5,
+        "count": 0
+      },
+      {
+        "text": "the quick brown fox jumps",
+        "started_ms": 24979.8,
+        "updated_ms": 24991.3,
+        "count": 0
+      }
+    ]
+  },
+  "memory": {
+    "working_set": 151556096,
+    "private_bytes": 293199872
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

@@ -1,0 +1,44 @@
+# ---- Rust 构建产物 ----
+# 工作区的构建目录,以及 poc/ 下独立工程各自的构建目录
+target/
+# rustfmt 的备份文件
+**/*.rs.bk
+# 调试符号(MSVC)
+*.pdb
+
+# Cargo.lock 要提交:这是一个应用程序,而且 gpui 相关的几个包必须锁定在同一组版本上。
+
+# ---- 运行时产生的文件 ----
+# 验证程序和调试构建写的日志
+*.log
+# WebView2 的数据目录(默认建在可执行文件旁边)
+*.WebView2/
+# 索引缓存、写到一半的临时文件(正常情况下在 %LOCALAPPDATA% 里,不在仓库里)
+*.qyx
+*.tmp
+
+# ---- 用户自己的数据,不进仓库 ----
+# 词典文件有版权,而且很大
+*.mdx
+*.mdd
+# 本机的配置(正常情况下在 %APPDATA% 里)
+/settings.toml
+
+# ---- 密钥 ----
+.env
+.env.*
+!.env.example
+
+# ---- 编辑器和工具 ----
+.vscode/
+.idea/
+*.iml
+*.swp
+*~
+# Claude Code 的本机设置(项目共用的 CLAUDE.md 和 .claude/ 里的其他内容照常提交)
+.claude/settings.local.json
+
+# ---- 系统 ----
+Thumbs.db
+Desktop.ini
+.DS_Store

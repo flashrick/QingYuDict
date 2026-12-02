@@ -1,0 +1,270 @@
+   Compiling ciborium-ll v0.2.2
+   Compiling tinytemplate v1.2.1
+   Compiling qy-cli v0.1.0 (E:\workspace\www\QingYuDict\tools\qy-cli)
+   Compiling online v0.1.0 (E:\workspace\www\QingYuDict\crates\online)
+   Compiling dict-core v0.1.0 (E:\workspace\www\QingYuDict\crates\dict-core)
+   Compiling index v0.1.0 (E:\workspace\www\QingYuDict\crates\index)
+   Compiling mdx v0.1.0 (E:\workspace\www\QingYuDict\crates\mdx)
+   Compiling app v0.1.0 (E:\workspace\www\QingYuDict\crates\app)
+   Compiling capture-spike v0.0.0 (E:\workspace\www\QingYuDict\poc\capture-spike)
+   Compiling ciborium v0.2.2
+   Compiling criterion v0.7.0
+   Compiling realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.79s
+     Running unittests src\main.rs (target\debug\deps\qingyu-0a2ade904a8b0d82.exe)
+
+running 3 tests
+test popup::tests::translation_threshold ... ok
+test styling::tests::deep_merge ... ok
+test webview::tests::parse_messages ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\capture_spike-3a2192e89ec9a78d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\dict_core-007b1fe6c79810a3.exe)
+
+running 1 test
+test local::tests::link ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\index-486c17db2abb8ca9.exe)
+
+running 5 tests
+test tests::distance ... ok
+test tests::normalize_word ... ok
+test tests::normalize_path ... ok
+test tests::syllable_dots ... ok
+test wildcard::tests::star_and_question ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\lemma-e636ed6b90adb452.exe)
+
+running 5 tests
+test tests::doubled_consonant_order ... ok
+test tests::phrases ... ok
+test tests::irregular_first ... ok
+test tests::no_self_and_bounded ... ok
+test tests::regular_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\mcp-c6eba04c750f673e.exe)
+
+running 8 tests
+test protocol::tests::base64_padding ... ok
+test protocol::tests::notifications_get_no_reply ... ok
+test protocol::tests::initialize_negotiates_version ... ok
+test server::tests::origins ... ok
+test server::tests::token_comparison ... ok
+test protocol::tests::protocol_errors ... ok
+test protocol::tests::lists_tools ... ok
+test protocol::tests::calls_tools ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\http.rs (target\debug\deps\http-47d5b427fd0c8744.exe)
+
+running 3 tests
+test full_session ... ok
+test rejects_what_it_should ... ok
+test stops_when_dropped_and_checks_token_length ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running unittests src\lib.rs (target\debug\deps\mdx-8098bd3390b49f8f.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\synthetic.rs (target\debug\deps\synthetic-e95a539f70705356.exe)
+
+running 8 tests
+test version_3_is_rejected_with_reason ... ok
+test missing_or_empty_file_is_an_error ... ok
+test unknown_encoding_is_rejected_with_reason ... ok
+test entry_spanning_blocks_is_joined ... ok
+test regcode_encryption_is_rejected_with_reason ... ok
+test roundtrip_all_versions_and_compressions ... ok
+test truncated_file_never_panics ... ok
+test corrupted_bytes_never_panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running unittests src\lib.rs (target\debug\deps\online-fd8d7f1c1c7f292d.exe)
+
+running 9 tests
+test bing_rules::tests::pron_text ... ok
+test translate::tests::direction ... ok
+test translate::tests::configured ... ok
+test translate::tests::deepl ... ok
+test translate::tests::sha256_known_value ... ok
+test translate::tests::google ... ok
+test translate::tests::azure ... ok
+test translate::tests::youdao ... ok
+test bing_rules::tests::unknown_page_is_a_parse_error ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\bing.rs (target\debug\deps\bing-41fe4bc198ec784f.exe)
+
+running 5 tests
+test not_found ... ok
+test changed_page_reports_parse_error ... ok
+test went_has_forms ... ok
+test hello ... ok
+test phrase ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src\lib.rs (target\debug\deps\platform-a5c1f76d4a9ff929.exe)
+
+running 15 tests
+test detector::tests::basic_trigger ... ok
+test detector::tests::without_ctrl_and_time_wraparound ... ok
+test detector::tests::key_repeat_is_not_a_second_press ... ok
+test screen::tests::corner_and_tiny_work_area ... ok
+test detector::tests::triggers_again_after_trigger ... ok
+test detector::tests::ctrl_released_between ... ok
+test screen::tests::bottom_edge_flips_above ... ok
+test screen::tests::below_right_by_default ... ok
+test screen::tests::fit_top_moves_up_only_when_needed ... ok
+test screen::tests::right_edge_shifts_left ... ok
+test detector::tests::too_slow ... ok
+test detector::tests::other_key_or_modifier_cancels ... ok
+test screen::tests::second_monitor_with_negative_origin ... ok
+test secrets::tests::tokens_are_random ... ok
+test secrets::tests::round_trip ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src\main.rs (target\debug\deps\qy_cli-9b040bc64c141b40.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\realdict-8e4323be813a7173.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\index.rs (target\debug\deps\index-80415b98a905b074.exe)
+
+running 6 tests
+test c06_cache ... ok
+test c01_prefix ... ok
+test c02_wildcard ... ok
+test c03_fuzzy ... ok
+test c05_resource_paths ... ok
+test c04_syllable_dots ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running tests\mdx.rs (target\debug\deps\mdx-d7488f7153923b12.exe)
+
+running 5 tests
+test b04_format_coverage ... ok
+test b01_headers ... ok
+test b03_ldoce_samples ... ok
+test entry_samples ... ok
+test b02_read_every_entry ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.97s
+
+     Running unittests src\lib.rs (target\debug\deps\render-65ae3b311823f7d5.exe)
+
+running 12 tests
+test online::tests::template ... ok
+test page::tests::pages ... ok
+test protocol::tests::routes ... ok
+test user_css::tests::accepts_ordinary_css ... ok
+test theme::tests::presets ... ok
+test theme_file::tests::free_combination ... ok
+test stylesheet::tests::substitute ... ok
+test user_css::tests::rejects_external_and_escapes ... ok
+test theme::tests::css_vars ... ok
+test theme_file::tests::enum_spelling ... ok
+test theme_file::tests::rejects_bad_values ... ok
+test theme_file::tests::every_preset_round_trips ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target\debug\deps\settings-f29bd113f6d68c06.exe)
+
+running 4 tests
+test tests::bad_file_is_an_error ... ok
+test tests::missing_file_and_defaults ... ok
+test tests::round_trip ... ok
+test tests::migrates_dicts_txt ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests dict_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests index
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lemma
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests mcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests mdx
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests online
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests platform
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests realdict
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests settings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

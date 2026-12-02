@@ -1,0 +1,162 @@
+{
+  "api": 1,
+  "pid": 36692,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\8648-tray-a\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\8648-tray-a\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\8648-tray-a\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\8648-tray-a\\cache\\webview"
+  },
+  "devtools": {
+    "port": 14677
+  },
+  "window": {
+    "hwnd": 4983758,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": false,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "USE THE RIGHT WORD",
+      "path": "D:\\Program Files\\pack_en\\content\\USE THE RIGHT WORD.mdx",
+      "kind": "local",
+      "enabled": true,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": 5440,
+      "has_mdd": false
+    },
+    {
+      "slot": 2,
+      "key": null,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "state": "ready",
+      "progress": null,
+      "error": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": true,
+    "online_pending": false,
+    "protocol_inflight": 0
+  },
+  "idle": false,
+  "popups": [],
+  "tray": {
+    "present": true,
+    "hwnd": 3279984,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "44d24ab9915848d5",
+    "activations": 0,
+    "last_args": []
+  },
+  "external_links": [],
+  "options": {
+    "open_external": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 17.8,
+      "window_ms": 744.6,
+      "dicts_ready_ms": 765.6,
+      "welcome_ready_ms": null
+    },
+    "queries": [],
+    "suggests": []
+  },
+  "memory": {
+    "working_set": 112054272,
+    "private_bytes": 157089792
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

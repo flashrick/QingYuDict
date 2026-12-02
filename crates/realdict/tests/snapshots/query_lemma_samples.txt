@@ -1,0 +1,132 @@
+studies
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    跳转(自 studies) 词头「study」 1 条 [「study」88008:71e094f451db]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(studies → study,Rule("-ies")) 词头「study」 13 条 [「study」1148:a1f0d66c1729 「study」336:786d6f038223 「study」438:3cc08b340110 「study」228:6b0f44f8ac74 「study」208:f815bca2e459 「study」402:53d90c3cc591 「study」199:3a86754e7731 「study」622:4222fb49fa68 「study」299:38265972d172 「study」323:3024bc8062c5 「study」240:142032017e12 「study」339:c5434f57e06b 「study」415:d6f3f558dfae]
+  21世纪英汉汉英双向词典.mdx
+    还原(studies → study,Rule("-ies")) 词头「stud.y」 1 条 [「stud.y」3427:618bba7edc65]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(studies → study,Rule("-ies")) 词头「study」 1 条 [「study」999:f093bd3ce28e]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(studies → study,Rule("-ies")) 词头「study」 8 条 [「study」267:f28393ce3d63 「study」294:930ae9cf9df4 「study」295:b5fc15e1d791 「study」232:3744417358df 「study」232:4e3ee3dd3de6 「study」203:aede7df95ed2 「study」259:035136d23c70 「study」366:5e409f668909]
+bigger
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    跳转(自 bigger) 词头「big」 1 条 [「big」78972:b413916eb2ce]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(bigger → big,Rule("-er")) 词头「big」 20 条 [「big」1240:0577873d6729 「big」277:f60c8589f42c 「big」532:7ab2b472aa79 「big」197:502bfdaea83e 「big」359:68588a0a48ff 「big」652:67c3d2f0aa40 「big」450:46ca1e91cc67 「big」302:662d88afb431 「big」225:3a90d0c361bf 「big」1637:a1e9707de84d 「big」1503:b93caa492515 「big」651:a1233edb899f 「big」521:009529391dde 「big」813:6d09e2088dbc 「big」437:de83fdb3f640 「big」649:ada1aa4800da 「big」861:be89ee048823 「big」696:7888f15bd2a9 「big」575:79d9b638dc5e 「big」510:5773ba23cd5f]
+  21世纪英汉汉英双向词典.mdx
+    还原(bigger → big,Rule("-er")) 词头「big」 3 条 [「big」82:9f5d7ab1dd41 「big」2524:a2a054116b00 「BIG」22:cc96d32ac83e]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(bigger → big,Rule("-er")) 词头「big」 1 条 [「big」690:7d54046e434f]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(bigger → big,Rule("-er")) 词头「big」 13 条 [「big」210:bda372c9ef83 「big」492:903bf0cf33b2 「big」438:d5a36a48e70f 「big」207:bfc1b1db7f47 「big」214:cad7623c710b 「big」339:82c77253bc17 「big」210:ee3d1f6d1247 「big」688:00e0e7ae4476 「big」588:bb0bcccdedee 「big」501:46467f150156 「big」507:5410be7273ae 「big」1153:5631c288db22 「big」994:06dbba2e56d9]
+happiest
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    跳转(自 happiest) 词头「happy」 1 条 [「happy」119670:0617beefbdf7]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(happiest → happy,Rule("-iest")) 词头「happy」 20 条 [「happy」1240:3effbc0e8091 「happy」277:202b87408581 「happy」235:a96cbf07f7c6 「happy」210:ede875152ed8 「happy」1141:5dd56c7d7c32 「happy」529:b5b0b6b243d1 「happy」663:fc3705f5db7e 「happy」534:455c323f7d4a 「happy」548:8c11ece418ea 「happy」676:3d68324f5ecf 「happy」246:7f154f0228dc 「happy」786:1041052e4568 「happy」692:92c8a415cfc7 「happy」359:8096fa9dd48b 「happy」212:d8aff0adf611 「happy」218:6235916c835a 「happy」339:85db280143f5 「happy」244:d1e79e05bcc1 「happy」470:225eb7910006 「happy」273:ad922fdbaaf3]
+  21世纪英汉汉英双向词典.mdx
+    还原(happiest → happy,Rule("-iest")) 词头「hap.py」 1 条 [「hap.py」2719:b63570d4f337]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(happiest → happy,Rule("-iest")) 词头「happy」 1 条 [「happy」461:2f56c5b2d80a]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(happiest → happy,Rule("-iest")) 词头「happy」 13 条 [「happy」959:510ac9dd1d8b 「happy」535:af626f79c4fa 「happy」741:4c7daea39128 「happy」682:dc5ce597167c 「happy」755:d061f8430104 「happy」395:7b1c1f07d86d 「happy」686:3a8080e50d00 「happy」539:cfd17a830ce5 「happy」342:4c991f3fd95c 「happy」615:a99c5c741433 「happy」383:3f11aca3c79a 「happy」507:256886d0f2a8 「happy」311:1038acab754f]
+mice
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    直接 词头「mice」 2 条 [「mice」6629:e890c43064b6 「mouse」44988:c8c19e91ce3f]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(mice → mouse,Irregular) 词头「mouse」 2 条 [「mouse」199:c3ae9d9d1982 「mouse」199:a17cd5ca643f]
+  21世纪英汉汉英双向词典.mdx
+    直接 词头「mice」 1 条 [「mice」65:b69a0e229490]
+  collins,Collins Thesaurus,darkdickens.mdx
+    查不到
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    查不到
+children
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    直接 词头「children」 2 条 [「children」3278:d321aafc039a 「child」73125:5e84e330a7f1]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(children → child,Irregular) 词头「child」 6 条 [「child」266:eb1591d24ccc 「child」199:69a6f132a929 「child」218:892f39124a3c 「child」234:9a39a350fd72 「child」360:ad1175a2d8bf 「child」248:d1c05e606e2e]
+  21世纪英汉汉英双向词典.mdx
+    直接 词头「chil.dren」 1 条 [「chil.dren」80:e3c9f67ec159]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(children → child,Irregular) 词头「child」 1 条 [「child」283:04074d8eb68a]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(children → child,Irregular) 词头「child」 6 条 [「child」199:8037cca1056a 「child」260:7731a1ed3b0e 「child」329:ece3e30e5481 「child」234:9a39a350fd72 「child」357:31b0a72f2c07 「child」212:a6f1ba2aceea]
+gave up
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    还原(gave up → give up,Irregular) 词头「give up」 1 条 [「give up」26564:7c0129bbd6a9]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(gave up → give up,Irregular) 词头「give up」 9 条 [「give up」253:511592288f6e 「give up」1343:ab041cb8b764 「give up」930:e7fb51bf3d81 「give up」479:7ccf0ed74eef 「give up」1205:fb8f08b08150 「give up」295:5c25fc761334 「give up」503:da7f26813911 「give up」476:d2bf378bbaa7 「give up」328:4ad0a9e16114]
+  21世纪英汉汉英双向词典.mdx
+    查不到
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(gave up → give up,Irregular) 词头「give up」 1 条 [「give up」278:43227a0d78c7]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(gave up → give up,Irregular) 词头「give up」 1 条 [「give up」979:361297534351]
+looked after
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    还原(looked after → look after,Rule("-ed")) 词头「look after somebody/something」 1 条 [「look after somebody/something」15377:492cad314890]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(looked after → look after,Rule("-ed")) 词头「look after」 4 条 [「look after」303:3da12b5477e3 「look after」238:86af09eed95f 「look after」399:a3b339ea4a81 「look after」735:23eac561293a]
+  21世纪英汉汉英双向词典.mdx
+    查不到
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(looked after → look after,Rule("-ed")) 词头「look after」 1 条 [「look after」285:9299217fd3fe]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(looked after → look after,Rule("-ed")) 词头「look after」 3 条 [「look after」210:1b4b8f052151 「look after」338:6c0212562615 「look after」501:b3b381b264b2]
+teachers'
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    还原(teachers' → teacher,Rule("s'")) 词头「teacher」 2 条 [「teacher」41300:5a47f1538de6 「ldoce4328jpg」245877:823904f89d58]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(teachers' → teacher,Rule("s'")) 词头「teacher」 4 条 [「teacher」487:70b76577246a 「teacher」240:0b213be28075 「teacher」234:1fb1c55b796b 「teacher」478:09ba9182ced5]
+  21世纪英汉汉英双向词典.mdx
+    还原(teachers' → teacher,Rule("s'")) 词头「teach.er」 1 条 [「teach.er」204:f7b2263d2ac4]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(teachers' → teacher,Rule("s'")) 词头「teacher」 1 条 [「teacher」279:11fa25ec9557]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(teachers' → teacher,Rule("s'")) 词头「teacher」 3 条 [「teacher」280:1f73b9928fd1 「teacher」207:847ac66dc04c 「teacher」231:fccc4d31c71f]
+analyses
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    直接 词头「analyses」 3 条 [「analyses」2391:b3f04c200bdf 「analyse」11191:9f23c23af914 「analysis」39898:4feb40f2f2a1]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(analyses → analysis,Irregular) 词头「analysis」 1 条 [「analysis」308:74e2998f722e]
+  21世纪英汉汉英双向词典.mdx
+    还原(analyses → analysis,Irregular) 词头「a.nal.y.sis」 1 条 [「a.nal.y.sis」506:5e609e785375]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(analyses → analysis,Irregular) 词头「analysis」 1 条 [「analysis」228:4d6d483bce83]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(analyses → analysis,Irregular) 词头「analysis」 2 条 [「analysis」305:aaf924ae373b 「analysis」225:0eabc2fd3f49]
+criteria
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    跳转(自 criteria) 词头「criterion」 1 条 [「criterion」17798:d143941573c7]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(criteria → criterion,Irregular) 词头「criterion」 3 条 [「criterion」499:ef06887f19e9 「criterion」403:43e1e883b20a 「criterion」415:44f145829640]
+  21世纪英汉汉英双向词典.mdx
+    直接 词头「cri.te.ri.a」 1 条 [「cri.te.ri.a」39:9d9a5d53584e]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(criteria → criterion,Irregular) 词头「criterion」 1 条 [「criterion」237:cca88bb01cb5]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(criteria → criterion,Irregular) 词头「criterion」 2 条 [「criterion」430:88849d00ffce 「criterion」370:b8ed7b52b36a]
+was
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    直接 词头「was」 2 条 [「was」3498:02cd13f40da0 「be」79390:77a5f0e10918]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(was → be,Irregular) 词头「be」 16 条 [「be」243:8f86c040c0d5 「be」409:16a386eaa921 「be」655:2f3f673d0cd2 「be」203:bee1051883ff 「be」199:f172022a106b 「be」397:6f7ca08e0a1e 「be」490:f0fe2d9231b0 「be」1646:d50a5bb9e637 「be」513:5a146e314642 「be」1010:a40025e17c81 「be」439:a55c8e1df21f 「be」456:2c84559ca22f 「be」424:cebf5557b842 「be」464:8cb3b6267b8d 「be」339:ab9dcde43aa0 「be」192:24e5996ec97e]
+  21世纪英汉汉英双向词典.mdx
+    直接 词头「was」 1 条 [「was」119:74cee8efd5a7]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(was → be,Irregular) 词头「be」 1 条 [「be」151:cbe5c4f2640e]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(was → be,Irregular) 词头「be」 5 条 [「be」198:5847eeae7123 「be」462:f5d403964592 「be」331:14659082d2c0 「be」752:e6ee3d0ae0ed 「be」477:4c36b9295a6f]
+went
+  LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+    直接 词头「went」 2 条 [「went」3188:8696f339d8f4 「go」639656:b6b43ae8f928]
+  牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+    还原(went → go,Irregular) 词头「go」 50 条 [「go」513:a849015accfa 「go」317:41e8e79340e8 「go」470:a14306ba38d6 「go」237:758cc13c5081 「go」276:e40e1380d45d 「go」465:6d9ce39d764e 「go」433:90e25af57578 「go」707:d9be97fc5eaf 「go」556:6d9a0b8b14ea 「go」257:a2152b79a86d 「go」219:84c71418c4ac 「go」200:f87343009451 「go」305:a61fc6778138 「go」437:42320d118e92 「go」676:611b6a1f8f79 「go」269:19b83ae815ac 「go」786:be82fee8631f 「go」199:f516891d805d 「go」599:031f1b9d55df 「go」322:9a91b3855359 「go」201:51d66f03581a 「go」649:b6ba63758278 「go」508:cd71fdaa0518 「go」628:ba74a49836a7 「go」448:703643212eb0 「go」1863:47646d8c1ccb 「go」398:a330b11c4022 「go」207:7e356c08f509 「go」1785:e6cc3997248d 「go」702:77824412b390 「go」464:5bef69da91d7 「go」458:76320cf0eecf 「go」634:2ab4077bf992 「go」690:ea220e56b3af 「go」197:450f3b732f70 「go」901:6bad4f00f802 「go」329:2d0e3029d609 「go」801:240bebf2bd28 「go」531:db0baa6f0d8b 「go」668:a025657898b1 「go」341:380d140bfa05 「go」268:ebc9da156722 「go」198:45d6c721d188 「go」874:2879a4409f5d 「go」200:911fe9c1760d 「go」240:f13804ca8c5c 「go」326:692954d50107 「go」478:099ca48799b5 「go」479:db6cdc73cf56 「go」482:f922e70e9239]
+  21世纪英汉汉英双向词典.mdx
+    直接 词头「went」 1 条 [「went」80:7f1c535ca6f7]
+  collins,Collins Thesaurus,darkdickens.mdx
+    还原(went → go,Irregular) 词头「go」 1 条 [「go」1273:c53b04d017a5]
+  朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+    还原(went → go,Irregular) 词头「go」 44 条 [「go」458:cdd8844cbf41 「go」293:cc70a36fd482 「go」519:745ec5ec01cb 「go」228:3dc52508b708 「go」202:25ab6a68645e 「go」847:f1da0ae79a5c 「go」654:1dfb9be92270 「go」658:d207dc254d23 「go」542:ad7861ec0632 「go」506:8813b98fed10 「go」523:855302300e38 「go」229:d53b2a412259 「go」271:3056c4df8164 「go」653:ae79f270593d 「go」578:0b13cda1617a 「go」228:12ecfa52f6ff 「go」702:7a016076bc18 「go」551:917e3d398a9f 「go」699:4d65b6ca66a7 「go」287:bfaa3ea50c35 「go」1667:d6865d327d9f 「go」300:1bb11cd8ff8f 「go」262:7f554f788404 「go」215:95cf6dd8ee86 「go」394:ee5701f8ffcf 「go」349:0cfddefe4b4f 「go」411:b4dc6dfc51d5 「go」226:beedab6cd7ea 「go」658:55eab966b756 「go」249:c73aefd05401 「go」407:eb46b9f86df8 「go」198:d160f9a68f8b 「go」486:73e936668990 「go」297:54f497a77279 「go」336:f57c628a3ecb 「go」318:96dc5b95eefd 「go」426:5bfb49533972 「go」198:aec59eee3cab 「go」800:8d78548b207f 「go」503:54ddec4a91cf 「go」361:669de6832385 「go」426:c87eecf47d07 「go」479:943cc7e38020 「go」200:557cc7b5d159]

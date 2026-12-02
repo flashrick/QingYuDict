@@ -1,0 +1,17 @@
+[package]
+name = "capture-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# 第二次验证:Ctrl+C+C 检测 + 取词框窗口行为 + 多 WebView 耗时。
+# 不是正式代码,验证完可整体删除。作为 workspace 成员只是为了共用编译产物。
+
+[dependencies]
+platform = { path = "../../crates/platform" }
+gpui-kit = "0.9.1"
+gpui-webview = "0.9.1"
+wry = { package = "lb-wry", version = "0.53.3" }
+async-channel = "2"
+raw-window-handle = "0.6"
+windows = { version = "0.62.2", features = ["Win32_UI_Input_KeyboardAndMouse"] }

@@ -1,0 +1,565 @@
+{
+  "api": 1,
+  "pid": 35008,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\cache\\webview"
+  },
+  "devtools": {
+    "port": 5660
+  },
+  "window": {
+    "hwnd": 11798974,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "从文件夹添加了 7 本词典",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 2,
+      "key": 0,
+      "style_id": "21世纪英汉汉英双向词典-2a4448e9",
+      "has_style": false,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 73,
+      "started_ms": 989.0736,
+      "ready_ms": 1364.9699,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 1,
+      "style_id": "COCAFrequency60000-df809119",
+      "has_style": false,
+      "name": "COCA Frequency 60000",
+      "path": "D:\\Program Files\\pack_en\\content\\COCA Frequency 60000\\COCA Frequency 60000.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "5.4 万词条",
+      "progress": null,
+      "progress_updates": 53,
+      "started_ms": 989.1062,
+      "ready_ms": 1078.0013,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 53967,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": 2,
+      "style_id": "collinsCollinsThesaurusd-ab156402",
+      "has_style": false,
+      "name": "Collins Thesaurus",
+      "path": "D:\\Program Files\\pack_en\\content\\collins,Collins Thesaurus,darkdickens.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "1.2 万词条",
+      "progress": null,
+      "progress_updates": 34,
+      "started_ms": 989.1105,
+      "ready_ms": 1023.3557,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 11842,
+      "has_mdd": false
+    },
+    {
+      "slot": 5,
+      "key": 3,
+      "style_id": "LDOCE5V215-5f3c61b2",
+      "has_style": false,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15\\LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 75,
+      "started_ms": 989.1128,
+      "ready_ms": 1886.6062,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 6,
+      "key": 4,
+      "style_id": "USETHERIGHTWORD-ffc319c3",
+      "has_style": false,
+      "name": "USE THE RIGHT WORD",
+      "path": "D:\\Program Files\\pack_en\\content\\USE THE RIGHT WORD.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "5440 词条",
+      "progress": null,
+      "progress_updates": 25,
+      "started_ms": 989.116,
+      "ready_ms": 1009.6923,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 5440,
+      "has_mdd": false
+    },
+    {
+      "slot": 7,
+      "key": 5,
+      "style_id": "朗文当代高级英语辞典第5版汉英同义词反查-b8bc44fc",
+      "has_style": false,
+      "name": "朗文当代高级英语辞典（第5版_汉英+同义词反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\朗文当代反向词典（第5版汉英 同义词反查）\\朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "19.0 万词条",
+      "progress": null,
+      "progress_updates": 72,
+      "started_ms": 989.1189,
+      "ready_ms": 1300.8558,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 190034,
+      "has_mdd": false
+    },
+    {
+      "slot": 8,
+      "key": 6,
+      "style_id": "牛津高阶英汉双解词典第9版汉英同义词例句反查-db0b43c8",
+      "has_style": false,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）\\牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 72,
+      "started_ms": 989.1208,
+      "ready_ms": 1354.2196,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 1,
+      "key": null,
+      "style_id": "online-bing",
+      "has_style": false,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false,
+    "base": 9,
+    "style": "linear",
+    "file": false,
+    "ui_font": "Inter"
+  },
+  "fonts": {
+    "bundled": [
+      "Inter",
+      "Nunito"
+    ]
+  },
+  "styles": {
+    "files": [],
+    "rejected": []
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 1,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 0
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0,
+    "folder_scan": false,
+    "history_loading": false,
+    "vocab_loading": false,
+    "wordlog_writing": false
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 1,
+    "hwnd": 1248344,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 19991604,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "01d8e08ec6599fd7",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": false,
+    "endpoints": null,
+    "block_external": false,
+    "timeout_ms": 8000,
+    "inflight": 0,
+    "requests": 0,
+    "cache_entries": 0
+  },
+  "translators": [
+    {
+      "id": "azure",
+      "name": "Bing(Azure 翻译)",
+      "position": 0,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 1,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 2,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": false
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 3,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "system",
+    "writes": 0,
+    "last": null
+  },
+  "external_links": [],
+  "external_link_windows": [],
+  "options": {
+    "open_external": false,
+    "activate_popups": true
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 23.9,
+      "window_ms": 744.8,
+      "dicts_ready_ms": 733.4,
+      "welcome_ready_ms": 817.3
+    },
+    "queries": [],
+    "suggests": [],
+    "sidebar": {
+      "switch_ms": null
+    },
+    "history_record_us": null,
+    "vocab_star_us": null
+  },
+  "sidebar": {
+    "view": "candidates",
+    "header": null,
+    "empty_text": null,
+    "selected": null,
+    "rendered_rows": 0,
+    "picker_open": false
+  },
+  "folder_scan": {
+    "running": false,
+    "last": {
+      "path": "D:\\Program Files\\pack_en\\content",
+      "found": 7,
+      "added": 7,
+      "already": 0,
+      "unreadable": 0,
+      "links": 0,
+      "truncated": false,
+      "too_many": false,
+      "error": null,
+      "ms": 1.5168
+    }
+  },
+  "memory": {
+    "working_set": 125980672,
+    "private_bytes": 198705152
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "port": null,
+    "token": null,
+    "error": null,
+    "calls": 0,
+    "last": null,
+    "recent": []
+  },
+  "search_history": {
+    "loaded": true,
+    "count": 0,
+    "items": [],
+    "file": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\config\\history.txt",
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "bad_lines": 0,
+    "file_lines": 0,
+    "load_ms": 0.0906,
+    "records": 0,
+    "compactions": 0,
+    "confirming": false
+  },
+  "vocab": {
+    "loaded": true,
+    "writable": true,
+    "load_error": null,
+    "notice": null,
+    "last_write_error": null,
+    "current": 1,
+    "dir": "E:\\tmp\\qingyu-tests\\39376-stage9-folder\\config\\vocab",
+    "load_ms": 0.0517,
+    "books": [
+      {
+        "id": 1,
+        "name": "默认生词本",
+        "count": 0,
+        "current": true,
+        "can_delete": false,
+        "error": null,
+        "bad_lines": 0
+      }
+    ],
+    "items": [],
+    "star": {
+      "word": null,
+      "visible": false,
+      "enabled": false,
+      "on": false
+    },
+    "confirming": null,
+    "export": null
+  }
+}

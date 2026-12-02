@@ -1,0 +1,350 @@
+{
+  "api": 1,
+  "pid": 18732,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\27380-stage6\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\27380-stage6\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\27380-stage6\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\27380-stage6\\cache\\webview"
+  },
+  "devtools": {
+    "port": 1885
+  },
+  "window": {
+    "hwnd": 9440496,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 760.8707,
+      "ready_ms": 795.9207000000001,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 760.9038,
+      "ready_ms": 796.1315999999999,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 760.9107,
+      "ready_ms": 796.2255000000001,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": null,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\27380-stage6\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 0,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 887706
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": false,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [
+    {
+      "id": 1,
+      "hwnd": 15796538,
+      "visible": true,
+      "pinned": false,
+      "word": "went",
+      "query": 1,
+      "page": "result",
+      "page_ready": true,
+      "auto_height": true,
+      "from_spare": true,
+      "activated": null,
+      "outer": {
+        "x": 1292,
+        "y": 776,
+        "width": 592,
+        "height": 752
+      },
+      "client": {
+        "width": 570,
+        "height": 741
+      },
+      "scale": 1.5,
+      "window_scale": 1.5,
+      "work": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 1528
+      },
+      "anchor": [
+        1280,
+        764
+      ],
+      "side": "below",
+      "content_h": 16621.0,
+      "tabs": [
+        {
+          "key": 0,
+          "title": "LDOCE5++ En-Cn V2.15",
+          "loading": false
+        },
+        {
+          "key": 1,
+          "title": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+          "loading": false
+        },
+        {
+          "key": 2,
+          "title": "21世纪英汉汉英双向词典",
+          "loading": false
+        }
+      ],
+      "active_tab": 0,
+      "history": {
+        "items": [
+          "went"
+        ],
+        "index": 0,
+        "can_back": false,
+        "can_forward": false
+      },
+      "bar": {
+        "back": {
+          "x": 1309,
+          "y": 789,
+          "width": 26,
+          "height": 26
+        },
+        "forward": {
+          "x": 1338,
+          "y": 789,
+          "width": 26,
+          "height": 26
+        },
+        "title": {
+          "x": 1367,
+          "y": 777,
+          "width": 442,
+          "height": 51
+        },
+        "pin": {
+          "x": 1812,
+          "y": 789,
+          "width": 26,
+          "height": 26
+        },
+        "close": {
+          "x": 1841,
+          "y": 789,
+          "width": 26,
+          "height": 26
+        }
+      },
+      "corner": "round",
+      "trigger_ms": 2100.3981,
+      "shown_ms": 2108.6054,
+      "ready_ms": 2272.5276999999996
+    }
+  ],
+  "spare": {
+    "id": 2,
+    "hwnd": 9044774,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 46204730,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "34fc0d1f6b0a0f19",
+    "activations": 0,
+    "last_args": []
+  },
+  "external_links": [],
+  "external_link_windows": [],
+  "options": {
+    "open_external": false,
+    "activate_popups": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 17.3,
+      "window_ms": 773.3,
+      "dicts_ready_ms": 796.4,
+      "welcome_ready_ms": 828.7
+    },
+    "queries": [],
+    "suggests": []
+  },
+  "memory": {
+    "working_set": 125644800,
+    "private_bytes": 218124288
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

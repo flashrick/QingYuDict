@@ -1,0 +1,205 @@
+   Compiling realdict v0.1.0 (E:\workspace\www\QingYuDict\crates\realdict)
+    Finished `bench` profile [optimized + debuginfo] target(s) in 2.69s
+     Running unittests src\lib.rs (target\release\deps\realdict-4d4297202d1a705c.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches\lookup.rs (target\release\deps\lookup-eeb4d18120123530.exe)
+Benchmarking open
+Benchmarking open: Warming up for 1.0000 s
+Benchmarking open: Collecting 100 samples in estimated 3.4053 s (20k iterations)
+Benchmarking open: Analyzing
+open                    time:   [258.55 µs 264.45 µs 271.06 µs]
+                        change: [−19.555% −14.326% −8.7230%] (p = 0.00 < 0.05)
+                        Performance has improved.
+
+Benchmarking slow/build_index
+Benchmarking slow/build_index: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 5.5s.
+Benchmarking slow/build_index: Collecting 10 samples in estimated 5.5433 s (10 iterations)
+Benchmarking slow/build_index: Analyzing
+slow/build_index        time:   [552.89 ms 570.29 ms 590.46 ms]
+                        change: [−6.7672% −2.2851% +2.4766%] (p = 0.36 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+
+Benchmarking load_index
+Benchmarking load_index: Warming up for 1.0000 s
+Benchmarking load_index: Collecting 100 samples in estimated 3.1918 s (45k iterations)
+Benchmarking load_index: Analyzing
+load_index              time:   [71.948 µs 74.395 µs 77.140 µs]
+                        change: [−11.999% −8.8757% −5.9061%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 13 outliers among 100 measurements (13.00%)
+  3 (3.00%) low mild
+  6 (6.00%) high mild
+  4 (4.00%) high severe
+
+Benchmarking exact
+Benchmarking exact: Warming up for 1.0000 s
+Benchmarking exact: Collecting 100 samples in estimated 3.0007 s (8.1M iterations)
+Benchmarking exact: Analyzing
+exact                   time:   [350.24 ns 357.19 ns 366.64 ns]
+                        change: [−4.3857% −2.6031% −0.7414%] (p = 0.01 < 0.05)
+                        Change within noise threshold.
+Found 7 outliers among 100 measurements (7.00%)
+  1 (1.00%) low severe
+  2 (2.00%) high mild
+  4 (4.00%) high severe
+
+Benchmarking prefix_20
+Benchmarking prefix_20: Warming up for 1.0000 s
+Benchmarking prefix_20: Collecting 100 samples in estimated 3.0078 s (424k iterations)
+Benchmarking prefix_20: Analyzing
+prefix_20               time:   [6.8997 µs 6.9960 µs 7.0987 µs]
+                        change: [−8.3508% −5.9355% −3.5133%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 6 outliers among 100 measurements (6.00%)
+  1 (1.00%) low mild
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking lookup_read_cold
+Benchmarking lookup_read_cold: Warming up for 1.0000 s
+
+Warning: Unable to complete 100 samples in 3.0s. You may wish to increase target time to 3.2s, enable flat sampling, or reduce sample count to 60.
+Benchmarking lookup_read_cold: Collecting 100 samples in estimated 3.2020 s (5050 iterations)
+Benchmarking lookup_read_cold: Analyzing
+lookup_read_cold        time:   [341.02 µs 347.49 µs 354.58 µs]
+                        change: [+4.0757% +8.2338% +12.997%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 2 outliers among 100 measurements (2.00%)
+  2 (2.00%) high severe
+
+Benchmarking fuzzy_d1
+Benchmarking fuzzy_d1: Warming up for 1.0000 s
+Benchmarking fuzzy_d1: Collecting 100 samples in estimated 4.8457 s (10k iterations)
+Benchmarking fuzzy_d1: Analyzing
+fuzzy_d1                time:   [497.73 µs 506.71 µs 516.95 µs]
+                        change: [−1.7294% +1.2446% +4.2826%] (p = 0.42 > 0.05)
+                        No change in performance detected.
+Found 13 outliers among 100 measurements (13.00%)
+  6 (6.00%) high mild
+  7 (7.00%) high severe
+
+Benchmarking fuzzy_d2
+Benchmarking fuzzy_d2: Warming up for 1.0000 s
+Benchmarking fuzzy_d2: Collecting 100 samples in estimated 3.3453 s (600 iterations)
+Benchmarking fuzzy_d2: Analyzing
+fuzzy_d2                time:   [5.8441 ms 5.9857 ms 6.1531 ms]
+                        change: [−4.9566% −2.2124% +1.0223%] (p = 0.15 > 0.05)
+                        No change in performance detected.
+Found 8 outliers among 100 measurements (8.00%)
+  2 (2.00%) low mild
+  2 (2.00%) high mild
+  4 (4.00%) high severe
+
+Benchmarking exact_largest
+Benchmarking exact_largest: Warming up for 1.0000 s
+Benchmarking exact_largest: Collecting 100 samples in estimated 3.0006 s (9.0M iterations)
+Benchmarking exact_largest: Analyzing
+exact_largest           time:   [321.55 ns 325.78 ns 331.44 ns]
+                        change: [−2.8893% −0.9600% +1.1280%] (p = 0.34 > 0.05)
+                        No change in performance detected.
+Found 4 outliers among 100 measurements (4.00%)
+  2 (2.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking exact_smallest
+Benchmarking exact_smallest: Warming up for 1.0000 s
+Benchmarking exact_smallest: Collecting 100 samples in estimated 3.0008 s (9.3M iterations)
+Benchmarking exact_smallest: Analyzing
+exact_smallest          time:   [312.10 ns 317.07 ns 322.82 ns]
+                        change: [−1.2102% +0.7186% +2.7837%] (p = 0.49 > 0.05)
+                        No change in performance detected.
+Found 9 outliers among 100 measurements (9.00%)
+  1 (1.00%) low mild
+  3 (3.00%) high mild
+  5 (5.00%) high severe
+
+
+词典: 朗文 5++ 244841 个词头 / USE THE RIGHT WORD 5029 个词头;D-08 用词: mistake
+
+编号     项目                                   平均耗时           阈值  结果
+D-01   打开词典                            233.56 µs      5.00 ms  通过
+D-02   首次建索引                           570.29 ms   1000.00 ms  通过
+D-03   加载已有索引                           72.38 µs      2.00 ms  通过
+D-04   精确查找                               359 ns     20.00 µs  通过
+D-05   前缀联想取 20 条                        6.84 µs     50.00 µs  通过
+D-06   查找并读取词条(冷块缓存)                   366.66 µs      1.00 ms  通过
+D-07   拼写建议,距离 1                       527.22 µs      5.00 ms  通过
+D-07   拼写建议,距离 2                         5.99 ms     30.00 ms  通过
+D-08   精确查找 最大/最小词典 329 ns / 314 ns = 1.05 倍(上限 3)  通过
+
+性能阈值: 全部通过
+     Running benches\query.rs (target\release\deps\query-365bf4c17f24b3f2.exe)
+Benchmarking open_5_dicts
+Benchmarking open_5_dicts: Warming up for 1.0000 s
+Benchmarking open_5_dicts: Collecting 100 samples in estimated 3.0675 s (1100 iterations)
+Benchmarking open_5_dicts: Analyzing
+open_5_dicts            time:   [3.1946 ms 3.2804 ms 3.3743 ms]
+                        change: [−8.3867% −4.4664% −0.6219%] (p = 0.03 < 0.05)
+                        Change within noise threshold.
+Found 9 outliers among 100 measurements (9.00%)
+  1 (1.00%) low mild
+  4 (4.00%) high mild
+  4 (4.00%) high severe
+
+Benchmarking query_5_dicts
+Benchmarking query_5_dicts: Warming up for 1.0000 s
+Benchmarking query_5_dicts: Collecting 100 samples in estimated 5.4390 s (10k iterations)
+Benchmarking query_5_dicts: Analyzing
+query_5_dicts           time:   [527.37 µs 532.93 µs 539.53 µs]
+                        change: [−2.9682% −1.5826% −0.3000%] (p = 0.01 < 0.05)
+                        Change within noise threshold.
+Found 15 outliers among 100 measurements (15.00%)
+  6 (6.00%) low severe
+  4 (4.00%) low mild
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking suggest_30
+Benchmarking suggest_30: Warming up for 1.0000 s
+Benchmarking suggest_30: Collecting 100 samples in estimated 3.1590 s (96k iterations)
+Benchmarking suggest_30: Analyzing
+suggest_30              time:   [32.486 µs 33.035 µs 33.682 µs]
+                        change: [−5.0808% −2.1342% +0.9194%] (p = 0.18 > 0.05)
+                        No change in performance detected.
+Found 14 outliers among 100 measurements (14.00%)
+  1 (1.00%) low mild
+  7 (7.00%) high mild
+  6 (6.00%) high severe
+
+Benchmarking spelling
+Benchmarking spelling: Warming up for 1.0000 s
+Benchmarking spelling: Collecting 100 samples in estimated 3.9362 s (200 iterations)
+Benchmarking spelling: Analyzing
+spelling                time:   [18.187 ms 18.676 ms 19.175 ms]
+                        change: [−4.7303% −1.3867% +2.2702%] (p = 0.46 > 0.05)
+                        No change in performance detected.
+
+Benchmarking lemma_candidates
+Benchmarking lemma_candidates: Warming up for 1.0000 s
+Benchmarking lemma_candidates: Collecting 100 samples in estimated 3.0021 s (4.5M iterations)
+Benchmarking lemma_candidates: Analyzing
+lemma_candidates        time:   [670.61 ns 683.22 ns 700.22 ns]
+                        change: [−9.4939% −7.4372% −5.4234%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 11 outliers among 100 measurements (11.00%)
+  2 (2.00%) low mild
+  4 (4.00%) high mild
+  5 (5.00%) high severe
+
+
+编号     项目                                   平均耗时           阈值  结果
+P-01   5 本并行查一个词                       523.77 µs      3.00 ms  通过
+P-02   联想归并取 30 条                       33.67 µs    500.00 µs  通过
+P-03   拼写建议                             18.68 ms     60.00 ms  通过
+P-04   打开 5 本词典(索引已存在)                   3.28 ms     20.00 ms  通过
+P-05   生成词形还原候选                           680 ns     20.00 µs  通过
+
+性能阈值: 全部通过

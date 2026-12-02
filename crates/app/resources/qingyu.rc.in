@@ -1,0 +1,35 @@
+// 程序资源的模板。build.rs 替换 @...@ 后写到 OUT_DIR 再编译。
+// 不能在这里写清单(manifest):gpui 已经嵌了一份,两份会在链接时报重复资源。
+// 图标由 docs/ui-drafts/logo/gen_feather.py 生成。
+#pragma code_page(65001)
+
+// 编号 1:程序图标。gpui 从编号 1 载入窗口类的图标,所以窗口、任务栏、Alt+Tab 也用它。
+1 ICON "@ICON_APP@"
+// 编号 2:托盘图标,深色任务栏用(白色)
+2 ICON "@ICON_TRAY_DARK@"
+// 编号 3:托盘图标,浅色任务栏用(深色)
+3 ICON "@ICON_TRAY_LIGHT@"
+
+1 VERSIONINFO
+FILEVERSION @V1@,@V2@,@V3@,0
+PRODUCTVERSION @V1@,@V2@,@V3@,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "FileDescription", "轻语词典"
+            VALUE "ProductName", "轻语词典"
+            VALUE "FileVersion", "@VERSION@"
+            VALUE "ProductVersion", "@VERSION@"
+            VALUE "OriginalFilename", "qingyu.exe"
+            VALUE "InternalName", "qingyu"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

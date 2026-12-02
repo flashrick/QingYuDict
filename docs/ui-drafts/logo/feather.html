@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>轻语 · 羽毛图标草图</title>
+<style>
+  body { font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; margin: 24px; background: #F4F5F7; color: #1C1D21; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { margin: 0 0 20px; color: #666; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #E3E5EA; border-radius: 10px; padding: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card .desc { color: #666; font-size: 12px; margin-bottom: 10px; min-height: 2.4em; }
+  .row { display: flex; align-items: flex-end; gap: 14px; }
+  .bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 6px 10px; border-radius: 6px; }
+  .dark { background: #202020; }
+  .light { background: #F3F3F3; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<h1>轻语 · 羽毛图标草图</h1>
+<p class="note">8 种样式,只用晴空蓝 #3B6CF6 和白色(F 多一个浅蓝)。每张卡:128 / 48 / 32 / 16 像素,下面两条是深色、浅色任务栏上的 16 和 24 像素。小尺寸还没做像素对齐,选定后再细调。</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 竖直的羽片,尖在上;各方案统一转 38 度成右上斜向 -->
+    <path id="vane" d="M32 6 C45 15 44 35 34 47 L30 47 C20 35 19 15 32 6 Z"/>
+
+    <symbol id="A" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#3B6CF6"/>
+      <g transform="translate(32 32) rotate(38) translate(-32 -32)">
+        <use href="#vane" fill="#fff"/>
+        <path d="M32 16 V45" stroke="#3B6CF6" stroke-width="2" stroke-linecap="round"/>
+        <path d="M32 46 V57" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <symbol id="B" viewBox="0 0 64 64">
+      <rect x="1" y="1" width="62" height="62" rx="14" fill="#fff" stroke="#DDE3F0" stroke-width="2"/>
+      <g transform="translate(32 32) rotate(38) translate(-32 -32)" fill="none" stroke="#3B6CF6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#vane"/>
+        <path d="M32 14 V58"/>
+      </g>
+    </symbol>
+
+    <symbol id="C" viewBox="0 0 64 64">
+      <rect x="1" y="1" width="62" height="62" rx="14" fill="#fff" stroke="#DDE3F0" stroke-width="2"/>
+      <g transform="translate(32 32) rotate(38) translate(-32 -32)">
+        <use href="#vane" fill="#3B6CF6"/>
+        <path d="M45 21 L34 28 M19 33 L30 39" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M32 14 V45" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M32 46 V57" stroke="#3B6CF6" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <symbol id="D" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#3B6CF6"/>
+      <g transform="translate(32 32) rotate(38) translate(-32 -32)" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none">
+        <path d="M32 8 V58"/>
+        <path d="M32 18 L27 13 M32 18 L37 13"/>
+        <path d="M32 26 L24 19 M32 26 L40 19"/>
+        <path d="M32 34 L22 26 M32 34 L42 26"/>
+        <path d="M32 42 L23 34 M32 42 L41 34"/>
+      </g>
+    </symbol>
+
+    <symbol id="E" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#3B6CF6"/>
+      <g transform="translate(36 28) rotate(38) scale(0.82) translate(-32 -32)">
+        <use href="#vane" fill="#fff"/>
+        <path d="M32 16 V45" stroke="#3B6CF6" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M32 46 V57" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+      <rect x="12" y="49" width="16" height="4" rx="2" fill="#fff"/>
+    </symbol>
+
+    <symbol id="F" viewBox="0 0 64 64">
+      <rect x="1" y="1" width="62" height="62" rx="14" fill="#fff" stroke="#DDE3F0" stroke-width="2"/>
+      <g transform="translate(32 32) rotate(38) translate(-32 -32)">
+        <path d="M32 6 C19 15 20 35 30 47 L32 47 Z" fill="#3B6CF6"/>
+        <path d="M32 6 C45 15 44 35 34 47 L32 47 Z" fill="#A9BEFA"/>
+        <path d="M32 47 V57" stroke="#3B6CF6" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <symbol id="G" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#3B6CF6"/>
+      <path d="M21 46 C19 30 33 12 52 10 C51 28 38 44 21 46 Z" fill="#fff"/>
+      <path d="M21 46 C30 36 40 23 51 11" stroke="#3B6CF6" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M48 27 L41 30" stroke="#3B6CF6" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M22 45 C18 49 15 52 12 54" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="H" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="31" fill="#3B6CF6"/>
+      <g transform="translate(32 32) rotate(38) scale(0.85) translate(-32 -32)">
+        <use href="#vane" fill="#fff"/>
+        <path d="M32 16 V45" stroke="#3B6CF6" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M32 46 V57" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  const items = [
+    ["A", "实心羽", "蓝底白羽,中间一道羽轴。最常规,小尺寸最稳。"],
+    ["B", "线描羽", "白底蓝色描边。最轻,但 16 像素下线条会细。"],
+    ["C", "缺口羽", "蓝色羽毛,两侧各一道缺口,像真羽毛的分叉。"],
+    ["D", "几何羽", "一根轴加几对斜线,像素风,16 像素下很清楚。"],
+    ["E", "羽笔行", "羽毛加一道横线,像在纸上写字,带“词”的意思。"],
+    ["F", "双色羽", "左深右浅两半,有立体感但仍是平面。"],
+    ["G", "弯羽",   "不对称的弯曲羽毛,更自然、更柔和。"],
+    ["H", "圆章羽", "圆形底的实心羽,托盘里和方形图标区分开。"],
+  ];
+  const icon = (id, s) => `<svg width="${s}" height="${s}"><use href="#${id}"/></svg>`;
+  document.getElementById("grid").innerHTML = items.map(([id, name, desc]) => `
+    <div class="card">
+      <h2>${id} · ${name}</h2>
+      <div class="desc">${desc}</div>
+      <div class="row">${[128, 48, 32, 16].map(s => icon(id, s)).join("")}</div>
+      <div class="bar dark">${icon(id, 16)}${icon(id, 24)}</div>
+      <div class="bar light">${icon(id, 16)}${icon(id, 24)}</div>
+    </div>`).join("");
+</script>
+</body>
+</html>

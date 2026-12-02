@@ -1,0 +1,19 @@
+[package]
+name = "mdx"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+memmap2.workspace = true
+flate2.workspace = true
+encoding_rs.workspace = true
+ripemd.workspace = true
+lru.workspace = true
+thiserror.workspace = true
+# LZO 解压:纯 Rust,MIT(rust-lzo 是 GPL-2.0,只留在测试里做对照的压缩器)
+lzokay-native = { version = "0.2.1", default-features = false, features = ["decompress"] }
+
+[dev-dependencies]
+# 测试里造 LZO 压缩块,与解压用的 lzokay-native 是不同的实现,互相印证;测试程序不分发
+rust-lzo.workspace = true

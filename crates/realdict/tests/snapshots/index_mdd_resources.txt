@@ -1,0 +1,4 @@
+/jquery-3.2.1.min.js len=86659 sha256=87083882cc601598
+/lm5style.css len=54085 sha256=31b36fb3d7186698
+/lm5style_show.css len=36 sha256=1cebbe51a27ddfef
+/media/english/ameprons/-central1004a.mp3 len=3866 sha256=962e0e25b799d896

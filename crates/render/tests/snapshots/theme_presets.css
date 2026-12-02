@@ -1,0 +1,604 @@
+/* 每套预设前面相同的 @font-face */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: block; src: url("/qy/fonts/Inter-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: block; src: url("/qy/fonts/Inter-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: block; src: url("/qy/fonts/Nunito-Variable.ttf") format("truetype"); }
+/* 01 信号红 */
+:root {
+--shell-bg: #FFFFFF;
+  --shell-text: #111111;
+  --shell-muted: #767676;
+  --shell-line: #111111;
+--paper-bg: #FFFFFF;
+  --paper-text: #111111;
+  --paper-muted: #767676;
+  --paper-line: #111111;
+--accent: #E30613;
+  --accent-on: #FFFFFF;
+  --accent-paper: #E30613;
+--font-ui: "Helvetica", "Arial", "Microsoft YaHei UI", sans-serif;
+--font-head: "Helvetica", "Arial", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 800;
+  --size-head: 46px;
+--radius: 0px;
+  --radius-button: 0px;
+--line-width: 2px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 02 青花蓝 */
+:root {
+--shell-bg: #F1EDE2;
+  --shell-text: #1A1A1A;
+  --shell-muted: #7A756A;
+  --shell-line: #1A1A1A;
+--paper-bg: #F1EDE2;
+  --paper-text: #1A1A1A;
+  --paper-muted: #7A756A;
+  --paper-line: #1A1A1A;
+--accent: #0A3FE0;
+  --accent-on: #FFFFFF;
+  --accent-paper: #0A3FE0;
+--font-ui: "Helvetica", "Arial", "Microsoft YaHei UI", sans-serif;
+--font-head: "Helvetica", "Arial", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 800;
+  --size-head: 46px;
+--radius: 0px;
+  --radius-button: 0px;
+--line-width: 2px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 03 宝石蓝 */
+:root {
+--shell-bg: #1F3FD0;
+  --shell-text: #FFFFFF;
+  --shell-muted: #B9C4F2;
+  --shell-line: #FFFFFF;
+--paper-bg: #FFFFFF;
+  --paper-text: #111111;
+  --paper-muted: #6F7480;
+  --paper-line: #111111;
+--accent: #FFD91A;
+  --accent-on: #111111;
+  --accent-paper: #1F3FD0;
+--font-ui: "Helvetica", "Arial", "Microsoft YaHei UI", sans-serif;
+--font-head: "Helvetica", "Arial", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 800;
+  --size-head: 46px;
+--radius: 0px;
+  --radius-button: 0px;
+--line-width: 2px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 04 极夜黑 */
+:root {
+--shell-bg: #111111;
+  --shell-text: #F2F2F2;
+  --shell-muted: #8C8C8C;
+  --shell-line: #F2F2F2;
+--paper-bg: #111111;
+  --paper-text: #F2F2F2;
+  --paper-muted: #8C8C8C;
+  --paper-line: #F2F2F2;
+--accent: #FFD91A;
+  --accent-on: #111111;
+  --accent-paper: #FFD91A;
+--font-ui: "Helvetica", "Arial", "Microsoft YaHei UI", sans-serif;
+--font-head: "Helvetica", "Arial", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 800;
+  --size-head: 46px;
+--radius: 0px;
+  --radius-button: 0px;
+--line-width: 2px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: dark;
+}
+
+/* 05 宣纸白 */
+:root {
+--shell-bg: #F7F5F0;
+  --shell-text: #3A3A38;
+  --shell-muted: #A09C94;
+  --shell-line: #E4E0D8;
+--paper-bg: #F7F5F0;
+  --paper-text: #3A3A38;
+  --paper-muted: #A09C94;
+  --paper-line: #E4E0D8;
+--accent: #B5483A;
+  --accent-on: #FFFFFF;
+  --accent-paper: #B5483A;
+--font-ui: "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Georgia", "Microsoft YaHei UI", serif;
+--weight-body: 300;
+  --weight-head: 400;
+  --size-head: 36px;
+--radius: 2px;
+  --radius-button: 2px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: 1px;
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 06 雾霭蓝 */
+:root {
+--shell-bg: #ECEEEF;
+  --shell-text: #2F3437;
+  --shell-muted: #9AA1A6;
+  --shell-line: #DADEE0;
+--paper-bg: #F8F9F9;
+  --paper-text: #2F3437;
+  --paper-muted: #9AA1A6;
+  --paper-line: #E4E7E8;
+--accent: #2F4B6E;
+  --accent-on: #FFFFFF;
+  --accent-paper: #2F4B6E;
+--font-ui: "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Georgia", "Microsoft YaHei UI", serif;
+--weight-body: 300;
+  --weight-head: 400;
+  --size-head: 36px;
+--radius: 2px;
+  --radius-button: 2px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: 1px;
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 07 抹茶绿 */
+:root {
+--shell-bg: #E3E8DA;
+  --shell-text: #3B4036;
+  --shell-muted: #8E957F;
+  --shell-line: #D2D8C6;
+--paper-bg: #F6F7F1;
+  --paper-text: #3B4036;
+  --paper-muted: #8E957F;
+  --paper-line: #E3E6DA;
+--accent: #6B7F4F;
+  --accent-on: #FFFFFF;
+  --accent-paper: #6B7F4F;
+--font-ui: "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Georgia", "Microsoft YaHei UI", serif;
+--weight-body: 300;
+  --weight-head: 400;
+  --size-head: 36px;
+--radius: 2px;
+  --radius-button: 2px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: 1px;
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 08 松烟墨 */
+:root {
+--shell-bg: #2B2B2A;
+  --shell-text: #DEDBD3;
+  --shell-muted: #8C8980;
+  --shell-line: #3D3D3B;
+--paper-bg: #323231;
+  --paper-text: #DEDBD3;
+  --paper-muted: #8C8980;
+  --paper-line: #454543;
+--accent: #C9A66B;
+  --accent-on: #2B2B2A;
+  --accent-paper: #C9A66B;
+--font-ui: "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Georgia", "Microsoft YaHei UI", serif;
+--weight-body: 300;
+  --weight-head: 400;
+  --size-head: 36px;
+--radius: 2px;
+  --radius-button: 2px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: 1px;
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: dark;
+}
+
+/* 09 晴空蓝 */
+:root {
+--shell-bg: #F3F4F6;
+  --shell-text: #1C1D21;
+  --shell-muted: #7B7F8A;
+  --shell-line: #E0E2E7;
+--paper-bg: #FFFFFF;
+  --paper-text: #1C1D21;
+  --paper-muted: #7B7F8A;
+  --paper-line: #E6E8EC;
+--accent: #3B6CF6;
+  --accent-on: #FFFFFF;
+  --accent-paper: #3B6CF6;
+--font-ui: "Inter", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Inter", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 600;
+  --size-head: 28px;
+--radius: 6px;
+  --radius-button: 6px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 6px;
+  --card-border: 1px;
+--example-rule: var(--line-width);
+  --example-bg: color-mix(in srgb, var(--paper-text) 4%, transparent);
+  --example-radius: 0 var(--radius) var(--radius) 0;
+color-scheme: light;
+}
+
+/* 10 极光青 */
+:root {
+--shell-bg: #151619;
+  --shell-text: #E6E7EA;
+  --shell-muted: #858893;
+  --shell-line: #2A2C32;
+--paper-bg: #1C1D21;
+  --paper-text: #E6E7EA;
+  --paper-muted: #858893;
+  --paper-line: #2A2C32;
+--accent: #4FC4B5;
+  --accent-on: #0E1513;
+  --accent-paper: #4FC4B5;
+--font-ui: "Inter", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Inter", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 600;
+  --size-head: 28px;
+--radius: 6px;
+  --radius-button: 6px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 6px;
+  --card-border: 1px;
+--example-rule: var(--line-width);
+  --example-bg: color-mix(in srgb, var(--paper-text) 4%, transparent);
+  --example-radius: 0 var(--radius) var(--radius) 0;
+color-scheme: dark;
+}
+
+/* 11 沙丘橙 */
+:root {
+--shell-bg: #EFEBE3;
+  --shell-text: #26231F;
+  --shell-muted: #8A8378;
+  --shell-line: #DDD7CB;
+--paper-bg: #FBF9F5;
+  --paper-text: #26231F;
+  --paper-muted: #8A8378;
+  --paper-line: #E8E3D9;
+--accent: #D9622B;
+  --accent-on: #FFFFFF;
+  --accent-paper: #D9622B;
+--font-ui: "Inter", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Inter", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 600;
+  --size-head: 28px;
+--radius: 6px;
+  --radius-button: 6px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 6px;
+  --card-border: 1px;
+--example-rule: var(--line-width);
+  --example-bg: color-mix(in srgb, var(--paper-text) 4%, transparent);
+  --example-radius: 0 var(--radius) var(--radius) 0;
+color-scheme: light;
+}
+
+/* 12 深潭青 */
+:root {
+--shell-bg: #103A3A;
+  --shell-text: #E4EFED;
+  --shell-muted: #86A9A5;
+  --shell-line: #1F5352;
+--paper-bg: #F6F9F8;
+  --paper-text: #16302F;
+  --paper-muted: #6F8886;
+  --paper-line: #DFE8E6;
+--accent: #5FD6C4;
+  --accent-on: #0B2A29;
+  --accent-paper: #0B7F75;
+--font-ui: "Inter", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Inter", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 600;
+  --size-head: 28px;
+--radius: 6px;
+  --radius-button: 6px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 6px;
+  --card-border: 1px;
+--example-rule: var(--line-width);
+  --example-bg: color-mix(in srgb, var(--paper-text) 4%, transparent);
+  --example-radius: 0 var(--radius) var(--radius) 0;
+color-scheme: light;
+}
+
+/* 13 暖阳橙 */
+:root {
+--shell-bg: #E9E6E0;
+  --shell-text: #1F1F1D;
+  --shell-muted: #85827A;
+  --shell-line: #D2CFC7;
+--paper-bg: #F7F6F2;
+  --paper-text: #1F1F1D;
+  --paper-muted: #85827A;
+  --paper-line: #E0DDD5;
+--accent: #F05A1A;
+  --accent-on: #FFFFFF;
+  --accent-paper: #F05A1A;
+--font-ui: "Bahnschrift", "Microsoft YaHei UI", sans-serif;
+--font-head: "Bahnschrift", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 500;
+  --size-head: 32px;
+--radius: 3px;
+  --radius-button: 14px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 14 橄榄灰 */
+:root {
+--shell-bg: #B8B7AC;
+  --shell-text: #1E1E1A;
+  --shell-muted: #5E5D54;
+  --shell-line: #A3A297;
+--paper-bg: #EDECE4;
+  --paper-text: #23231F;
+  --paper-muted: #7A796F;
+  --paper-line: #D6D5CA;
+--accent: #F2C200;
+  --accent-on: #1E1E1A;
+  --accent-paper: #9A7400;
+--font-ui: "Bahnschrift", "Microsoft YaHei UI", sans-serif;
+--font-head: "Bahnschrift", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 500;
+  --size-head: 32px;
+--radius: 3px;
+  --radius-button: 14px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 15 信号绿 */
+:root {
+--shell-bg: #1E1E1C;
+  --shell-text: #E8E6DF;
+  --shell-muted: #8B897F;
+  --shell-line: #343431;
+--paper-bg: #F2F0EA;
+  --paper-text: #1F1F1D;
+  --paper-muted: #807D74;
+  --paper-line: #DDDAD1;
+--accent: #3DBE6B;
+  --accent-on: #0F1F15;
+  --accent-paper: #1F8F49;
+--font-ui: "Bahnschrift", "Microsoft YaHei UI", sans-serif;
+--font-head: "Bahnschrift", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 500;
+  --size-head: 32px;
+--radius: 3px;
+  --radius-button: 14px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 16 海雾灰 */
+:root {
+--shell-bg: #D5DDE1;
+  --shell-text: #1D2326;
+  --shell-muted: #6E7B82;
+  --shell-line: #BFC9CE;
+--paper-bg: #F5F7F8;
+  --paper-text: #1D2326;
+  --paper-muted: #6E7B82;
+  --paper-line: #DDE3E6;
+--accent: #D83A2E;
+  --accent-on: #FFFFFF;
+  --accent-paper: #D83A2E;
+--font-ui: "Bahnschrift", "Microsoft YaHei UI", sans-serif;
+--font-head: "Bahnschrift", "Microsoft YaHei UI", serif;
+--weight-body: 400;
+  --weight-head: 500;
+  --size-head: 32px;
+--radius: 3px;
+  --radius-button: 14px;
+--line-width: 1px;
+  --line-style: solid;
+--card-inset: 0;
+  --card-border: 0;
+--example-rule: var(--line-width);
+  --example-bg: transparent;
+  --example-radius: 0;
+color-scheme: light;
+}
+
+/* 17 樱花粉 */
+:root {
+--shell-bg: #FCE6EB;
+  --shell-text: #5A3E46;
+  --shell-muted: #B08D97;
+  --shell-line: #F3CAD4;
+--paper-bg: #FFFAFB;
+  --paper-text: #5A3E46;
+  --paper-muted: #A88993;
+  --paper-line: #F6DDE3;
+--accent: #EE6F93;
+  --accent-on: #FFFFFF;
+  --accent-paper: #EE6F93;
+--font-ui: "Nunito", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Nunito", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 500;
+  --weight-head: 800;
+  --size-head: 34px;
+--radius: 10px;
+  --radius-button: 14px;
+--line-width: 2px;
+  --line-style: dashed;
+--card-inset: 8px;
+  --card-border: 2px;
+--example-rule: 0px;
+  --example-bg: color-mix(in srgb, var(--accent-paper) 10%, transparent);
+  --example-radius: var(--radius);
+color-scheme: light;
+}
+
+/* 18 蜜桃橘 */
+:root {
+--shell-bg: #FBEADB;
+  --shell-text: #5B4636;
+  --shell-muted: #B39A86;
+  --shell-line: #F1D6BE;
+--paper-bg: #FFFCF8;
+  --paper-text: #5B4636;
+  --paper-muted: #A8927F;
+  --paper-line: #F3E3D3;
+--accent: #EE7B45;
+  --accent-on: #FFFFFF;
+  --accent-paper: #EE7B45;
+--font-ui: "Nunito", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Nunito", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 500;
+  --weight-head: 800;
+  --size-head: 34px;
+--radius: 10px;
+  --radius-button: 14px;
+--line-width: 2px;
+  --line-style: dashed;
+--card-inset: 8px;
+  --card-border: 2px;
+--example-rule: 0px;
+  --example-bg: color-mix(in srgb, var(--accent-paper) 10%, transparent);
+  --example-radius: var(--radius);
+color-scheme: light;
+}
+
+/* 19 薄荷绿 */
+:root {
+--shell-bg: #DCF3EA;
+  --shell-text: #2F4F45;
+  --shell-muted: #7FA597;
+  --shell-line: #BFE4D5;
+--paper-bg: #FAFFFC;
+  --paper-text: #2F4F45;
+  --paper-muted: #7B9C90;
+  --paper-line: #D9EFE6;
+--accent: #2BA583;
+  --accent-on: #FFFFFF;
+  --accent-paper: #2BA583;
+--font-ui: "Nunito", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Nunito", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 500;
+  --weight-head: 800;
+  --size-head: 34px;
+--radius: 10px;
+  --radius-button: 14px;
+--line-width: 2px;
+  --line-style: dashed;
+--card-inset: 8px;
+  --card-border: 2px;
+--example-rule: 0px;
+  --example-bg: color-mix(in srgb, var(--accent-paper) 10%, transparent);
+  --example-radius: var(--radius);
+color-scheme: light;
+}
+
+/* 20 香芋紫 */
+:root {
+--shell-bg: #EBE4F8;
+  --shell-text: #453A5E;
+  --shell-muted: #9B8FB8;
+  --shell-line: #D6CAEE;
+--paper-bg: #FCFAFF;
+  --paper-text: #453A5E;
+  --paper-muted: #9287AD;
+  --paper-line: #E6DEF5;
+--accent: #9273DD;
+  --accent-on: #FFFFFF;
+  --accent-paper: #9273DD;
+--font-ui: "Nunito", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+--font-head: "Nunito", "Segoe UI", "Microsoft YaHei UI", serif;
+--weight-body: 500;
+  --weight-head: 800;
+  --size-head: 34px;
+--radius: 10px;
+  --radius-button: 14px;
+--line-width: 2px;
+  --line-style: dashed;
+--card-inset: 8px;
+  --card-border: 2px;
+--example-rule: 0px;
+  --example-bg: color-mix(in srgb, var(--accent-paper) 10%, transparent);
+  --example-radius: var(--radius);
+color-scheme: light;
+}
+

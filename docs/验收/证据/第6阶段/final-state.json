@@ -1,0 +1,347 @@
+{
+  "api": 1,
+  "pid": 18732,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "E:\\tmp\\qingyu-tests\\27380-stage6\\config",
+    "cache": "E:\\tmp\\qingyu-tests\\27380-stage6\\cache",
+    "index": "E:\\tmp\\qingyu-tests\\27380-stage6\\cache\\index",
+    "webview": "E:\\tmp\\qingyu-tests\\27380-stage6\\cache\\webview"
+  },
+  "devtools": {
+    "port": 1885
+  },
+  "window": {
+    "hwnd": 9440496,
+    "outer": {
+      "x": 444,
+      "y": 219,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 303.3333435058594,
+      "y": 146.0,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "lookup",
+  "status": "",
+  "search": {
+    "text": "Word family"
+  },
+  "candidates": {
+    "count": 1,
+    "selected": 0,
+    "items": [
+      "word family"
+    ]
+  },
+  "current": {
+    "word": "Word family",
+    "query": 68,
+    "page_url": "http://dict.localhost/page/68",
+    "page_ready": true,
+    "tabs": [
+      {
+        "key": 2,
+        "title": "21世纪英汉汉英双向词典",
+        "loading": false
+      }
+    ],
+    "active_tab": 2
+  },
+  "history": {
+    "items": [
+      "studies",
+      "bigger",
+      "give",
+      "Word family"
+    ],
+    "index": 3,
+    "can_back": true,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 760.8707,
+      "ready_ms": 795.9207000000001,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 760.9038,
+      "ready_ms": 796.1315999999999,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 760.9107,
+      "ready_ms": 796.2255000000001,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": null,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false
+  },
+  "settings": {
+    "path": "E:\\tmp\\qingyu-tests\\27380-stage6\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 19,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 4321391
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 3,
+    "last_trigger": {
+      "at_ms": 11868.1088,
+      "outcome": "translate",
+      "chars": 5000
+    }
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": false,
+    "protocol_inflight": 0
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 69,
+    "hwnd": 16584302,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 46204730,
+    "uid": 1,
+    "tooltip": "轻语(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "34fc0d1f6b0a0f19",
+    "activations": 0,
+    "last_args": []
+  },
+  "external_links": [
+    "https://example.com/qy-w20"
+  ],
+  "external_link_windows": [
+    {
+      "url": "https://example.com/qy-w20",
+      "window": "popup:40"
+    }
+  ],
+  "options": {
+    "open_external": false,
+    "activate_popups": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 17.3,
+      "window_ms": 773.3,
+      "dicts_ready_ms": 796.4,
+      "welcome_ready_ms": 828.7
+    },
+    "queries": [
+      {
+        "query": 3,
+        "word": "studies",
+        "record": true,
+        "started_ms": 3974.2,
+        "result_ms": 3982.8,
+        "ready_ms": 4133.5,
+        "cancelled": false
+      },
+      {
+        "query": 5,
+        "word": "bigger",
+        "record": true,
+        "started_ms": 5283.0,
+        "result_ms": 5288.9,
+        "ready_ms": 5378.1,
+        "cancelled": false
+      },
+      {
+        "query": 47,
+        "word": "bigger",
+        "record": false,
+        "started_ms": 69112.5,
+        "result_ms": 69118.6,
+        "ready_ms": 69200.4,
+        "cancelled": false
+      },
+      {
+        "query": 49,
+        "word": "bigger",
+        "record": false,
+        "started_ms": 69308.9,
+        "result_ms": 69314.3,
+        "ready_ms": 69436.7,
+        "cancelled": false
+      },
+      {
+        "query": 51,
+        "word": "bigger",
+        "record": false,
+        "started_ms": 69529.6,
+        "result_ms": 69535.0,
+        "ready_ms": 69652.6,
+        "cancelled": false
+      },
+      {
+        "query": 53,
+        "word": "bigger",
+        "record": false,
+        "started_ms": 69749.3,
+        "result_ms": 69753.3,
+        "ready_ms": 69856.7,
+        "cancelled": false
+      },
+      {
+        "query": 67,
+        "word": "give",
+        "record": true,
+        "started_ms": 87376.2,
+        "result_ms": 87388.6,
+        "ready_ms": 87547.2,
+        "cancelled": false
+      },
+      {
+        "query": 68,
+        "word": "Word family",
+        "record": true,
+        "started_ms": 87866.4,
+        "result_ms": 87873.2,
+        "ready_ms": 87905.4,
+        "cancelled": false
+      }
+    ],
+    "suggests": []
+  },
+  "memory": {
+    "working_set": 195858432,
+    "private_bytes": 301223936
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "token": null
+  }
+}

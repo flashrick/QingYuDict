@@ -1,0 +1,326 @@
+21世纪英汉汉英双向词典.mdx
+  hello: 「hel.lo」 len=515 sha256=84abb809582a630b
+  went: 「went」 len=75 sha256=660d2e6b3699b9bb
+  run: 「run」 len=17364 sha256=2b4d6de09de749bf
+  dictionary: 「dic.tio.nar.y」 len=241 sha256=3dc941517a1d3b87
+  set: 「set」 len=91 sha256=37d7d679370fb3e3
+  set: 「set」 len=16008 sha256=515271f5f9a3b0a4
+  make up: (无)
+  colour: 「col.our」 len=90 sha256=50740103c9a998ff
+  a: 「a」 len=97 sha256=8e5886116a6f01c6
+  a: 「a」 len=84 sha256=cf813feee88f2541
+  a: 「A」 len=279 sha256=0c7874789b36a86a
+  a: 「a」 len=1928 sha256=311ccb31ecfaab68
+  a: 「a」 len=108 sha256=e270c20b7050afe9
+  a: 「a」 len=95 sha256=439d9531f6a4ddb0
+  a: 「A」 len=23 sha256=6a7391e4231fa2a8
+COCA Frequency 60000/COCA Frequency 60000.mdx
+  hello: 「hello」 len=931 sha256=55da309bf9c7f10a
+  went: (无)
+  run: 「run」 len=947 sha256=b1c6bf14c9c96368
+  dictionary: 「dictionary」 len=553 sha256=ce22eb0390405e9b
+  set: 「set」 len=1327 sha256=384fa10a42172aab
+  make up: (无)
+  colour: (无)
+  a: 「a」 len=942 sha256=4f682bfabfad8fe9
+LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+  hello: 「hello」 len=17 sha256=2a4790cafe2d79ba
+  went: 「went」 len=3189 sha256=c7f6463fbffdf10a
+  went: 「went」 len=13 sha256=56eea6a60f65e7c2
+  run: 「run」 len=434584 sha256=ab27d6a690d7679a
+  dictionary: 「dictionary」 len=15250 sha256=86052f71c5696663
+  set: 「set」 len=348489 sha256=0dec9dde8f29c00d
+  set: 「set」 len=15 sha256=52dbb7a4f26f6dc4
+  make up: 「make up」 len=121803 sha256=539457dc22320cc2
+  make up: 「make up」 len=29958 sha256=113a2ac479a29eb2
+  colour: 「colour」 len=94668 sha256=d0a0668c7eedd7c6
+  a: 「A」 len=68230 sha256=d994473c7ea23b35
+USE THE RIGHT WORD.mdx
+  hello: (无)
+  went: (无)
+  run: 「run」 len=15 sha256=aed6e0b178edc282
+  dictionary: (无)
+  set: 「set」 len=16 sha256=4bbe7ab1481b49e4
+  set: 「set」 len=17 sha256=c6009bd4557608d5
+  make up: (无)
+  colour: 「colour」 len=16 sha256=5b80366fcb0299a5
+  a: (无)
+collins,Collins Thesaurus,darkdickens.mdx
+  hello: 「hello」 len=186 sha256=5c295ce2087c4f79
+  went: (无)
+  run: 「run」 len=2487 sha256=5ad95125baac4c54
+  dictionary: 「dictionary」 len=151 sha256=1ba07e8d95ad9efe
+  set: 「set」 len=1932 sha256=fa3d08e9dedf87cb
+  set: 「set」 len=347 sha256=bcd0480a41237501
+  make up: 「make up」 len=743 sha256=fad1e154ce136420
+  colour: 「colour」 len=382 sha256=bb1269b982dfe598
+  a: (无)
+朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+  hello: (无)
+  went: (无)
+  run: 「run」 len=505 sha256=a06b9d2f8e1729d4
+  run: 「run」 len=359 sha256=1128d162d1440f24
+  run: 「run」 len=848 sha256=bf99dadb69c4d534
+  run: 「run」 len=268 sha256=f6c8e0e8039283cd
+  run: 「run」 len=201 sha256=d96b306206bfd413
+  run: 「run」 len=507 sha256=624796fedf94c1d7
+  run: 「run」 len=649 sha256=d3f8e0755bc2c955
+  run: 「run」 len=199 sha256=81c3577b57d80c63
+  run: 「run」 len=1462 sha256=d5663718e6b1972d
+  run: 「run」 len=973 sha256=b12129adba841fcf
+  run: 「run」 len=229 sha256=fbeffa4c4aefb049
+  run: 「run」 len=232 sha256=1c255a098a9eccfc
+  run: 「run」 len=372 sha256=7956b3b114583017
+  run: 「run」 len=200 sha256=2f80fbc77eb98d8b
+  run: 「run」 len=261 sha256=cb9304feb80a9b22
+  run: 「run」 len=359 sha256=b3c0a724e07bb0eb
+  run: 「run」 len=265 sha256=e46b9df5e546b35a
+  run: 「run」 len=361 sha256=81a45ceedd20f0b5
+  run: 「run」 len=206 sha256=56c7a5db1e328672
+  run: 「run」 len=271 sha256=a386b58063507311
+  run: 「run」 len=199 sha256=77d9960169661581
+  run: 「run」 len=413 sha256=67a6dfd05dec44f2
+  run: 「run」 len=261 sha256=d3d39009d6c3f78e
+  run: 「run」 len=199 sha256=d5591d788868324d
+  run: 「run」 len=361 sha256=27e1177e8515cfe9
+  run: 「run」 len=200 sha256=c42e8fc606cbbc96
+  run: 「run」 len=444 sha256=62eaca24427b43f9
+  run: 「run」 len=207 sha256=bc8322c41c28a66e
+  run: 「run」 len=209 sha256=251e54a51c8d390f
+  run: 「run」 len=370 sha256=0a2c6955c3ce8d99
+  run: 「run」 len=475 sha256=b59073e7ca58fa42
+  run: 「run」 len=481 sha256=584bab11bab44e7c
+  run: 「run」 len=670 sha256=c86de241dc43d62d
+  run: 「run」 len=362 sha256=11ff936667de165b
+  run: 「run」 len=427 sha256=68a962c6a42fa798
+  run: 「run」 len=238 sha256=78160ef2aa0c160f
+  run: 「run」 len=650 sha256=44da1ccf216310e4
+  dictionary: (无)
+  set: 「set」 len=945 sha256=28bdcba1c9a05001
+  set: 「set」 len=568 sha256=355f45a3635cd194
+  set: 「set」 len=200 sha256=72a5e759fbe5ffb9
+  set: 「set」 len=350 sha256=4d1b5557fa699e0d
+  set: 「set」 len=309 sha256=a319982ccebd4134
+  set: 「set」 len=307 sha256=04e44820e11b395c
+  set: 「set」 len=421 sha256=cafaef397f8f260d
+  set: 「set」 len=715 sha256=a0174a43ade532cd
+  set: 「set」 len=338 sha256=8dca87966521c82a
+  set: 「set」 len=484 sha256=a601fd60fd7083db
+  set: 「set」 len=200 sha256=51810205e5a6757c
+  set: 「set」 len=331 sha256=895176f7f2c91547
+  set: 「set」 len=206 sha256=710e1119bb077edd
+  set: 「set」 len=1212 sha256=6ed4374a9acb84a5
+  set: 「set」 len=445 sha256=1620e944a96edc01
+  set: 「set」 len=453 sha256=ca9ca294f5f24023
+  set: 「set」 len=236 sha256=d1b4f5d522bad0d8
+  set: 「set」 len=371 sha256=a24bf82764b3f199
+  set: 「set」 len=206 sha256=3f9e0a74711db5fc
+  set: 「set」 len=243 sha256=b75dad6df36585b6
+  set: 「set」 len=322 sha256=cd9f8d444caff5a0
+  set: 「set」 len=1085 sha256=caeb950e1870abc1
+  set: 「set」 len=200 sha256=654828cb90f6d0a3
+  set: 「set」 len=267 sha256=071a59f1bcb4a408
+  set: 「set」 len=240 sha256=e666f20ded4ba6cf
+  set: 「set」 len=207 sha256=c5c57447a908e28b
+  set: 「set」 len=577 sha256=4e0bd4051e7df387
+  set: 「set」 len=484 sha256=8a23aa6d990f6e54
+  set: 「set」 len=490 sha256=28bac5e445b7dcdd
+  set: 「set」 len=235 sha256=d4c82ec9821d28c7
+  set: 「set」 len=199 sha256=17c14295f1a19e9d
+  set: 「set」 len=297 sha256=affb6162d12dea64
+  set: 「set」 len=235 sha256=3bdb6fe5f4e109ac
+  set: 「set」 len=497 sha256=882967e64d186424
+  set: 「set」 len=233 sha256=e6e66844ea3d9e43
+  set: 「set」 len=332 sha256=928062f7e255ce4b
+  set: 「set」 len=220 sha256=c7dc5150fdd7d91b
+  set: 「set」 len=359 sha256=e17ba9b5e66d0d13
+  set: 「set」 len=341 sha256=3c376213dec0851a
+  set: 「set」 len=462 sha256=c5420ea0076cf1df
+  set: 「set」 len=569 sha256=1ebab60d029a5989
+  make up: 「make up」 len=274 sha256=ab7637b9b2991a5e
+  make up: 「make up」 len=377 sha256=381615700d562093
+  make up: 「make up」 len=236 sha256=391581f9cefabac5
+  make up: 「make up」 len=215 sha256=17712b493b3eb6d6
+  make up: 「make up」 len=568 sha256=01926d2f8ca4cc46
+  make up: 「make up」 len=375 sha256=c67163d67d3e8544
+  make up: 「make up」 len=287 sha256=fd69184a189d0d31
+  make up: 「make up」 len=202 sha256=524c551a86a53e3d
+  make up: 「make up」 len=552 sha256=ade3ba92ff00b388
+  make up: 「make up」 len=256 sha256=e9fee3c717b6927a
+  make up: 「make up」 len=441 sha256=b2a21499f555f0d5
+  make up: 「make up」 len=212 sha256=dc2d2be9269b04e9
+  make up: 「make up」 len=215 sha256=b818cf774a986260
+  make up: 「make up」 len=279 sha256=6531f8ab2d06b913
+  make up: 「make up」 len=797 sha256=7ffc5ee92a01658c
+  make up: 「make up」 len=532 sha256=c663ab2f67460ed4
+  make up: 「make up」 len=504 sha256=f0fde683857dafa0
+  make up: 「make up」 len=526 sha256=e079d4ef2dfbf3b0
+  colour: 「colour」 len=212 sha256=5cbd7178cc8d2259
+  colour: 「colour」 len=343 sha256=71567a6af5a62d8d
+  colour: 「colour」 len=300 sha256=309f62ebebbb5747
+  colour: 「colour」 len=201 sha256=bd9e74fa562d5014
+  colour: 「colour」 len=207 sha256=32ce1d80713ccd1e
+  colour: 「colour」 len=262 sha256=c6d042effa9f977b
+  colour: 「colour」 len=274 sha256=c9192a4a191ff3f2
+  colour: 「colour」 len=207 sha256=6b13cb7595b3465a
+  colour: 「colour」 len=205 sha256=ecd9f411eed23455
+  colour: 「colour」 len=236 sha256=8f5b9311c5f501d0
+  colour: 「colour」 len=200 sha256=aa9465fdda48679a
+  a: 「A」 len=706 sha256=7c4e2a33b5545c68
+  a: 「A」 len=222 sha256=235b2b50feaec470
+  a: 「A」 len=411 sha256=6b861b8fa54fd63f
+  a: 「A」 len=195 sha256=591fd9f3cc685303
+  a: 「A」 len=661 sha256=c846f0db25b454bf
+  a: 「A」 len=218 sha256=64d855fe9a53f554
+  a: 「A」 len=326 sha256=4215a351a693dab9
+  a: 「A」 len=228 sha256=c54f9fc9e545669f
+  a: 「A」 len=257 sha256=ceb2a90fab2989bb
+  a: 「A」 len=233 sha256=af090ee044923386
+牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+  hello: 「hello」 len=593 sha256=4472a464d74226ff
+  hello: 「hello」 len=682 sha256=3fa2a32010303490
+  hello: 「hello」 len=651 sha256=3fe54a1f3e0c4f4c
+  went: (无)
+  run: 「run」 len=601 sha256=16165b3c15aac06b
+  run: 「run」 len=207 sha256=fe4e5a9774dc07d1
+  run: 「run」 len=201 sha256=f06aa8a74ddbfc93
+  run: 「run」 len=514 sha256=89485bceead75771
+  run: 「run」 len=318 sha256=3d0114372bd10f4e
+  run: 「run」 len=212 sha256=c09073a6ed38a23b
+  run: 「run」 len=403 sha256=ea95028554d23377
+  run: 「run」 len=533 sha256=45396af642442825
+  run: 「run」 len=851 sha256=ae8384901a955569
+  run: 「run」 len=201 sha256=912d53e10948ba69
+  run: 「run」 len=1095 sha256=9900edeee1effc88
+  run: 「run」 len=205 sha256=d27624a4cacf36b3
+  run: 「run」 len=320 sha256=3113a282eedb60fd
+  run: 「run」 len=298 sha256=88d0388081998070
+  run: 「run」 len=531 sha256=d1e01da72255a31b
+  run: 「run」 len=1647 sha256=82195b1a7a4ec449
+  run: 「run」 len=339 sha256=b128f3287213d311
+  run: 「run」 len=1108 sha256=21d36cf17f1cc3c8
+  run: 「run」 len=262 sha256=50a5752a08f92ebd
+  run: 「run」 len=234 sha256=17b7ac415287b36f
+  run: 「run」 len=233 sha256=001ca501f4473e61
+  run: 「run」 len=828 sha256=d101cbd905c6faab
+  run: 「run」 len=509 sha256=9bfece3048d50d0c
+  run: 「run」 len=331 sha256=1670cf70bf466f50
+  run: 「run」 len=199 sha256=a5b220f0e1cb439a
+  run: 「run」 len=1864 sha256=2913211ab70025ac
+  run: 「run」 len=301 sha256=47c665887924d883
+  run: 「run」 len=484 sha256=8eebb9e030775bc8
+  run: 「run」 len=663 sha256=babe744af87b60f2
+  run: 「run」 len=202 sha256=3168568fd86d0202
+  run: 「run」 len=271 sha256=831dfd968017b5b2
+  run: 「run」 len=233 sha256=2d123ee09953f29b
+  run: 「run」 len=228 sha256=cf6ab380e8675539
+  run: 「run」 len=202 sha256=c7cc22e94a8b338d
+  run: 「run」 len=232 sha256=d2092a87db0f770f
+  run: 「run」 len=635 sha256=8585ac5291822999
+  run: 「run」 len=202 sha256=4f11588e6d5bc4e5
+  run: 「run」 len=367 sha256=5267d625f072e9d0
+  run: 「run」 len=323 sha256=393810af0f329b21
+  run: 「run」 len=333 sha256=1a75e94861f03465
+  run: 「run」 len=347 sha256=869abcc085ce1635
+  run: 「run」 len=240 sha256=e05dfe65cc5e8e2e
+  run: 「run」 len=335 sha256=ac246c4545cd69ee
+  run: 「run」 len=205 sha256=d2a39a230264a9af
+  run: 「run」 len=1120 sha256=9f6b9b0842c2bfbe
+  run: 「run」 len=344 sha256=6b0f910944b6b905
+  run: 「run」 len=409 sha256=f94736537ae3e033
+  run: 「run」 len=298 sha256=a2089670c2b3f8ca
+  run: 「run」 len=505 sha256=fe086e6232acabee
+  run: 「run」 len=875 sha256=6480e9d12d7f3a95
+  run: 「run」 len=506 sha256=25ec395ad08abebf
+  run: 「run」 len=899 sha256=1329f052788546ba
+  run: 「run」 len=327 sha256=d753f8d8cf4429b8
+  run: 「run」 len=479 sha256=108c72330fb5664d
+  run: 「run」 len=534 sha256=ecbef8b7ddfb8541
+  run: 「run」 len=270 sha256=420d78606a2d37df
+  dictionary: 「dictionary」 len=209 sha256=5eedf2f651bbc544
+  dictionary: 「dictionary」 len=209 sha256=0e7030205525b793
+  set: 「set」 len=1241 sha256=7a8e051eeb32b316
+  set: 「set」 len=207 sha256=8b23076489846abb
+  set: 「set」 len=560 sha256=d32384e1df4dc1b4
+  set: 「set」 len=569 sha256=4280078e80ec4969
+  set: 「set」 len=202 sha256=4c845ae3186020e6
+  set: 「set」 len=519 sha256=a9d520fc64d848f9
+  set: 「set」 len=252 sha256=1319864943888a84
+  set: 「set」 len=379 sha256=1224f680723a118e
+  set: 「set」 len=453 sha256=75fab362f9dccb33
+  set: 「set」 len=405 sha256=76797092276534d3
+  set: 「set」 len=322 sha256=81f4286289befe06
+  set: 「set」 len=722 sha256=2b17505e1132e5bc
+  set: 「set」 len=819 sha256=f545a95e69b49dab
+  set: 「set」 len=451 sha256=105b6433fc43aeac
+  set: 「set」 len=660 sha256=28a97aa8a454ec4f
+  set: 「set」 len=630 sha256=2439f878f262729f
+  set: 「set」 len=254 sha256=9fc7e2118aa79421
+  set: 「set」 len=568 sha256=fd8e920c659b6014
+  set: 「set」 len=495 sha256=1888a2264fdd30fb
+  set: 「set」 len=320 sha256=6e4fb352f5ceca86
+  set: 「set」 len=360 sha256=f0d3d0012b79d8db
+  set: 「set」 len=1065 sha256=3245206f3b02d940
+  set: 「set」 len=239 sha256=ffd0bed17b5dbe69
+  set: 「set」 len=1864 sha256=cd292d5ae5b5042b
+  set: 「set」 len=282 sha256=d5785354c1b0f83d
+  set: 「set」 len=238 sha256=6d5f1f292af76149
+  set: 「set」 len=405 sha256=9796b115409f5494
+  set: 「set」 len=351 sha256=783c6fb7214953de
+  set: 「set」 len=199 sha256=c269174281fd1319
+  set: 「set」 len=946 sha256=c4b0227dc3375bfe
+  set: 「set」 len=346 sha256=4489f7a19d0302d4
+  set: 「set」 len=301 sha256=d0909f71213613f7
+  set: 「set」 len=199 sha256=6c817ed1d6bb9e64
+  set: 「set」 len=299 sha256=141cf9d6dd203bf3
+  set: 「set」 len=230 sha256=64c726c6c8d8eba4
+  set: 「set」 len=347 sha256=53afb6503889450d
+  set: 「set」 len=240 sha256=e666f20ded4ba6cf
+  set: 「set」 len=441 sha256=8388f35776bd2942
+  set: 「set」 len=260 sha256=93ac6f4655c0dacf
+  set: 「set」 len=481 sha256=206984411fe7380b
+  set: 「set」 len=487 sha256=ec7d6b3d8da8d5bc
+  set: 「set」 len=296 sha256=c07500edc1d2e702
+  set: 「set」 len=231 sha256=2c9df08c0b53f399
+  set: 「set」 len=203 sha256=805f31a3b1cf42f0
+  set: 「set」 len=229 sha256=c236f7bbce32a992
+  set: 「set」 len=236 sha256=79eae7bd7c0e747f
+  set: 「set」 len=328 sha256=2ac3e05d31409fa4
+  set: 「set」 len=275 sha256=abb2277fbe310424
+  set: 「set」 len=306 sha256=79afae8cabd3913f
+  set: 「set」 len=367 sha256=09e7067dd28b0a45
+  set: 「set」 len=269 sha256=69158dd2b0981ba3
+  set: 「set」 len=405 sha256=8c7814bc5be0b615
+  make up: 「make up」 len=514 sha256=7782ab518e2f1add
+  make up: 「make up」 len=210 sha256=bc75c8da64ea1fa3
+  make up: 「make up」 len=303 sha256=71406439e43e8404
+  make up: 「make up」 len=422 sha256=4880d8091b5f4e0a
+  make up: 「make up」 len=324 sha256=0c48afb27baa268d
+  make up: 「make up」 len=243 sha256=8ddc2f9554d50fcc
+  make up: 「make up」 len=203 sha256=c782071f69a1d667
+  make up: 「make up」 len=215 sha256=18cee9d787626abf
+  make up: 「make up」 len=435 sha256=dd2f67f707585bfb
+  make up: 「make up」 len=344 sha256=5c330326a78b0eed
+  make up: 「make up」 len=484 sha256=7fdb8864f9b1de2b
+  colour: 「colour」 len=209 sha256=0b4afbb0d4bfa98b
+  colour: 「colour」 len=203 sha256=e5bff747b46f97cd
+  colour: 「colour」 len=208 sha256=f6d5f375daaba99f
+  colour: 「colour」 len=234 sha256=de72648c74d46b80
+  colour: 「colour」 len=361 sha256=f9cb362954cf8f1e
+  colour: 「colour」 len=424 sha256=45b6e372ab7c7280
+  colour: 「colour」 len=297 sha256=0342a135e4a2a83f
+  colour: 「colour」 len=202 sha256=6ed0ab145d821f7d
+  colour: 「colour」 len=240 sha256=a34590a6b0884cc4
+  colour: 「colour」 len=201 sha256=bd9e74fa562d5014
+  colour: 「colour」 len=207 sha256=32ce1d80713ccd1e
+  colour: 「colour」 len=205 sha256=ecd9f411eed23455
+  colour: 「colour」 len=269 sha256=60555e27ca66aadc
+  colour: 「colour」 len=1718 sha256=660a5fa2124439c6
+  a: 「a」 len=209 sha256=0503e3ea049eb1bb
+  a: 「a」 len=190 sha256=afbb7d0399746083
+  a: 「a」 len=196 sha256=63443d917ccb1d01
+  a: 「a」 len=205 sha256=4759e19b5661f83c
+  a: 「a」 len=211 sha256=6dc7d1e612358ce3
+  a: 「a」 len=230 sha256=548eed3597020ecb
+  a: 「a」 len=308 sha256=58ff144cffa89c34
+  a: 「a」 len=197 sha256=3db7466d234c38d2

@@ -1,0 +1,89 @@
+# 发布(自动更新验收 R-05、R-06):推送 v* tag 时编译、打包并创建 GitHub Release。
+# 程序里的自动更新只认 `QingYuDict-<tag>-win-x64.zip` 这个附件和 GitHub 给它算的 SHA-256 摘要。
+#
+# 发一个新版本:改根 Cargo.toml 的 version,写 docs/发布说明/v<版本>.md,提交到 main,然后
+#   git tag v<版本> && git push origin v<版本>
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag, version and release notes
+        shell: pwsh
+        run: |
+          $toml = Get-Content -Raw Cargo.toml
+          $m = [regex]::Match($toml, '(?ms)^\[workspace\.package\].*?^version\s*=\s*"(\d+\.\d+\.\d+)"')
+          if (-not $m.Success) { throw 'Cargo.toml has no [workspace.package] version' }
+          if ("v$($m.Groups[1].Value)" -ne $env:TAG) { throw "tag $env:TAG does not match Cargo.toml version $($m.Groups[1].Value)" }
+          if (-not (Test-Path "docs/发布说明/$env:TAG.md")) { throw "missing docs/发布说明/$env:TAG.md" }
+
+      - name: Install Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Update tests
+        # 其他测试要用本机的真实词典,由开发机跑
+        run: cargo test -p update
+
+      - name: Third-party notices
+        shell: pwsh
+        run: |
+          cargo install cargo-about --locked --features cli
+          New-Item -ItemType Directory -Force target/dist | Out-Null
+          cargo about generate --workspace about.hbs -o target/dist/THIRD-PARTY-NOTICES.txt
+
+      - name: Package
+        id: pkg
+        shell: pwsh
+        run: ./tools/release.ps1
+
+      - name: Create release
+        shell: pwsh
+        run: |
+          gh release create $env:TAG "${{ steps.pkg.outputs.zip }}" `
+            --title "轻语词典 $env:TAG" `
+            --notes-file "docs/发布说明/$env:TAG.md" `
+            --latest
+
+      - name: Verify the published asset digest
+        shell: pwsh
+        run: |
+          $want = "sha256:${{ steps.pkg.outputs.sha256 }}"
+          $name = "QingYuDict-$env:TAG-win-x64.zip"
+          for ($i = 0; $i -lt 10; $i++) {
+            $rel = gh api "repos/${{ github.repository }}/releases/latest" | ConvertFrom-Json
+            $asset = @($rel.assets | Where-Object { $_.name -eq $name })
+            if ($rel.tag_name -eq $env:TAG -and $asset.Count -eq 1 -and $asset[0].digest -eq $want) {
+              Write-Host "OK: $name $want"
+              exit 0
+            }
+            Start-Sleep -Seconds 3
+          }
+          Write-Host "latest=$($rel.tag_name) assets=$($rel.assets.name -join ',') digest=$($asset.digest) want=$want"
+          throw "The release asset has no matching sha256 digest; clients will reject it. Delete this release and investigate."

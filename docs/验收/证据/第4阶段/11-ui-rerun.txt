@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running tests\stage4_ui.rs (target\debug\deps\stage4_ui-6009d0085aabed4e.exe)
+
+running 4 tests
+test stage4_manual_auto ... ok
+test stage4_normal_mode ... ok
+test stage4_perf ... ok
+test stage4_test_mode ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 80.91s
+

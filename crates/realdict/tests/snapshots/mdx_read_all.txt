@@ -1,0 +1,36 @@
+21世纪英汉汉英双向词典.mdx
+  关键字=206182 失败=0 内容字节=26615430
+  关键字 sha256=5a07934fb42a2c9e798ca0f33df7bd702b664735efa7e99339f47e6b4da032d6
+  内容 sha256=1a64ef15acb64c10595a7550b98425a76055025ed6ae9d602fb62af0e35f770e
+COCA Frequency 60000/COCA Frequency 60000.mdx
+  关键字=53967 失败=0 内容字节=31824696
+  关键字 sha256=51083a0b0b717494039a30ea2f5909303e8eca008e9c2a9d0a40233abb292ff7
+  内容 sha256=40d9f91d5e23398f4b27ba924bba36eed6fbf8e1714072627560ae14afd9dc0a
+LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdd
+  关键字=183926 失败=0 内容字节=1366763215
+  关键字 sha256=e85a052a993ad4b8fff205fd02858ddcc60e5c9f24dd08871ad6a18801078b4b
+  内容 sha256=fd098609abae60b7ee57f3f054259825429c871bd9bd601beeef1dc00fcf4815
+LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx
+  关键字=283110 失败=0 内容字节=741467853
+  关键字 sha256=3fd49671c0573bce5fb75b96fbbdeadb9a20a5032397f72f99ad70f1c19779da
+  内容 sha256=7f9bb4b349c5c2da0f214173755dc351559b928831a4591c9e9158cc83034207
+USE THE RIGHT WORD.mdx
+  关键字=5440 失败=0 内容字节=3560279
+  关键字 sha256=7b64aad667ca538330c6c51192e00d99d37a4fc01b2b4ae31aec25a7a6bccfaf
+  内容 sha256=ddbc72f6f38e41af2e241de55a4ccd9c0e38fa103f5ffa7372798f6a76312238
+collins,Collins Thesaurus,darkdickens.mdx
+  关键字=11842 失败=0 内容字节=3682521
+  关键字 sha256=ea1190dc39e001495a6f6c9dee8bce7ca43387f4b2ea2c496ce1ade5fc93ee5c
+  内容 sha256=aa458bdf2a96191052ea886d073b48668061cdd9fd5a5e807a3d376d60a69453
+朗文当代反向词典（第5版汉英 同义词反查）/朗文当代高级英语辞典（第5版_汉英+同义词反查）.mdx
+  关键字=190034 失败=0 内容字节=74745342
+  关键字 sha256=974731cfc404e0f08306cc456a5e4fc9022c1806886fd7c8b57296457ece4332
+  内容 sha256=be0a0ac02e1f80ef51986fa7cc9a0982f1ff678efecde9a606db336a955b678a
+牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 同义词+汉英+例句反查）.mdd
+  关键字=1 失败=0 内容字节=2347
+  关键字 sha256=a13fd3aac41b855b890283f85129ad46d660ee392ca068c8726291f7b45b6efb
+  内容 sha256=bf57cc3efe96b59a9b6c10c28bbc8193c77990817b42ae2ffb1f5f2f6ddbc9bb
+牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx
+  关键字=269808 失败=0 内容字节=163537762
+  关键字 sha256=2557a30c103478ea89a3d180f3889b02ebdb1950c4ef378d995fe0551f6db9ea
+  内容 sha256=61849519485109f16762003ba552a244bd165c22a398fc4ba339af2436b9345a
