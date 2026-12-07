@@ -145,6 +145,8 @@ pub struct MainWindow {
     pub(crate) words_db: Option<crate::words_db::Db>,
     pub(crate) words_db_info: crate::sidebar::WordsDbInfo,
     pub(crate) counts: crate::counts::Counts,
+    /// 第 11 阶段:同步(见 sync_ui.rs)
+    pub(crate) sync_ui: crate::sync_ui::SyncUi,
     /// 这次查询记入了历史:结果到了以后原形也算一次(A-34)
     count_lemma_for: Option<u64>,
     // 第 10 阶段:快捷键表和设置页上的录制状态(见 shortcuts.rs、shortcut_page.rs)
@@ -300,6 +302,7 @@ impl MainWindow {
             vocab_page: Default::default(),
             words_db: None,
             words_db_info: Default::default(),
+            sync_ui: Default::default(),
             counts: Default::default(),
             count_lemma_for: None,
             shortcuts: Default::default(),

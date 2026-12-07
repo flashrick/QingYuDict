@@ -56,6 +56,8 @@ pub(crate) enum Op {
     SetOnline(OnlineOpts),
     /// 在线请求记录里序号大于它的各条
     OnlineLog(u64),
+    /// `options.sync`(只在测试模式,第 11 阶段 12.19)
+    SetSync(Value),
     Quit,
 }
 
@@ -243,6 +245,8 @@ pub(crate) enum Action {
     /// 主窗口的星标
     VocabStar(bool),
     VocabCreate(String),
+    /// `sync_*`:参数原样交给 sync_ui.rs 检查(第 11 阶段 12.19)
+    Sync { name: String, args: Value },
     VocabRename { id: u64, name: String },
     VocabDelete { id: u64, step: String },
     VocabSetCurrent(u64),
@@ -316,6 +320,10 @@ pub(crate) enum Until {
     Js(String),
     /// 没有在途的在线请求和翻译,所有窗口都没有"加载中"的标签(第 7 阶段 D10)
     OnlineIdle,
+    /// 同步没有正在进行的一轮,也没有很快要触发的(第 11 阶段)
+    SyncIdle,
+    /// 这一轮同步已经结束
+    SyncRound(u64),
 }
 
 /// 界面线程的回复内容
@@ -393,6 +401,8 @@ pub(crate) enum Route {
         clipboard_memory: Option<bool>,
         online: Option<OnlineOpts>,
         stage10: Stage10Opts,
+        /// `sync`(只在测试模式)
+        sync: Option<Value>,
     },
     /// 交给界面线程,最多等这么久
     Ui(Op, Duration),
@@ -459,6 +469,12 @@ pub(crate) fn route(method: &Method, url: &str, body: &[u8]) -> Result<Route, Ap
                 clipboard_memory,
                 online,
                 stage10: parse_stage10_opts(&v, settings::dirs().is_test())?,
+                sync: match v.get("sync") {
+                    None | Some(Value::Null) => None,
+                    Some(_) if !settings::dirs().is_test() => return Err(ApiError::invalid_state("sync 选项只在测试模式下可用")),
+                    Some(o) if o.is_object() => Some(o.clone()),
+                    Some(_) => return Err(ApiError::bad_request("sync 应为对象")),
+                },
             })
         }
         (Method::Post, "/debug/eval") => {
@@ -828,6 +844,9 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
         "history_clear" => Action::HistoryClear(step_arg(v)?),
         "vocab_star" => Action::VocabStar(required_bool(v, "on")?),
         "vocab_create" => Action::VocabCreate(str_arg(v, "name")?),
+        "sync_connect" | "sync_disconnect" | "sync_account_choice" | "sync_now" | "sync_set_auto" | "sync_remove_device" => {
+            Action::Sync { name: name.to_string(), args: v.clone() }
+        }
         "vocab_rename" => Action::VocabRename { id: id_arg(v)?, name: str_arg(v, "name")? },
         "vocab_delete" => Action::VocabDelete { id: id_arg(v)?, step: step_arg(v)? },
         "shortcut_set" => {
@@ -960,6 +979,8 @@ pub(crate) fn parse_wait(v: &Value) -> Result<Wait, ApiError> {
         "dicts_ready" => Until::DictsReady,
         "page_ready" => Until::PageReady(uint_arg(v, "query")?),
         "online_idle" => Until::OnlineIdle,
+        "sync_idle" => Until::SyncIdle,
+        "sync_round" => Until::SyncRound(uint_arg(v, "round")?.ok_or_else(|| ApiError::bad_request("sync_round 要带参数 round"))?),
         "popup_ready" => {
             Until::PopupReady(uint_arg(v, "popup")?.ok_or_else(|| ApiError::bad_request("popup_ready 要带参数 popup"))?)
         }
@@ -1008,7 +1029,7 @@ fn handle(request: &mut Request, port: u16, token: &str, tx: &async_channel::Sen
         Route::Index => Ok(Out::Json(200, json!({"api": API_VERSION, "endpoints": ENDPOINTS}))),
         Route::Console(n) => Ok(Out::Json(200, super::log::console_since(n))),
         Route::Requests(n) => Ok(Out::Json(200, super::log::requests_since(n))),
-        Route::Options { open_external, activate_popups, clipboard_memory, online, stage10 } => {
+        Route::Options { open_external, activate_popups, clipboard_memory, online, stage10, sync } => {
             if let Some(ms) = stage10.clock_offset_ms {
                 crate::wordlog::set_clock_offset_ms(ms);
             }
@@ -1027,6 +1048,14 @@ fn handle(request: &mut Request, port: u16, token: &str, tx: &async_channel::Sen
             if let Some(on) = clipboard_memory {
                 super::log::set_clipboard_memory(on);
             }
+            let sync = match sync {
+                Some(o) => match call_ui(tx, Op::SetSync(o), CALL_TIMEOUT) {
+                    Ok(Out::Json(_, v)) => Some(v),
+                    Ok(_) => None,
+                    Err(e) => return e.reply(),
+                },
+                None => None,
+            };
             let online = match online {
                 Some(o) => match call_ui(tx, Op::SetOnline(o), CALL_TIMEOUT) {
                     Ok(Out::Json(_, v)) => Some(v),
@@ -1042,6 +1071,7 @@ fn handle(request: &mut Request, port: u16, token: &str, tx: &async_channel::Sen
                     "activate_popups": super::log::activate_popups(),
                     "clipboard": super::log::clipboard_mode(),
                     "online": online,
+                    "sync": sync,
                     "clock_offset_ms": crate::wordlog::clock_offset_ms(),
                     "db_fail_writes": crate::words_db::fail_writes(),
                     "select_uia": !crate::select_flow::skip_uia(),
@@ -1381,7 +1411,7 @@ mod tests {
         assert_eq!(get("/debug/console?since=x").unwrap_err().code, "bad_request");
         assert_eq!(
             route(&Method::Post, "/debug/options", b""),
-            Ok(Route::Options { open_external: None, activate_popups: None, clipboard_memory: None, online: None, stage10: Default::default() })
+            Ok(Route::Options { open_external: None, activate_popups: None, clipboard_memory: None, online: None, stage10: Default::default(), sync: None })
         );
         assert_eq!(
             route(&Method::Post, "/debug/options", br#"{"open_external":false,"activate_popups":false}"#),
@@ -1391,11 +1421,12 @@ mod tests {
                 clipboard_memory: None,
                 online: None,
                 stage10: Default::default(),
+                sync: None,
             })
         );
         assert_eq!(
             route(&Method::Post, "/debug/options", br#"{"clipboard":"memory"}"#),
-            Ok(Route::Options { open_external: None, activate_popups: None, clipboard_memory: Some(true), online: None, stage10: Default::default() })
+            Ok(Route::Options { open_external: None, activate_popups: None, clipboard_memory: Some(true), online: None, stage10: Default::default(), sync: None })
         );
         assert_eq!(route(&Method::Post, "/debug/options", br#"{"clipboard":"x"}"#).unwrap_err().code, "bad_request");
         // 第 10 阶段 A-42

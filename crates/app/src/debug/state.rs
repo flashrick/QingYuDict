@@ -303,6 +303,7 @@ impl MainWindow {
         v["current"]["lookup_count"] = json!(self.star.as_deref().map(|w| self.counts.get(w)));
         v["current"]["count_text"] = json!(self.count_text());
         v["words_db"] = self.words_db_debug();
+        v["sync"] = self.sync_debug();
         v["select"] = self.select_state();
         v["vocab_page"] = self.vocab_page_state();
         v["shortcuts"] = self.shortcuts_state();

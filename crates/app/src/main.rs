@@ -29,6 +29,7 @@ mod snapshot;
 mod startup;
 mod store;
 mod styling;
+mod sync_ui;
 mod tab_strip;
 mod theme_ui;
 mod translators;

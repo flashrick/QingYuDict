@@ -25,6 +25,7 @@ gpui-kit = "0.9.1"
 gpui-webview = "0.9.1"
 # gpui-webview 内部用的是 lb-wry(wry 的分支),必须用同一个包才能共用类型。
 wry = { package = "lb-wry", version = "0.53.3" }
+sync.workspace = true
 async-channel = "2"
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
@@ -39,6 +40,7 @@ embed-resource = "3"
 [dev-dependencies]
 # 第 7 阶段的检查(tests/stage7_ui.rs):本机的假服务器(crates/online/tests/mock)
 tiny_http = "0.12"
+sha2 = "0.10"
 # 第 2 层检查(tests/stage4_ui.rs)用真实词典
 realdict.workspace = true
 # 第 5 阶段的检查(tests/stage5_ui.rs)现场构造坏词典和合成词典(crates/mdx/tests/builder)

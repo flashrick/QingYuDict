@@ -1,5 +1,9 @@
 # ---- Rust 构建产物 ----
-# 工作区的构建目录,以及 poc/ 下独立工程各自的构建目录
+# 构建目录:主项目根目录的 build/,主项目和 .claude/worktrees/ 下所有功能分支共用(见 CLAUDE.md)
+/build/
+# 本机的 cargo 配置,把构建目录指到上面的 build/(每台机器自己建,见 CLAUDE.md)
+/.cargo/config.toml
+# 默认的构建目录:没配 build/ 时的工作区,以及 poc/ 下独立工程各自的构建目录
 target/
 # rustfmt 的备份文件
 **/*.rs.bk

@@ -58,14 +58,16 @@ pub(crate) enum SettingsTab {
     Capture,
     /// 生词本与历史(第 9 阶段 D4)
     Words,
+    /// 同步(第 11 阶段 12.18)
+    Sync,
     Developer,
     /// 关于与更新(自动更新验收 U-23)
     About,
 }
 
 impl SettingsTab {
-    const ALL: [SettingsTab; 7] =
-        [Self::Dicts, Self::Translate, Self::Appearance, Self::Capture, Self::Words, Self::Developer, Self::About];
+    const ALL: [SettingsTab; 8] =
+        [Self::Dicts, Self::Translate, Self::Appearance, Self::Capture, Self::Words, Self::Sync, Self::Developer, Self::About];
 
     /// 调试接口里的名字(`settings/<名字>`)
     pub(crate) fn slug(self) -> &'static str {
@@ -75,6 +77,7 @@ impl SettingsTab {
             Self::Appearance => "appearance",
             Self::Capture => "shortcuts",
             Self::Words => "words",
+            Self::Sync => "sync",
             Self::Developer => "developer",
             Self::About => "about",
         }
@@ -100,6 +103,7 @@ impl SettingsTab {
             Self::Appearance => "外观",
             Self::Capture => "快捷键与取词",
             Self::Words => "生词本与历史",
+            Self::Sync => "同步",
             Self::Developer => "开发者",
             Self::About => "关于",
         }
@@ -153,6 +157,7 @@ impl MainWindow {
             SettingsTab::Translate => self.render_translators_page(cx).into_any_element(),
             SettingsTab::Capture => self.render_capture_page(cx).into_any_element(),
             SettingsTab::Words => self.render_words_page(cx).into_any_element(),
+            SettingsTab::Sync => self.render_sync_page(cx).into_any_element(),
             SettingsTab::Developer => self.render_developer_page(cx).into_any_element(),
             SettingsTab::About => self.render_about_page(cx).into_any_element(),
         };

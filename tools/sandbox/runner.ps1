@@ -18,6 +18,7 @@ try {
     # 干净的沙盒里没有 VC++ 运行库:主机脚本把它们复制到了 dlls\,加进 PATH
     $env:PATH = (Join-Path $work 'dlls') + ';' + $env:PATH
     $env:QINGYU_TEST_DICTS = $spec.dicts
+    if ($spec.webview) { $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = $spec.webview }
     $env:RUST_BACKTRACE = '1'
     # 保留测试实例的临时目录(配置、app.log),放在 target\sandbox\tmp\ 里带回主机
     if ($spec.keepTmp) {

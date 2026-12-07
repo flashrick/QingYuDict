@@ -461,6 +461,7 @@ impl MainWindow {
         }
         parts.extend(self.settings_info.add_notice.clone());
         parts.extend(self.words_notices());
+        parts.extend(self.sync_notice());
         let loading = self.slots.iter().filter(|s| matches!(s.state, SlotState::Loading(_))).count();
         let failed = self.slots.iter().filter(|s| s.failure().is_some()).count();
         if loading > 0 {

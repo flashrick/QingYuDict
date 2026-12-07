@@ -62,16 +62,17 @@ fn split_pron(raw: &str) -> Option<(String, String)> {
     (!ipa.is_empty()).then(|| (raw[..open].trim().to_string(), ipa.to_string()))
 }
 
+/// 一组音标和发音。有的词(如 `jandal`)只有 `美 `、`英国 ` 两个标签和发音按钮,
+/// 没有音标文字:这时音标留空,发音照样保留。音标和发音都没有才算没有。
 fn pron(root: ElementRef, text_sel: &str, audio_sel: &str, label: &str) -> Option<Pron> {
-    let raw = first_text(root, text_sel)?;
-    let (_, ipa) = split_pron(&raw)?;
+    let ipa = first_text(root, text_sel).and_then(|raw| split_pron(&raw)).map(|(_, ipa)| ipa).unwrap_or_default();
     let audio = root
         .select(&sel(audio_sel))
         .next()
         .and_then(|a| a.value().attr(AUDIO_ATTR))
         .filter(|l| !l.is_empty())
         .map(|l| if l.starts_with("http") { l.to_string() } else { format!("{SITE}{l}") });
-    Some(Pron { label: label.to_string(), ipa, audio })
+    (!ipa.is_empty() || audio.is_some()).then(|| Pron { label: label.to_string(), ipa, audio })
 }
 
 /// 解析词条页。`Ok(None)` 表示 Bing 明确说没有结果;

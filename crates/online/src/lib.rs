@@ -40,7 +40,7 @@ pub struct Entry {
 pub struct Pron {
     /// "美"、"英"
     pub label: String,
-    /// 音标,不含方括号
+    /// 音标,不含方括号;网页只给了发音没给音标时为空
     pub ipa: String,
     /// 发音文件的地址
     pub audio: Option<String>,

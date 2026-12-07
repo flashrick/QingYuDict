@@ -39,11 +39,11 @@ pub fn entry_page(dict: usize, e: &OnlineEntry) -> String {
     if !e.prons.is_empty() {
         h.push_str("<div class=\"qy-prons\">");
         for (label, ipa, audio) in &e.prons {
-            h.push_str(&format!(
-                "<span class=\"qy-pron\"><span class=\"qy-pron-label\">{}</span> /{}/",
-                escape(label),
-                escape(ipa)
-            ));
+            h.push_str(&format!("<span class=\"qy-pron\"><span class=\"qy-pron-label\">{}</span>", escape(label)));
+            // 没有音标时只显示标签和发音按钮
+            if !ipa.is_empty() {
+                h.push_str(&format!(" /{}/", escape(ipa)));
+            }
             if let Some(url) = audio {
                 h.push_str(&format!(
                     " <a class=\"qy-audio\" data-audio=\"{}\" title=\"发音\">&#9658;</a>",
@@ -113,7 +113,10 @@ mod tests {
     fn template() {
         let e = OnlineEntry {
             headword: "went".into(),
-            prons: vec![("美".into(), "went".into(), Some("https://x/a.mp3?b=1&c=2".into()))],
+            prons: vec![
+                ("美".into(), "went".into(), Some("https://x/a.mp3?b=1&c=2".into())),
+                ("英".into(), String::new(), Some("https://x/b.mp3".into())),
+            ],
             senses: vec![("v.".into(), "走 <去>".into()), (String::new(), "无词性".into())],
             forms: vec![("过去分词".into(), "gone".into())],
             examples: vec![("I went.".into(), "我去了。".into())],
@@ -122,6 +125,9 @@ mod tests {
         assert!(h.contains("href=\"/style/1000/user.css\""));
         assert!(h.contains("<div class=\"qy-head\">went</div>"));
         assert!(h.contains("data-audio=\"https://x/a.mp3?b=1&amp;c=2\""));
+        assert!(h.contains("<span class=\"qy-pron-label\">美</span> /went/ <a"));
+        // 没有音标:只有标签和发音按钮,不出现空的 //
+        assert!(h.contains("<span class=\"qy-pron-label\">英</span> <a class=\"qy-audio\" data-audio=\"https://x/b.mp3\""));
         assert!(h.contains("<span class=\"qy-pos\">v.</span><span class=\"qy-def\">走 &lt;去&gt;</span>"));
         assert!(h.contains("<div class=\"qy-sense\"><span class=\"qy-def\">无词性</span>"));
         assert!(h.contains("href=\"entry://gone\""));

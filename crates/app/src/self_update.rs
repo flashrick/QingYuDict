@@ -120,10 +120,13 @@ impl UpdateUi {
     }
 }
 
-/// 从开发目录运行(`target\debug`、`target\release`)时不能自更新(U-26)
+/// 从构建目录运行(`target\debug`、`build\release` 等)时不能自更新(U-26)
 pub(crate) fn is_dev_build(install: &Path) -> bool {
-    let s = install.to_string_lossy().to_ascii_lowercase().replace('/', "\\");
-    s.ends_with("\\target\\debug") || s.ends_with("\\target\\release") || s.contains("\\target\\debug\\") || s.contains("\\target\\release\\")
+    let s = format!("{}\\", install.to_string_lossy().to_ascii_lowercase().replace('/', "\\"));
+    ["target", "build"]
+        .iter()
+        .flat_map(|dir| ["debug", "release"].map(|profile| format!("\\{dir}\\{profile}\\")))
+        .any(|tail| s.contains(&tail))
 }
 
 fn install_dir() -> Option<PathBuf> {
@@ -518,6 +521,9 @@ mod tests {
         assert!(is_dev_build(Path::new(r"E:\w\QingYuDict\target\debug")));
         assert!(is_dev_build(Path::new(r"E:\w\QingYuDict\target\release")));
         assert!(is_dev_build(Path::new(r"E:\w\QingYuDict\target\debug\deps")));
+        assert!(is_dev_build(Path::new(r"E:\w\QingYuDict\build\debug")));
+        assert!(is_dev_build(Path::new(r"E:\w\QingYuDict\build\release")));
+        assert!(!is_dev_build(Path::new(r"D:\build")));
         assert!(!is_dev_build(Path::new(r"D:\Apps\QingYuDict")));
         assert!(!is_dev_build(Path::new(r"D:\target")));
     }

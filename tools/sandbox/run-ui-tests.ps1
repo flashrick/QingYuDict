@@ -55,12 +55,55 @@ $ErrorActionPreference = 'Stop'
 # powershell -File 不会把 "a,b" 解析成数组:这里自己拆开
 $Tests = @($Tests | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$target = Join-Path $repo 'target'
+# 构建目录按 cargo 的配置来(现在是主项目根目录的 build\,所有 worktree 共用)
+$meta = & cmd.exe /c "cargo metadata --format-version 1 --no-deps 2>nul"
+if ($LASTEXITCODE -ne 0) { Write-Host '错误:cargo metadata 失败。' -ForegroundColor Red; exit 2 }
+$target = ($meta | ConvertFrom-Json).target_directory
 $work = Join-Path $target 'sandbox'
 $dicts = if ($env:QINGYU_TEST_DICTS) { $env:QINGYU_TEST_DICTS } else { 'D:\Program Files\pack_en\content' }
 $registry = Join-Path $env:USERPROFILE '.cargo\registry\src'
 
 function Fail($msg) { Write-Host "错误:$msg" -ForegroundColor Red; exit 2 }
+
+# 在一个单独的、看不见的桌面(同一个窗口站里的 qy-sandbox)上启动程序。
+# 沙盒窗口由 wsb connect 直接启动,继承这个桌面,所以不会出现在用户的屏幕上。
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class QyHiddenDesktop {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct STARTUPINFO {
+        public int cb; public string lpReserved; public string lpDesktop; public string lpTitle;
+        public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+        public short wShowWindow, cbReserved2; public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct PROCESS_INFORMATION { public IntPtr hProcess, hThread; public int dwProcessId, dwThreadId; }
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern IntPtr CreateDesktop(string name, IntPtr device, IntPtr mode, int flags, uint access, IntPtr sa);
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern bool CreateProcess(string app, string cmd, IntPtr pa, IntPtr ta, bool inherit, uint flags,
+        IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    static IntPtr desk;
+    public static int Start(string cmdline) {
+        // 句柄一直开着(到本脚本退出);桌面在上面还有程序时一直存在
+        if (desk == IntPtr.Zero) desk = CreateDesktop("qy-sandbox", IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
+        if (desk == IntPtr.Zero) return Marshal.GetLastWin32Error();
+        var si = new STARTUPINFO(); si.cb = Marshal.SizeOf(si); si.lpDesktop = "WinSta0\\qy-sandbox";
+        PROCESS_INFORMATION pi;
+        // CREATE_NO_WINDOW:wsb 是控制台程序,不要另开控制台窗口
+        if (!CreateProcess(null, cmdline, IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, null, ref si, out pi))
+            return Marshal.GetLastWin32Error();
+        CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+        return 0;
+    }
+}
+'@
+function Start-OnHiddenDesktop([string]$cmdline) {
+    $e = [QyHiddenDesktop]::Start($cmdline)
+    if ($e -ne 0) { Fail "没能在看不见的桌面上打开沙盒窗口(错误 $e)。可以加 -ShowWindow 改为正常显示。" }
+}
 
 # 沙盒里只有 C:,主机的路径按"盘符\其余部分"放到 C:\qy-map\ 下,再用 subst 造回盘符
 function Map-Path([string]$p) {
@@ -106,7 +149,13 @@ foreach ($d in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
     $src = Join-Path $env:WINDIR "System32\$d"
     if (Test-Path $src) { Copy-Item $src (Join-Path $work 'dlls') }
 }
+# 2026-12 起沙盒的系统里没有 WebView2 运行时:把主机上最新的一份只读映射进去,用环境变量指给程序
+$webview = Get-ChildItem 'C:\Program Files (x86)\Microsoft\EdgeWebView\Application' -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName 'msedgewebview2.exe') } |
+    Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1 -ExpandProperty FullName
+if (-not $webview) { Write-Host '主机上找不到 WebView2 运行时,沙盒里用它自带的(可能没有)。' -ForegroundColor Yellow }
 $spec = [pscustomobject]@{
+    webview = $(if ($webview) { 'C:\qy-webview' } else { '' })
     tests  = $job
     filter = $Filter
     substs = @(
@@ -129,6 +178,9 @@ $folders = @(
     (Folder $dicts 'true')
 )
 if (Test-Path $registry) { $folders += (Folder $registry 'true') }  # gpui 的 debug 编译在运行时读着色器源文件
+if ($webview) {
+    $folders += "    <MappedFolder><HostFolder>$webview</HostFolder><SandboxFolder>C:\qy-webview</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>"
+}
 $cfg = @"
 <Configuration>
   <MemoryInMB>$MemoryMB</MemoryInMB>
@@ -148,8 +200,10 @@ $id = (wsb start --raw -c $cfg | ConvertFrom-Json).Id
 if (-not $id) { Fail '沙盒没有启动。' }
 $started = Get-Date
 try {
-    # 没有用户会话就不能运行有界面的程序:打开沙盒窗口(最小化)
-    Start-Process wsb -ArgumentList @('connect', '--id', $id) -WindowStyle $(if ($ShowWindow) { 'Normal' } else { 'Minimized' })
+    # 没有用户会话就不能运行有界面的程序:要打开沙盒窗口(wsb connect)。
+    # 默认把它开在一个看不见的桌面上:窗口不出现在用户的屏幕上,也不抢焦点
+    if ($ShowWindow) { Start-Process wsb -ArgumentList @('connect', '--id', $id) }
+    else { Start-OnHiddenDesktop "`"$((Get-Command wsb).Source)`" connect --id $id" }
     $ok = $false
     for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
         Start-Sleep -Seconds 2
@@ -157,6 +211,10 @@ try {
         $ok = ($LASTEXITCODE -eq 0)
     }
     if (-not $ok) { Fail '2 分钟内沙盒里没有可用的用户会话。' }
+    # 2026-12 起沙盒里的系统默认开着"智能应用控制",没签名的测试程序被拦("blocked by your organization's
+    # Device Guard policy")。只在这个用完即弃的沙盒里关掉它(注册表 + citool 立即生效),不碰主机
+    & cmd.exe /c "wsb exec --id $id -r System -c `"cmd.exe /c reg add HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f && citool.exe --refresh`" --raw >nul 2>nul"
+    if ($LASTEXITCODE -ne 0) { Fail "没能在沙盒里关掉智能应用控制(退出码 $LASTEXITCODE)。" }
 
     $runner = (Map-Path (Join-Path $PSScriptRoot 'runner.ps1'))
     $workIn = Map-Path $work

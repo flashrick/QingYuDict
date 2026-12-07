@@ -194,6 +194,8 @@ impl MainWindow {
                 v["vocab"] = self.vocab_debug(vocab);
                 Ok(Out::Json(200, v))
             }
+            Op::Action(Action::Sync { name, args }) => Ok(Out::Json(200, self.sync_debug_action(&name, &args, cx)?)),
+            Op::SetSync(v) => Ok(Out::Json(200, self.sync_configure(&v)?)),
             Op::Action(Action::VocabCreate(name)) => {
                 let id = self.vocab_create(&name, cx).map_err(vocab_error)?;
                 Ok(Out::Json(200, json!({"ok": true, "query": null, "id": id})))
@@ -412,6 +414,7 @@ impl MainWindow {
                 self.vocab_set(&word, on, cx).map_err(vocab_error)?;
             }
             Action::VocabCreate(_) => return Err(ApiError::bad_request("vocab_create 另行处理")),
+            Action::Sync { .. } => return Err(ApiError::bad_request("sync_* 另行处理")),
             Action::VocabRename { id, name } => self.vocab_rename(id, &name, cx).map_err(vocab_error)?,
             Action::VocabDelete { id, step } => self.vocab_delete(id, &step, cx).map_err(vocab_error)?,
             Action::VocabSetCurrent(id) => self.vocab_set_current(id, cx).map_err(vocab_error)?,
@@ -517,6 +520,8 @@ impl MainWindow {
             Until::Idle => self.debug_busy().1 && crate::webview::ms_since_last_request() >= quiet.as_millis() as u64,
             Until::DictsReady => self.dicts_loading() == 0,
             Until::OnlineIdle => self.online_idle(cx),
+            Until::SyncIdle => self.sync_idle(),
+            Until::SyncRound(n) => self.sync_round_done(*n),
             Until::PageReady(None) => self.page_ready(),
             // 更晚的页面已经加载完,说明这一页也已过去
             Until::PageReady(Some(q)) => self.max_ready >= *q,

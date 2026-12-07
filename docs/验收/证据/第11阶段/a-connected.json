@@ -1,0 +1,1063 @@
+{
+  "api": 1,
+  "pid": 4492,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\config",
+    "cache": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\cache",
+    "index": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\cache\\index",
+    "webview": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\cache\\webview"
+  },
+  "devtools": {
+    "port": 49672
+  },
+  "window": {
+    "hwnd": 131470,
+    "outer": {
+      "x": 177,
+      "y": 29,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 125.33333587646484,
+      "y": 19.33333396911621,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "client": {
+      "x": 188,
+      "y": 29
+    },
+    "star_bounds": null,
+    "grip_bounds": null,
+    "hand_cursor": null,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "settings/sync",
+  "status": "",
+  "search": {
+    "text": ""
+  },
+  "candidates": {
+    "count": 0,
+    "selected": null,
+    "items": []
+  },
+  "current": {
+    "word": null,
+    "query": 0,
+    "page_url": "http://dict.localhost/page/0",
+    "page_ready": true,
+    "tabs": [],
+    "active_tab": null,
+    "tab_strip": {
+      "offset": 0.0,
+      "max_offset": 13.329999923706056,
+      "overflow": true,
+      "fade_left": false,
+      "fade_right": true,
+      "list_button": true,
+      "list_open": false,
+      "dragging": false,
+      "frames": 2,
+      "visible": []
+    },
+    "lookup_count": null,
+    "count_text": null
+  },
+  "history": {
+    "items": [],
+    "index": null,
+    "can_back": false,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": null,
+      "style_id": "online-bing",
+      "has_style": false,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false,
+    "base": 9,
+    "style": "linear",
+    "file": false,
+    "ui_font": "Inter"
+  },
+  "fonts": {
+    "bundled": [
+      "Inter",
+      "Nunito"
+    ]
+  },
+  "styles": {
+    "files": [],
+    "rejected": []
+  },
+  "settings": {
+    "path": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 0,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 0
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "last_trigger": null,
+    "hotkey": {
+      "keys": null,
+      "registered": false,
+      "error": null
+    }
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0,
+    "folder_scan": false,
+    "history_loading": false,
+    "vocab_loading": false,
+    "wordlog_writing": false
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 1,
+    "hwnd": 66288,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 66200,
+    "uid": 1,
+    "tooltip": "轻语词典(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 4,
+        "label": "双击取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 5,
+        "label": "划词取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "69abef6446ec7052",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": false,
+    "endpoints": null,
+    "block_external": false,
+    "timeout_ms": 8000,
+    "inflight": 0,
+    "requests": 0,
+    "cache_entries": 0
+  },
+  "translators": [
+    {
+      "id": "azure",
+      "name": "微软翻译(Azure)",
+      "position": 0,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 1,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 2,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": false
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 3,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "system",
+    "writes": 0,
+    "last": null
+  },
+  "external_links": [
+    "http://127.0.0.1:49671/oauth2/authorize?client_id=ip5j0igtijtxtl5&response_type=code&code_challenge=8t1ATJwhftvAS32fZswiC9UjNCW60dT4PAY7GyW8P_c&code_challenge_method=S256&token_access_type=offline",
+    "http://127.0.0.1:49671/oauth2/authorize?client_id=ip5j0igtijtxtl5&response_type=code&code_challenge=Sre9GG3zAuL91LU-mPDUyAFV_SisXAHZkG9tVmR5z9A&code_challenge_method=S256&token_access_type=offline"
+  ],
+  "external_link_windows": [
+    {
+      "url": "http://127.0.0.1:49671/oauth2/authorize?client_id=ip5j0igtijtxtl5&response_type=code&code_challenge=8t1ATJwhftvAS32fZswiC9UjNCW60dT4PAY7GyW8P_c&code_challenge_method=S256&token_access_type=offline",
+      "window": "settings"
+    },
+    {
+      "url": "http://127.0.0.1:49671/oauth2/authorize?client_id=ip5j0igtijtxtl5&response_type=code&code_challenge=Sre9GG3zAuL91LU-mPDUyAFV_SisXAHZkG9tVmR5z9A&code_challenge_method=S256&token_access_type=offline",
+      "window": "settings"
+    }
+  ],
+  "options": {
+    "open_external": false,
+    "activate_popups": true
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 35.9,
+      "window_ms": 2224.9,
+      "dicts_ready_ms": 2190.2,
+      "welcome_ready_ms": 2520.6
+    },
+    "queries": [],
+    "suggests": [],
+    "sidebar": {
+      "switch_ms": null
+    },
+    "history_record_us": null,
+    "vocab_star_us": null,
+    "db_write_ms": null
+  },
+  "sidebar": {
+    "view": "candidates",
+    "header": null,
+    "empty_text": null,
+    "selected": null,
+    "rendered_rows": 0,
+    "picker_open": false
+  },
+  "folder_scan": {
+    "running": false,
+    "last": null
+  },
+  "memory": {
+    "working_set": 122572800,
+    "private_bytes": 118599680
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "port": null,
+    "token": null,
+    "error": null,
+    "calls": 0,
+    "last": null,
+    "recent": []
+  },
+  "words_db": {
+    "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\config\\words.db",
+    "loaded": true,
+    "load_ms": 23.3507,
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "pending": 0,
+    "writes": 0,
+    "write_ms": null,
+    "migration": {
+      "done": false,
+      "history": 0,
+      "books": 0,
+      "words": 0,
+      "bad_lines": 0,
+      "skipped": [],
+      "backup_dir": null,
+      "error": null
+    },
+    "counts": 300
+  },
+  "sync": {
+    "configured": true,
+    "state": {
+      "kind": "idle"
+    },
+    "auth": null,
+    "account": {
+      "id": "dbid:A",
+      "name": "张三",
+      "email": "zhang@example.com"
+    },
+    "device_name": "A4908E20-091B-4",
+    "auto": true,
+    "round": 1,
+    "running": false,
+    "last": {
+      "round": 1,
+      "started_ms": 1796644294884,
+      "ms": 95,
+      "ok": true,
+      "kind": "",
+      "message": "已合并:本机 50 个生词、云端 0 个,合并后 50 个;查词历史合并后 300 条",
+      "detail": "",
+      "uploaded": 652,
+      "applied": 0,
+      "skipped": 0
+    },
+    "next_at_ms": 1796644295180,
+    "merge": {
+      "local_words": 50,
+      "cloud_words": 0,
+      "merged_words": 50,
+      "merged_history": 300
+    },
+    "notice": null,
+    "clock_skew_ms": -978,
+    "token_stored": true,
+    "requests": {
+      "files/list_folder": 1,
+      "files/list_folder/longpoll": 1,
+      "files/upload": 3,
+      "users/get_current_account": 1
+    },
+    "devices": [],
+    "info": {
+      "device": "73f23a6cdfa88425",
+      "seq": 652,
+      "hlc": 117744880509846156,
+      "epoch": 0,
+      "pending": 0,
+      "parked": 0,
+      "account": "dbid:A"
+    },
+    "started": true,
+    "pending": 0,
+    "device": {
+      "id": "73f23a6cdfa88425",
+      "name": "A4908E20-091B-4"
+    },
+    "confirm": null,
+    "title_warning": null
+  },
+  "select": {
+    "double": false,
+    "drag": false,
+    "sensitivity": "low",
+    "copy_fallback": true,
+    "excluded": [],
+    "mouse_hook": false,
+    "hook_error": null,
+    "uia_error": null,
+    "hook_events": null,
+    "hook_keys": null,
+    "not_ibeam": null,
+    "hook_us": null,
+    "gestures": 0,
+    "hook_gestures": null,
+    "ignored": {},
+    "last": null,
+    "pending": false,
+    "icon": {
+      "visible": false,
+      "rect": null,
+      "text": null,
+      "window_visible": false
+    },
+    "injected_keys": 0,
+    "skip_uia": false,
+    "uia_probe": null,
+    "last_uia": null
+  },
+  "vocab_page": {
+    "book": 0,
+    "total": 0,
+    "page": 1,
+    "pages": 1,
+    "page_size": 50,
+    "sort": {
+      "key": "added",
+      "desc": true
+    },
+    "rows": [],
+    "selected_count": 0,
+    "all_selected": false,
+    "confirming": null,
+    "loading": false,
+    "empty_text": "这个生词本还是空的",
+    "error": null,
+    "show_last_column": true,
+    "content_width": 1000.0
+  },
+  "shortcuts": [
+    {
+      "action": "focus_search",
+      "name": "聚焦搜索框",
+      "desc": "把光标放进左上角的搜索框,直接打字查词",
+      "keys": [
+        "ctrl-k",
+        "ctrl-l"
+      ],
+      "display": [
+        "Ctrl+K",
+        "Ctrl+L"
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "go_back",
+      "name": "后退",
+      "desc": "回到上一个查过的词",
+      "keys": [
+        "alt-left",
+        null
+      ],
+      "display": [
+        "Alt+←",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "go_forward",
+      "name": "前进",
+      "desc": "后退之后,再往前走一个",
+      "keys": [
+        "alt-right",
+        null
+      ],
+      "display": [
+        "Alt+→",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "show_candidates",
+      "name": "侧栏:候选词",
+      "desc": "左边列表显示和输入相近的词",
+      "keys": [
+        "ctrl-1",
+        null
+      ],
+      "display": [
+        "Ctrl+1",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "show_history",
+      "name": "侧栏:查词历史",
+      "desc": "左边列表显示查过的词",
+      "keys": [
+        "ctrl-2",
+        null
+      ],
+      "display": [
+        "Ctrl+2",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "show_vocab",
+      "name": "侧栏:生词本",
+      "desc": "左边列表显示当前生词本里的词",
+      "keys": [
+        "ctrl-3",
+        null
+      ],
+      "display": [
+        "Ctrl+3",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "open_vocab_page",
+      "name": "打开生词本页",
+      "desc": "打开整页的生词本,可以翻页、排序、批量删除",
+      "keys": [
+        "ctrl-4",
+        null
+      ],
+      "display": [
+        "Ctrl+4",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "toggle_star",
+      "name": "加入 / 移出生词本",
+      "desc": "把正在看的词加入当前生词本;已加入的再按一次移出(和星标按钮一样)",
+      "keys": [
+        "ctrl-d",
+        null
+      ],
+      "display": [
+        "Ctrl+D",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "capture_hotkey",
+      "name": "取词组合键",
+      "desc": "在任何程序里选中文字后按它,弹出取词框查这段文字",
+      "keys": [
+        null
+      ],
+      "display": [
+        null,
+        null
+      ],
+      "default": true,
+      "global": true,
+      "error": null
+    }
+  ],
+  "shortcuts_confirming": false,
+  "shortcut_page": {
+    "notice": null,
+    "conflict": null,
+    "recording": null,
+    "page_keys": [
+      "ctrl-k",
+      "ctrl-l",
+      "alt-left",
+      "alt-right",
+      "ctrl-1",
+      "ctrl-2",
+      "ctrl-3",
+      "ctrl-4",
+      "ctrl-d"
+    ],
+    "rebind_us": 991.0
+  },
+  "search_history": {
+    "loaded": true,
+    "count": 300,
+    "items": [
+      {
+        "word": "h299",
+        "at_ms": 1795000299000
+      },
+      {
+        "word": "h298",
+        "at_ms": 1795000298000
+      },
+      {
+        "word": "h297",
+        "at_ms": 1795000297000
+      },
+      {
+        "word": "h296",
+        "at_ms": 1795000296000
+      },
+      {
+        "word": "h295",
+        "at_ms": 1795000295000
+      },
+      {
+        "word": "h294",
+        "at_ms": 1795000294000
+      },
+      {
+        "word": "h293",
+        "at_ms": 1795000293000
+      },
+      {
+        "word": "h292",
+        "at_ms": 1795000292000
+      },
+      {
+        "word": "h291",
+        "at_ms": 1795000291000
+      },
+      {
+        "word": "h290",
+        "at_ms": 1795000290000
+      },
+      {
+        "word": "h289",
+        "at_ms": 1795000289000
+      },
+      {
+        "word": "h288",
+        "at_ms": 1795000288000
+      },
+      {
+        "word": "h287",
+        "at_ms": 1795000287000
+      },
+      {
+        "word": "h286",
+        "at_ms": 1795000286000
+      },
+      {
+        "word": "h285",
+        "at_ms": 1795000285000
+      },
+      {
+        "word": "h284",
+        "at_ms": 1795000284000
+      },
+      {
+        "word": "h283",
+        "at_ms": 1795000283000
+      },
+      {
+        "word": "h282",
+        "at_ms": 1795000282000
+      },
+      {
+        "word": "h281",
+        "at_ms": 1795000281000
+      },
+      {
+        "word": "h280",
+        "at_ms": 1795000280000
+      },
+      {
+        "word": "h279",
+        "at_ms": 1795000279000
+      },
+      {
+        "word": "h278",
+        "at_ms": 1795000278000
+      },
+      {
+        "word": "h277",
+        "at_ms": 1795000277000
+      },
+      {
+        "word": "h276",
+        "at_ms": 1795000276000
+      },
+      {
+        "word": "h275",
+        "at_ms": 1795000275000
+      },
+      {
+        "word": "h274",
+        "at_ms": 1795000274000
+      },
+      {
+        "word": "h273",
+        "at_ms": 1795000273000
+      },
+      {
+        "word": "h272",
+        "at_ms": 1795000272000
+      },
+      {
+        "word": "h271",
+        "at_ms": 1795000271000
+      },
+      {
+        "word": "h270",
+        "at_ms": 1795000270000
+      },
+      {
+        "word": "h269",
+        "at_ms": 1795000269000
+      },
+      {
+        "word": "h268",
+        "at_ms": 1795000268000
+      },
+      {
+        "word": "h267",
+        "at_ms": 1795000267000
+      },
+      {
+        "word": "h266",
+        "at_ms": 1795000266000
+      },
+      {
+        "word": "h265",
+        "at_ms": 1795000265000
+      },
+      {
+        "word": "h264",
+        "at_ms": 1795000264000
+      },
+      {
+        "word": "h263",
+        "at_ms": 1795000263000
+      },
+      {
+        "word": "h262",
+        "at_ms": 1795000262000
+      },
+      {
+        "word": "h261",
+        "at_ms": 1795000261000
+      },
+      {
+        "word": "h260",
+        "at_ms": 1795000260000
+      },
+      {
+        "word": "h259",
+        "at_ms": 1795000259000
+      },
+      {
+        "word": "h258",
+        "at_ms": 1795000258000
+      },
+      {
+        "word": "h257",
+        "at_ms": 1795000257000
+      },
+      {
+        "word": "h256",
+        "at_ms": 1795000256000
+      },
+      {
+        "word": "h255",
+        "at_ms": 1795000255000
+      },
+      {
+        "word": "h254",
+        "at_ms": 1795000254000
+      },
+      {
+        "word": "h253",
+        "at_ms": 1795000253000
+      },
+      {
+        "word": "h252",
+        "at_ms": 1795000252000
+      },
+      {
+        "word": "h251",
+        "at_ms": 1795000251000
+      },
+      {
+        "word": "h250",
+        "at_ms": 1795000250000
+      }
+    ],
+    "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\config\\words.db",
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "load_ms": 23.3507,
+    "records": 0,
+    "confirming": false
+  },
+  "vocab": {
+    "loaded": true,
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "current": 1,
+    "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\4376-stage11-a\\config\\words.db",
+    "load_ms": 23.3507,
+    "books": [
+      {
+        "id": 1,
+        "name": "默认生词本",
+        "count": 30,
+        "current": true,
+        "can_delete": true
+      },
+      {
+        "id": 2,
+        "name": "GRE",
+        "count": 20,
+        "current": false,
+        "can_delete": true
+      }
+    ],
+    "items": [
+      {
+        "word": "w029",
+        "at_ms": 1790000000029
+      },
+      {
+        "word": "w028",
+        "at_ms": 1790000000028
+      },
+      {
+        "word": "w027",
+        "at_ms": 1790000000027
+      },
+      {
+        "word": "w026",
+        "at_ms": 1790000000026
+      },
+      {
+        "word": "w025",
+        "at_ms": 1790000000025
+      },
+      {
+        "word": "w024",
+        "at_ms": 1790000000024
+      },
+      {
+        "word": "w023",
+        "at_ms": 1790000000023
+      },
+      {
+        "word": "w022",
+        "at_ms": 1790000000022
+      },
+      {
+        "word": "w021",
+        "at_ms": 1790000000021
+      },
+      {
+        "word": "w020",
+        "at_ms": 1790000000020
+      },
+      {
+        "word": "w019",
+        "at_ms": 1790000000019
+      },
+      {
+        "word": "w018",
+        "at_ms": 1790000000018
+      },
+      {
+        "word": "w017",
+        "at_ms": 1790000000017
+      },
+      {
+        "word": "w016",
+        "at_ms": 1790000000016
+      },
+      {
+        "word": "w015",
+        "at_ms": 1790000000015
+      },
+      {
+        "word": "w014",
+        "at_ms": 1790000000014
+      },
+      {
+        "word": "w013",
+        "at_ms": 1790000000013
+      },
+      {
+        "word": "w012",
+        "at_ms": 1790000000012
+      },
+      {
+        "word": "w011",
+        "at_ms": 1790000000011
+      },
+      {
+        "word": "w010",
+        "at_ms": 1790000000010
+      },
+      {
+        "word": "w009",
+        "at_ms": 1790000000009
+      },
+      {
+        "word": "w008",
+        "at_ms": 1790000000008
+      },
+      {
+        "word": "w007",
+        "at_ms": 1790000000007
+      },
+      {
+        "word": "w006",
+        "at_ms": 1790000000006
+      },
+      {
+        "word": "w005",
+        "at_ms": 1790000000005
+      },
+      {
+        "word": "w004",
+        "at_ms": 1790000000004
+      },
+      {
+        "word": "w003",
+        "at_ms": 1790000000003
+      },
+      {
+        "word": "w002",
+        "at_ms": 1790000000002
+      },
+      {
+        "word": "w001",
+        "at_ms": 1790000000001
+      },
+      {
+        "word": "w000",
+        "at_ms": 1790000000000
+      }
+    ],
+    "star": {
+      "word": null,
+      "visible": false,
+      "enabled": false,
+      "on": false
+    },
+    "confirming": null,
+    "export": null
+  }
+}

@@ -1,4 +1,9 @@
-﻿# Deletes stale build outputs from target\ and keeps the current ones.
+﻿# Deletes stale build outputs from the build directory and keeps the current ones.
+#
+# The build directory is the one cargo uses: build\ in the main project root
+# when .cargo\config.toml there sets target-dir (every worktree under
+# .claude\worktrees\ shares it), otherwise target\. Outputs of another
+# checkout count as stale, so the directory only ever holds one build.
 #
 # Run it after each build / clippy / test round. It asks cargo which outputs
 # are current (that part is fast because everything was just built), then
@@ -6,7 +11,7 @@
 # current, and trims incremental caches to the newest session.
 #
 #   powershell -File tools\prune-target.ps1            # debug profile
-#   powershell -File tools\prune-target.ps1 -Release   # also prune target\release
+#   powershell -File tools\prune-target.ps1 -Release   # also prune <build dir>\release
 #   powershell -File tools\prune-target.ps1 -DryRun    # list, delete nothing
 param([switch]$Release, [switch]$DryRun)
 
@@ -14,6 +19,12 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $hashRe = '-([0-9a-f]{16})(?=[.\\/]|$)'
+
+$ErrorActionPreference = 'Continue'
+$meta = (& cargo metadata --format-version 1 --no-deps 2>$null) -join "`n"
+$ErrorActionPreference = 'Stop'
+if ($LASTEXITCODE -ne 0) { throw 'cargo metadata failed' }
+$targetDir = ($meta | ConvertFrom-Json).target_directory
 
 function Get-LiveHashes([string[]]$cargoArgs) {
     $set = New-Object 'System.Collections.Generic.HashSet[string]'
@@ -47,7 +58,7 @@ function Remove-Stale([string]$profileDir, $live) {
     foreach ($item in $stale) {
         if ($item.PSIsContainer) { $freed += (Get-ChildItem $item.FullName -Recurse -File -Force | Measure-Object Length -Sum).Sum }
         else { $freed += $item.Length }
-        if ($DryRun) { Write-Host "would delete $($item.FullName.Substring($root.Length + 1))"; continue }
+        if ($DryRun) { Write-Host "would delete $($item.FullName)"; continue }
         Remove-Item $item.FullName -Recurse -Force -ErrorAction SilentlyContinue
     }
 
@@ -64,7 +75,7 @@ function Remove-Stale([string]$profileDir, $live) {
             }
             foreach ($d in $drop) {
                 $freed += (Get-ChildItem $d.FullName -Recurse -File -Force | Measure-Object Length -Sum).Sum
-                if ($DryRun) { Write-Host "would delete $($d.FullName.Substring($root.Length + 1))"; continue }
+                if ($DryRun) { Write-Host "would delete $($d.FullName)"; continue }
                 Remove-Item $d.FullName -Recurse -Force -ErrorAction SilentlyContinue
                 Remove-Item "$($d.FullName).lock" -Force -ErrorAction SilentlyContinue
             }
@@ -76,12 +87,12 @@ function Remove-Stale([string]$profileDir, $live) {
 $live = Get-LiveHashes @('build', '--workspace', '--all-targets')
 foreach ($h in (Get-LiveHashes @('test', '--workspace', '--no-run'))) { [void]$live.Add($h) }
 foreach ($h in (Get-LiveHashes @('clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'))) { [void]$live.Add($h) }
-$freed = Remove-Stale "$root\target\debug" $live
+$freed = Remove-Stale "$targetDir\debug" $live
 
-if ($Release -and (Test-Path "$root\target\release")) {
+if ($Release -and (Test-Path "$targetDir\release")) {
     $liveRel = Get-LiveHashes @('build', '--workspace', '--release')
-    $freed += Remove-Stale "$root\target\release" $liveRel
+    $freed += Remove-Stale "$targetDir\release" $liveRel
 }
 
-$size = (Get-ChildItem "$root\target" -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
-"Freed {0:N2} GB; target is now {1:N2} GB" -f ($freed / 1GB), ($size / 1GB)
+$size = (Get-ChildItem "$targetDir" -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+"Freed {0:N2} GB; {1} is now {2:N2} GB" -f ($freed / 1GB), $targetDir, ($size / 1GB)

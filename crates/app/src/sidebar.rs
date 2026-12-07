@@ -144,23 +144,39 @@ impl MainWindow {
 
         let (ltx, lrx) = async_channel::bounded::<Loaded>(1);
         let today = crate::words_db::local_date(wordlog::now_ms(), ::platform::time::utc_offset_ms());
-        let db = crate::words_db::start(settings::dirs().config.clone(), today, crate::words_db::FailAt::Never, ltx, tx);
+        let (rtx, rrx) = async_channel::unbounded::<crate::words_db::Reloaded>();
+        let init = crate::sync_ui::sync_init();
+        let db = crate::words_db::start(settings::dirs().config.clone(), today, crate::words_db::FailAt::Never, init, ltx, tx, rtx);
+        // 别人的操作改变了数据:换上重新读出的列表
+        cx.spawn(async move |this, cx| {
+            while let Ok(r) = rrx.recv().await {
+                if this.update(cx, |this, cx| this.words_reloaded(r, cx)).is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
         self.words_db = Some(db.clone());
         // 正常退出:把没写的写完、合并 WAL,不留 -wal、-shm(W-34)
+        let sync_slot = self.sync_ui.handle.clone();
         let sub = cx.on_app_quit(move |_, _| {
+            // 先停同步(有待上传的最多再推一次),再关数据库
+            if let Some(h) = sync_slot.lock().ok().and_then(|mut s| s.take()) {
+                h.quit();
+            }
             db.close(std::time::Duration::from_secs(2));
             async {}
         });
         self.debug_subscriptions.push(sub);
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(l) = lrx.recv().await {
-                let _ = this.update(cx, |this, cx| this.words_loaded(l, cx));
+                let _ = this.update_in(cx, |this, window, cx| this.words_loaded(l, window, cx));
             }
         })
         .detach();
     }
 
-    fn words_loaded(&mut self, l: Loaded, cx: &mut Context<Self>) {
+    fn words_loaded(&mut self, l: Loaded, window: &mut Window, cx: &mut Context<Self>) {
         let ok = l.load_error.is_none();
         let db = if ok { self.words_db.clone() } else { None };
         // 历史:读出来的,再把读的时候已经记入的合并到最前
@@ -179,9 +195,34 @@ impl MainWindow {
             self.words_db = None;
         }
         self.words_db_info = WordsDbInfo { loaded: true, load_ms: Some(l.load_ms), load_error: l.load_error, migration: l.migration };
+        if ok {
+            self.start_sync(window, cx);
+        }
         self.refresh_status(cx);
         self.notify_popups(cx);
         cx.notify();
+    }
+
+    /// 别的电脑的改动到了(12.4):换上重新读出的列表,再重做还没执行的本机命令
+    fn words_reloaded(&mut self, r: crate::words_db::Reloaded, cx: &mut Context<Self>) {
+        let Some(db) = self.words_db.clone() else { return };
+        let mut snap = r.snapshot;
+        crate::words_db::replay_pending(&mut snap, &db.unexecuted_after(r.upto));
+        if r.changed.history {
+            self.search_history.list = snap.history_list();
+            if self.sidebar.view == SideView::History
+                && self.sidebar.selected.is_some_and(|s| s >= self.search_history.list.len())
+            {
+                self.sidebar.selected = None;
+            }
+        }
+        if r.changed.history || r.changed.counts {
+            self.counts.set_loaded(snap.counts.clone());
+        }
+        if r.changed.books {
+            self.vocab = crate::vocab::Vocab::from_snapshot(&snap, Some(db));
+        }
+        self.after_vocab_change(cx);
     }
 
     /// 状态栏里与历史、生词本有关的提示
@@ -1106,6 +1147,7 @@ impl MainWindow {
 
         v_flex()
             .gap_3()
+            .child(self.render_sync_hint(cx))
             .child(div().text_base().font_weight(FontWeight::SEMIBOLD).child("生词本"))
             .child(div().text_sm().text_color(look.paper_muted).child(
                 "查词时点标签栏右边的星标(Ctrl+D),把词加入当前生词本;左边的圆圈选择当前生词本。",

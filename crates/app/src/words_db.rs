@@ -3,9 +3,14 @@
 //! 界面仍用内存里的列表(R-06),这里只负责保存:启动时在数据库线程上打开、迁移旧的 TXT、整份读出;
 //! 之后界面发来的每个改动是一条命令,在同一个线程上按顺序执行,连续到达的合成一个事务。
 //! 写失败时命令留着,下一次写入时一起补上(A-30)。数据库打不开时本次只在内存里,不改动文件(R-09)。
+//!
+//! 第 11 阶段(架构文档 12.4、12.8):版本 2 加了同步用的列和表;每个改动经 `sync::store::apply_local`
+//! 执行(连接过 Dropbox 时同时记成操作)。同步引擎的读写也在这个线程上按顺序执行;别人的操作改变了
+//! 可见的数据时重新读出,连同"执行到第几条命令"发给界面,界面重做之后的命令。
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -18,7 +23,7 @@ use crate::wordlog::{self, HISTORY_HEADER, LoadError};
 
 pub const FILE: &str = "words.db";
 /// 程序认识的数据库版本(`PRAGMA user_version`)
-pub const VERSION: i32 = 1;
+pub const VERSION: i32 = 2;
 
 const SCHEMA: &str = "
 CREATE TABLE meta    (k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -109,9 +114,15 @@ pub fn open(path: &Path) -> Result<Connection, String> {
     let _ = existed;
     conn.execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;")
         .map_err(|e| e.to_string())?;
-    if version == 0 {
-        conn.execute_batch(&format!("BEGIN; {SCHEMA} PRAGMA user_version = {VERSION}; COMMIT;"))
-            .map_err(|e| e.to_string())?;
+    if version < VERSION {
+        // 全新:建 v1 的表再升级;v1:升到 v2。都在一个事务里
+        let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
+        if version == 0 {
+            tx.execute_batch(SCHEMA).map_err(|e| e.to_string())?;
+        }
+        sync::store::upgrade_v2(&tx).map_err(|e| format!("升级数据库失败:{e}"))?;
+        tx.execute_batch(&format!("PRAGMA user_version = {VERSION};")).map_err(|e| e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())?;
     }
     Ok(conn)
 }
@@ -310,7 +321,7 @@ pub fn load(conn: &Connection) -> rusqlite::Result<Snapshot> {
     s.counts = q
         .query_map([], |r| Ok((r.get::<_, String>(0)?, (r.get::<_, i64>(1)? as u32, r.get(2)?))))?
         .collect::<rusqlite::Result<_>>()?;
-    let mut q = conn.prepare("SELECT id, name, created_ms FROM books ORDER BY pos, id")?;
+    let mut q = conn.prepare("SELECT id, name, created_ms FROM books WHERE deleted_st IS NULL ORDER BY pos, id")?;
     let metas: Vec<BookMeta> = q
         .query_map([], |r| Ok(BookMeta { id: r.get::<_, i64>(0)? as u64, name: r.get(1)?, created: r.get(2)? }))?
         .collect::<rusqlite::Result<_>>()?;
@@ -321,7 +332,8 @@ pub fn load(conn: &Connection) -> rusqlite::Result<Snapshot> {
     }
     let num = |k: &str, d: u64| -> rusqlite::Result<u64> { Ok(meta_get(conn, k)?.and_then(|v| v.parse().ok()).unwrap_or(d)) };
     s.current = num("current_book", 1)?;
-    let max = s.books.iter().map(|b| b.0.id).max().unwrap_or(0);
+    // 别的电脑建的生词本编号从 1 << 32 起,不算进本机的 next_id
+    let max = s.books.iter().map(|b| b.0.id).filter(|id| *id < sync::store::REMOTE_ID_BASE).max().unwrap_or(0);
     s.next_id = num("next_id", max + 1)?.max(max + 1);
     if s.books.is_empty() {
         // 不应该出现;出现时补一本默认的(和第 9 阶段 A-20 相同)
@@ -355,55 +367,86 @@ pub enum Cmd {
     VocabRemove { book: u64, keys: Vec<String> },
 }
 
-fn apply(conn: &Connection, cmd: &Cmd) -> rusqlite::Result<()> {
-    match cmd {
-        Cmd::HistoryPut { word, at_ms } => {
-            conn.execute(
-                "INSERT INTO history (key, word, at_ms) VALUES (?1, ?2, ?3)
-                 ON CONFLICT(key) DO UPDATE SET word = excluded.word, at_ms = excluded.at_ms",
-                params![key_of(word), word, at_ms],
-            )?;
+impl Cmd {
+    fn local(&self) -> sync::store::Local {
+        use sync::store::Local;
+        match self.clone() {
+            Cmd::HistoryPut { word, at_ms } => Local::HistoryPut { word, at_ms },
+            Cmd::CountBump { key, at_ms } => Local::CountBump { key, at_ms },
+            Cmd::HistoryClear => Local::HistoryClear,
+            Cmd::BookCreate { meta, pos } => Local::BookCreate { id: meta.id, name: meta.name, created: meta.created, pos },
+            Cmd::BookRename { id, name } => Local::BookRename { id, name },
+            Cmd::BookDelete { id } => Local::BookDelete { id },
+            Cmd::SetCurrent(id) => Local::SetCurrent(id),
+            Cmd::VocabAdd { book, word, at_ms } => Local::VocabAdd { book, word, at_ms },
+            Cmd::VocabRemove { book, keys } => Local::VocabRemove { book, keys },
         }
-        Cmd::CountBump { key, at_ms } => {
-            conn.execute(
-                "INSERT INTO counts (key, n, last_ms) VALUES (?1, 1, ?2)
-                 ON CONFLICT(key) DO UPDATE SET n = n + 1, last_ms = excluded.last_ms",
-                params![key, at_ms],
-            )?;
-        }
-        Cmd::HistoryClear => conn.execute_batch("DELETE FROM history; DELETE FROM counts;")?,
-        Cmd::BookCreate { meta, pos } => {
-            conn.execute(
-                "INSERT INTO books (id, name, created_ms, pos) VALUES (?1, ?2, ?3, ?4)",
-                params![meta.id as i64, meta.name, meta.created, *pos as i64],
-            )?;
-            conn.execute(
-                "INSERT INTO meta (k, v) VALUES ('next_id', ?1) ON CONFLICT(k) DO UPDATE SET v = max(CAST(v AS INTEGER), CAST(excluded.v AS INTEGER))",
-                [(meta.id + 1).to_string()],
-            )?;
-        }
-        Cmd::BookRename { id, name } => {
-            conn.execute("UPDATE books SET name = ?2 WHERE id = ?1", params![*id as i64, name])?;
-        }
-        Cmd::BookDelete { id } => {
-            conn.execute("DELETE FROM vocab WHERE book = ?1", [*id as i64])?;
-            conn.execute("DELETE FROM books WHERE id = ?1", [*id as i64])?;
-        }
-        Cmd::SetCurrent(id) => meta_set(conn, "current_book", &id.to_string())?,
-        Cmd::VocabAdd { book, word, at_ms } => {
-            conn.execute(
-                "INSERT OR IGNORE INTO vocab (book, key, word, added_ms) VALUES (?1, ?2, ?3, ?4)",
-                params![*book as i64, key_of(word), word, at_ms],
-            )?;
-        }
-        Cmd::VocabRemove { book, keys } => {
-            let mut del = conn.prepare_cached("DELETE FROM vocab WHERE book = ?1 AND key = ?2")?;
-            for k in keys {
-                del.execute(params![*book as i64, k])?;
+    }
+}
+
+/// 执行一个改动;返回是否记了同步的操作
+fn apply(conn: &Connection, cmd: &Cmd) -> rusqlite::Result<bool> {
+    sync::store::apply_local(conn, &cmd.local(), wordlog::now_ms())
+}
+
+/// 换上重新读出的数据后,在内存里重做还没执行的本机命令(12.4)。它们随后由数据库线程执行,
+/// 印记比刚应用的都新,结果正好与这里重做的一致。
+pub fn replay_pending(s: &mut Snapshot, cmds: &[Cmd]) {
+    for c in cmds {
+        match c {
+            Cmd::HistoryPut { word, at_ms } => {
+                let k = key_of(word);
+                s.history.retain(|(w, _)| key_of(w) != k);
+                s.history.push((word.clone(), *at_ms));
+            }
+            Cmd::CountBump { key, at_ms } => {
+                let e = s.counts.entry(key.clone()).or_insert((0, *at_ms));
+                e.0 += 1;
+                e.1 = *at_ms;
+            }
+            Cmd::HistoryClear => {
+                s.history.clear();
+                s.counts.clear();
+            }
+            Cmd::BookCreate { meta, pos } => {
+                if !s.books.iter().any(|b| b.0.id == meta.id) {
+                    let at = (*pos).min(s.books.len());
+                    s.books.insert(at, (meta.clone(), Vec::new()));
+                }
+                s.next_id = s.next_id.max(meta.id + 1);
+            }
+            Cmd::BookRename { id, name } => {
+                if let Some(b) = s.books.iter_mut().find(|b| b.0.id == *id) {
+                    b.0.name = name.clone();
+                }
+            }
+            Cmd::BookDelete { id } => {
+                if s.books.len() > 1 {
+                    s.books.retain(|b| b.0.id != *id);
+                }
+            }
+            Cmd::SetCurrent(id) => s.current = *id,
+            Cmd::VocabAdd { book, word, at_ms } => {
+                if let Some(b) = s.books.iter_mut().find(|b| b.0.id == *book) {
+                    let k = key_of(word);
+                    if !b.1.iter().any(|(w, _)| key_of(w) == k) {
+                        b.1.push((word.clone(), *at_ms));
+                    }
+                }
+            }
+            Cmd::VocabRemove { book, keys } => {
+                if let Some(b) = s.books.iter_mut().find(|b| b.0.id == *book) {
+                    let keys: std::collections::HashSet<&String> = keys.iter().collect();
+                    b.1.retain(|(w, _)| !keys.contains(&key_of(w)));
+                }
             }
         }
     }
-    Ok(())
+    if !s.books.iter().any(|b| b.0.id == s.current)
+        && let Some(b) = s.books.first()
+    {
+        s.current = b.0.id;
+    }
 }
 
 /// 写入的情况(状态的 `words_db`)
@@ -438,10 +481,36 @@ pub struct Loaded {
     pub load_ms: f64,
 }
 
+/// 同步引擎要在数据库线程上做的事(一个事务);数据库没打开时得到 `None`
+type SyncJob = Box<dyn FnOnce(Option<&mut Connection>) + Send>;
+
+/// 记下操作后通知同步引擎
+type Hook = Arc<Mutex<Option<Arc<dyn Fn() + Send + Sync>>>>;
+
 enum Msg {
-    Cmd(Cmd),
+    /// 编号、命令
+    Cmd(u64, Cmd),
+    Sync(SyncJob),
+    /// 别人的操作改变了这些数据:重新读出
+    Reload(sync::store::Changed),
     /// 正常退出:写完、合并 WAL、关掉连接,然后回话
     Close(std::sync::mpsc::Sender<()>),
+}
+
+/// 重新读出的内容(12.4"数据库线程和界面的配合")
+pub struct Reloaded {
+    pub snapshot: Snapshot,
+    pub changed: sync::store::Changed,
+    /// 编号不大于它的本机命令都已执行;界面换上列表后重做编号更大的
+    pub upto: u64,
+}
+
+/// 打开时核对本机标识用(12.12)
+#[derive(Debug, Clone, Default)]
+pub struct SyncInit {
+    pub fingerprint: String,
+    /// 标识不同时换用的设备编号
+    pub spare_device: String,
 }
 
 /// 数据库线程的把手
@@ -449,29 +518,117 @@ enum Msg {
 pub struct Db {
     tx: std::sync::mpsc::Sender<Msg>,
     status: Arc<Mutex<Status>>,
+    next: Arc<AtomicU64>,
+    /// 发出了、还没执行的命令
+    queue: Arc<Mutex<VecDeque<(u64, Cmd)>>>,
+    hook: Hook,
+}
+
+/// 线程上的写入状态
+struct Writer {
+    conn: Option<Connection>,
+    path: PathBuf,
+    writable: bool,
+    need_reopen: bool,
+    pending: Vec<(u64, Cmd)>,
+    /// 已执行到的编号
+    executed: u64,
+    st: Arc<Mutex<Status>>,
+    queue: Arc<Mutex<VecDeque<(u64, Cmd)>>>,
+    hook: Hook,
+    changed: async_channel::Sender<()>,
+}
+
+impl Writer {
+    fn done_upto(&mut self, upto: u64) {
+        self.executed = self.executed.max(upto);
+        let e = self.executed;
+        if let Ok(mut q) = self.queue.lock() {
+            q.retain(|(n, _)| *n > e);
+        }
+    }
+
+    /// 把攒着的命令写成一个事务
+    fn flush(&mut self) {
+        if self.pending.is_empty() {
+            return;
+        }
+        let last = self.pending.last().map(|p| p.0).unwrap_or(0);
+        if !self.writable {
+            self.pending.clear();
+            self.done_upto(last);
+            return;
+        }
+        // 上次失败(如文件只读)之后重新打开连接再试
+        if self.need_reopen {
+            self.conn = open(&self.path).ok().or(self.conn.take());
+        }
+        let t = Instant::now();
+        let r = match self.conn.as_mut() {
+            _ if fail_writes() => Err("测试用的出错开关".to_string()),
+            Some(c) => write_all(c, &self.pending).map_err(|e| e.to_string()),
+            None => Err("数据库没有打开".into()),
+        };
+        let recorded = matches!(r, Ok(true));
+        {
+            let mut s = self.st.lock().unwrap();
+            match r {
+                Ok(_) => {
+                    s.writes += 1;
+                    s.write_ms = Some(t.elapsed().as_secs_f64() * 1000.);
+                    s.last_write_error = None;
+                    self.need_reopen = false;
+                }
+                Err(e) => {
+                    s.last_write_error = Some(e);
+                    self.need_reopen = true;
+                }
+            }
+        }
+        if !self.need_reopen {
+            self.pending.clear();
+            self.done_upto(last);
+        }
+        self.st.lock().unwrap().pending = self.pending.len();
+        let _ = self.changed.try_send(());
+        if recorded {
+            let h = self.hook.lock().ok().and_then(|h| h.clone());
+            if let Some(h) = h {
+                h();
+            }
+        }
+    }
 }
 
 /// 启动数据库线程:打开、迁移、读出(`loaded` 收到结果),然后按顺序执行命令。
-/// `changed`:每次提交(成功或失败)之后通知界面刷新状态栏。
+/// `changed`:每次提交(成功或失败)之后通知界面刷新状态栏;`reloaded`:别人的操作改变了数据之后重新读出的内容。
 pub fn start(
     config: PathBuf,
     today: String,
     fail: FailAt,
+    init: SyncInit,
     loaded: async_channel::Sender<Loaded>,
     changed: async_channel::Sender<()>,
+    reloaded: async_channel::Sender<Reloaded>,
 ) -> Db {
     let file = config.join(FILE);
     let (tx, rx) = std::sync::mpsc::channel::<Msg>();
     let status = Arc::new(Mutex::new(Status::default()));
+    let queue: Arc<Mutex<VecDeque<(u64, Cmd)>>> = Arc::default();
+    let hook: Hook = Arc::default();
     let st = status.clone();
+    let (q2, h2) = (queue.clone(), hook.clone());
     let path = file.clone();
     std::thread::Builder::new()
         .name("qy-words-db".into())
         .spawn(move || {
             let t = Instant::now();
-            let mut conn = match open(&path) {
+            let conn = match open(&path) {
                 Ok(mut c) => {
                     let m = migrate(&mut c, &config, &today, fail);
+                    if !init.fingerprint.is_empty() {
+                        let _ = sync::store::check_fingerprint(&c, &init.fingerprint, &init.spare_device);
+                    }
                     match load(&c) {
                         Ok(s) => {
                             st.lock().unwrap().writable = true;
@@ -504,55 +661,48 @@ pub fn start(
                     None
                 }
             };
-            let writable = conn.is_some();
-            let mut pending: Vec<Cmd> = Vec::new();
-            let mut need_reopen = false;
+            let mut w = Writer {
+                writable: conn.is_some(),
+                conn,
+                path,
+                need_reopen: false,
+                pending: Vec::new(),
+                executed: 0,
+                st,
+                queue: q2,
+                hook: h2,
+                changed,
+            };
             while let Ok(first) = rx.recv() {
-                let mut close = None;
-                let mut take = |m: Msg, pending: &mut Vec<Cmd>| match m {
-                    Msg::Cmd(c) => pending.push(c),
-                    Msg::Close(done) => close = Some(done),
-                };
-                take(first, &mut pending);
+                let mut batch = vec![first];
                 // 连续到达的命令合成一个事务
                 while let Ok(m) = rx.try_recv() {
-                    take(m, &mut pending);
+                    batch.push(m);
                 }
-                if !writable {
-                    pending.clear();
-                } else if !pending.is_empty() {
-                    // 上次失败(如文件只读)之后重新打开连接再试
-                    if need_reopen {
-                        conn = open(&path).ok().or(conn);
-                    }
-                    let t = Instant::now();
-                    let fail_now = fail_writes();
-                    let r = match conn.as_mut() {
-                        _ if fail_now => Err("测试用的出错开关".to_string()),
-                        Some(c) => write_all(c, &pending).map_err(|e| e.to_string()),
-                        None => Err("数据库没有打开".into()),
-                    };
-                    let mut s = st.lock().unwrap();
-                    match r {
-                        Ok(()) => {
-                            s.writes += 1;
-                            s.write_ms = Some(t.elapsed().as_secs_f64() * 1000.);
-                            s.last_write_error = None;
-                            pending.clear();
-                            need_reopen = false;
+                let mut close = None;
+                for m in batch {
+                    match m {
+                        Msg::Cmd(n, c) => w.pending.push((n, c)),
+                        Msg::Sync(job) => {
+                            // 先执行之前到达的本机命令:顺序与到达的顺序一致
+                            w.flush();
+                            job(w.conn.as_mut().filter(|_| w.writable));
                         }
-                        Err(e) => {
-                            s.last_write_error = Some(e);
-                            need_reopen = true;
+                        Msg::Reload(ch) => {
+                            w.flush();
+                            if let Some(c) = &w.conn
+                                && let Ok(snapshot) = load(c)
+                            {
+                                let _ = reloaded.try_send(Reloaded { snapshot, changed: ch, upto: w.executed });
+                            }
                         }
+                        Msg::Close(done) => close = Some(done),
                     }
-                    s.pending = pending.len();
-                    drop(s);
-                    let _ = changed.try_send(());
                 }
+                w.flush();
                 if let Some(done) = close {
                     // 关掉连接:最后一个连接关闭时 SQLite 合并 WAL 并删掉 -wal、-shm(W-34)
-                    if let Some(c) = conn.take() {
+                    if let Some(c) = w.conn.take() {
                         let _ = c.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
                         let _ = c.close();
                     }
@@ -562,15 +712,17 @@ pub fn start(
             }
         })
         .expect("启动数据库线程");
-    Db { tx, status }
+    Db { tx, status, next: Arc::new(AtomicU64::new(0)), queue, hook }
 }
 
-fn write_all(conn: &mut Connection, cmds: &[Cmd]) -> rusqlite::Result<()> {
+fn write_all(conn: &mut Connection, cmds: &[(u64, Cmd)]) -> rusqlite::Result<bool> {
     let tx = conn.transaction()?;
-    for c in cmds {
-        apply(&tx, c)?;
+    let mut recorded = false;
+    for (_, c) in cmds {
+        recorded |= apply(&tx, c)?;
     }
-    tx.commit()
+    tx.commit()?;
+    Ok(recorded)
 }
 
 impl Db {
@@ -578,11 +730,57 @@ impl Db {
         if let Ok(mut s) = self.status.lock() {
             s.pending += 1;
         }
-        let _ = self.tx.send(Msg::Cmd(cmd));
+        let n = self.next.fetch_add(1, Ordering::SeqCst) + 1;
+        if let Ok(mut q) = self.queue.lock() {
+            q.push_back((n, cmd.clone()));
+        }
+        let _ = self.tx.send(Msg::Cmd(n, cmd));
     }
 
     pub fn status(&self) -> Status {
         self.status.lock().map(|s| s.clone()).unwrap_or_default()
+    }
+
+    /// 编号大于 `upto`、还没执行的命令(界面换上重新读出的列表后重做它们)
+    pub fn unexecuted_after(&self, upto: u64) -> Vec<Cmd> {
+        self.queue.lock().map(|q| q.iter().filter(|(n, _)| *n > upto).map(|(_, c)| c.clone()).collect()).unwrap_or_default()
+    }
+
+    /// 记下同步的操作之后调用(通知同步引擎)
+    pub fn set_sync_hook(&self, f: Option<Arc<dyn Fn() + Send + Sync>>) {
+        if let Ok(mut h) = self.hook.lock() {
+            *h = f;
+        }
+    }
+
+    /// 在数据库线程上执行(一个事务),等结果。同步线程用
+    pub fn run_sync<R, F>(&self, f: F) -> Result<R, String>
+    where
+        R: Send + 'static,
+        F: FnOnce(&Connection) -> rusqlite::Result<R> + Send + 'static,
+    {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let job: SyncJob = Box::new(move |c| {
+            let r = match c {
+                _ if fail_writes() => Err("测试用的出错开关".to_string()),
+                Some(c) => (|| {
+                    let t = c.transaction()?;
+                    let r = f(&t)?;
+                    t.commit()?;
+                    Ok(r)
+                })()
+                .map_err(|e: rusqlite::Error| e.to_string()),
+                None => Err("数据库没有打开".to_string()),
+            };
+            let _ = tx.send(r);
+        });
+        self.tx.send(Msg::Sync(job)).map_err(|_| "数据库线程已退出".to_string())?;
+        rx.recv().map_err(|_| "数据库线程已退出".to_string())?
+    }
+
+    /// 别人的操作改变了可见的数据:让数据库线程重新读出,发给界面
+    pub fn reload(&self, changed: sync::store::Changed) {
+        let _ = self.tx.send(Msg::Reload(changed));
     }
 
     /// 正常退出时调用:把没写的写完、合并 WAL。最多等 `timeout`。
@@ -620,6 +818,10 @@ mod tests {
     use super::*;
     use std::fs;
 
+    fn num(cmds: Vec<Cmd>) -> Vec<(u64, Cmd)> {
+        cmds.into_iter().enumerate().map(|(i, c)| (i as u64 + 1, c)).collect()
+    }
+
     fn temp(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("qy-wordsdb-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
@@ -655,7 +857,7 @@ mod tests {
         let dir = temp("fresh");
         let mut c = open(&dir.join(FILE)).unwrap();
         let v: i32 = c.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(v, 1);
+        assert_eq!(v, 2);
         let mode: String = c.query_row("PRAGMA journal_mode", [], |r| r.get(0)).unwrap();
         assert_eq!(mode, "wal");
         let m = migrate(&mut c, &dir, "20261120", FailAt::Never);
@@ -800,20 +1002,20 @@ mod tests {
         for i in 0..1000 {
             cmds.push(Cmd::VocabAdd { book: 2, word: format!("w{i}"), at_ms: i });
         }
-        write_all(&mut c, &cmds).unwrap();
+        write_all(&mut c, &num(cmds)).unwrap();
         let s = load(&c).unwrap();
         assert_eq!(s.history, [("apple".to_string(), 2)]);
         assert_eq!(s.counts["apple"], (2, 90_000));
         assert_eq!((s.current, s.next_id, s.books[1].1.len()), (2, 3, 1000));
         let keys: Vec<String> = (0..1000).map(|i| format!("w{i}")).collect();
         let t = Instant::now();
-        write_all(&mut c, &[Cmd::VocabRemove { book: 2, keys }]).unwrap();
+        write_all(&mut c, &num(vec![Cmd::VocabRemove { book: 2, keys }])).unwrap();
         assert!(t.elapsed().as_millis() < 2000);
-        write_all(&mut c, &[Cmd::HistoryClear, Cmd::BookRename { id: 2, name: "c".into() }]).unwrap();
+        write_all(&mut c, &num(vec![Cmd::HistoryClear, Cmd::BookRename { id: 2, name: "c".into() }])).unwrap();
         let s = load(&c).unwrap();
         assert!(s.history.is_empty() && s.counts.is_empty() && s.books[1].1.is_empty());
         assert_eq!(s.books[1].0.name, "c");
-        write_all(&mut c, &[Cmd::BookDelete { id: 2 }, Cmd::SetCurrent(1)]).unwrap();
+        write_all(&mut c, &num(vec![Cmd::BookDelete { id: 2 }, Cmd::SetCurrent(1)])).unwrap();
         assert_eq!(load(&c).unwrap().books.len(), 1);
         drop(c);
         let _ = fs::remove_dir_all(dir);
@@ -825,7 +1027,8 @@ mod tests {
         let dir = temp("thread");
         let (ltx, lrx) = async_channel::unbounded();
         let (ctx, crx) = async_channel::unbounded();
-        let db = start(dir.clone(), "20261120".into(), FailAt::Never, ltx, ctx);
+        let (rtx, _rrx) = async_channel::unbounded();
+        let db = start(dir.clone(), "20261120".into(), FailAt::Never, SyncInit::default(), ltx, ctx, rtx);
         let l = lrx.recv_blocking().unwrap();
         assert!(l.load_error.is_none());
         set_fail_writes(true);
@@ -843,6 +1046,30 @@ mod tests {
         assert_eq!(load(&c).unwrap().history.len(), 2, "失败的那条补上了");
         drop(c);
         assert!(!dir.join("words.db-wal").exists() || fs::metadata(dir.join("words.db-wal")).unwrap().len() == 0);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// 重新读出后重做未执行的命令,与直接执行的结果相同
+    #[test]
+    fn replay_matches_db() {
+        let dir = temp("replay");
+        let mut c = open(&dir.join(FILE)).unwrap();
+        migrate(&mut c, &dir, "20261120", FailAt::Never);
+        write_all(&mut c, &num(vec![Cmd::VocabAdd { book: 1, word: "a".into(), at_ms: 1 }, Cmd::HistoryPut { word: "x".into(), at_ms: 1 }])).unwrap();
+        let mut snap = load(&c).unwrap();
+        let later = vec![
+            Cmd::HistoryPut { word: "y".into(), at_ms: 2 },
+            Cmd::HistoryPut { word: "X".into(), at_ms: 3 },
+            Cmd::CountBump { key: "x".into(), at_ms: 3 },
+            Cmd::BookCreate { meta: BookMeta { id: 2, name: "b".into(), created: 4 }, pos: 1 },
+            Cmd::VocabAdd { book: 2, word: "w".into(), at_ms: 5 },
+            Cmd::VocabRemove { book: 1, keys: vec!["a".into()] },
+            Cmd::SetCurrent(2),
+        ];
+        replay_pending(&mut snap, &later);
+        write_all(&mut c, &num(later)).unwrap();
+        assert_eq!(snap, load(&c).unwrap());
+        drop(c);
         let _ = fs::remove_dir_all(dir);
     }
 

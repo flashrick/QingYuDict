@@ -61,6 +61,20 @@ fn changed_page_reports_parse_error() {
 }
 
 #[test]
+fn audio_without_ipa() {
+    // 2026-12-07 用户实测:jandal 的美、英两处只有标签和发音按钮,没有音标文字。
+    // 发音要保留,音标留空(以前整组丢掉,取词框里就没有发音按钮)
+    let e = parse(&sample("bing_jandal.html")).unwrap().expect("有结果");
+    assert_eq!(e.headword, "Jandal");
+    assert_eq!(e.prons.len(), 2);
+    for (p, (label, voice)) in e.prons.iter().zip([("美", "tom"), ("英", "george")]) {
+        assert_eq!((p.label.as_str(), p.ipa.as_str()), (label, ""));
+        let audio = p.audio.as_deref().expect("有发音");
+        assert!(audio.starts_with("https://www.bing.com/dict/mediamp3?blob=audio%2F") && audio.contains(voice), "{audio}");
+    }
+}
+
+#[test]
 fn chinese_headword_with_pinyin() {
     let e = parse(&sample("bing_nihao.html")).unwrap().expect("有结果");
     assert_eq!(e.headword, "你好");
