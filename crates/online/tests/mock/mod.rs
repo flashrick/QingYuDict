@@ -18,6 +18,11 @@
 //!   Google https://cloud.google.com/translate/docs/reference/rest/v2/translate
 //!   有道 https://ai.youdao.com/DOCSIRMA/html/trans/api/wbfy/index.html
 //!   DeepL https://developers.deepl.com/docs/api-reference/translate
+//! - AI 改句(第 14 阶段):`/openai`、`/deepseek`、`/gemini`、`/custom`(OpenAI 的 `chat/completions`)和
+//!   `/anthropic`(`messages`)。回什么由密钥前缀决定:`ok-` 改句回 `[<风格>] <原文>`(风格从系统提示里认),
+//!   系统提示要 JSON 的(弹框、分析页)回带改句和讲解的 JSON(见 `ai_lesson`);`bad-` 401;`quota-` 额度用完
+//!   (Anthropic 为 400 credit balance);`rate-` 429;`reject-` 404 模型不存在;`down-` 503;`busy-` 529;
+//!   `hang-` 不回复;`empty-` 空内容;`quoted-` 结果外面包引号;`length-` 截断标记;
 //! - 可以按词(Bing)或按家设"规则":晚多少毫秒回、回什么状态和正文、不回复。
 
 #![allow(dead_code)]
@@ -334,7 +339,89 @@ fn respond(service: &str, rec: &Rec) -> (u16, String) {
                 (200, serde_json::json!({"translations": arr}).to_string())
             }, (403, r#"{"message":"Forbidden"}"#), (456, r#"{"message":"Quota Exceeded"}"#))
         }
+        "openai" | "deepseek" | "gemini" | "custom" => {
+            let key = rec.header("Authorization").unwrap_or("").strip_prefix("Bearer ").unwrap_or("").to_string();
+            let v: serde_json::Value = serde_json::from_str(&rec.body).unwrap_or_default();
+            let system = v["messages"][0]["content"].as_str().unwrap_or("").to_string();
+            let user = v["messages"][1]["content"].as_str().unwrap_or("").to_string();
+            ai_reply(&key, &system, &user, false)
+        }
+        "anthropic" => {
+            let key = rec.header("x-api-key").unwrap_or("").to_string();
+            let v: serde_json::Value = serde_json::from_str(&rec.body).unwrap_or_default();
+            let system = v["system"].as_str().unwrap_or("").to_string();
+            let user = v["messages"][0]["content"].as_str().unwrap_or("").to_string();
+            ai_reply(&key, &system, &user, true)
+        }
         _ => (404, "{}".into()),
+    }
+}
+
+/// 假讲解里的一处修改
+pub const AI_WHY: &str = "主语是 I,动词用 have";
+
+/// 一次请求的假回复(JSON):弹框只有改句和为什么改,分析页六节全有
+fn ai_lesson(corrected: &str, full: bool) -> String {
+    let changes = serde_json::json!([{"from": "has", "to": "have", "why": AI_WHY}]);
+    if !full {
+        return serde_json::json!({"corrected": corrected, "changes": changes}).to_string();
+    }
+    serde_json::json!({
+        "corrected": corrected, "zh": format!("中文:{corrected}"), "changes": changes,
+        "chunks": [{"text": corrected, "meaning": "整句"}], "tip": "先听动词",
+        "spoken": format!("spoken: {corrected}"), "written": format!("written: {corrected}"),
+        "expressions": [{"phrase": "have got", "meaning": "有", "usage": "口语里常用", "example": "I've got time."}],
+    })
+    .to_string()
+}
+
+/// 从系统提示里认出风格
+fn ai_style(system: &str) -> &'static str {
+    if system.contains("conversational") {
+        "casual"
+    } else if system.contains("formal, polished") {
+        "formal"
+    } else if system.contains("software engineering") {
+        "technical"
+    } else {
+        "normal"
+    }
+}
+
+/// AI 的回复:按密钥前缀决定
+fn ai_reply(key: &str, system: &str, user: &str, anthropic: bool) -> (u16, String) {
+    let prefix = key.split('-').next().unwrap_or("");
+    // 系统提示里要 JSON 的是一次请求的改句 + 讲解("chunks" 的是分析页),否则只改句(设置页的测试)
+    let full = system.contains("\"chunks\"");
+    let lesson = full || system.contains("\"corrected\"");
+    let ok = |text: &str, cut: bool| -> (u16, String) {
+        if anthropic {
+            let stop = if cut { "max_tokens" } else { "end_turn" };
+            (200, serde_json::json!({"content": [{"type": "text", "text": text}], "stop_reason": stop}).to_string())
+        } else {
+            let finish = if cut { "length" } else { "stop" };
+            (200, serde_json::json!({"choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": finish}]}).to_string())
+        }
+    };
+    let corrected = format!("[{}] {}", ai_style(system), user);
+    let answer = if lesson { ai_lesson(&corrected, full) } else { corrected };
+    match prefix {
+        "ok" => ok(&answer, false),
+        "quoted" => ok(&format!("\"{answer}\""), false),
+        "empty" => ok("", false),
+        "length" => ok(&answer, true),
+        "bad" if anthropic => (401, r#"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#.into()),
+        "bad" => (401, r#"{"error":{"message":"Incorrect API key provided","code":"invalid_api_key"}}"#.into()),
+        "quota" if anthropic => {
+            (400, r#"{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low"}}"#.into())
+        }
+        "quota" => (429, r#"{"error":{"message":"You exceeded your current quota","type":"insufficient_quota"}}"#.into()),
+        "rate" => (429, r#"{"error":{"message":"Rate limit reached"}}"#.into()),
+        "reject" => (404, r#"{"error":{"message":"The model `x` does not exist"}}"#.into()),
+        "down" => (503, "{}".into()),
+        "busy" => (529, "{}".into()),
+        "hang" => (0, String::new()),
+        _ => (401, r#"{"error":{"message":"Incorrect API key provided"}}"#.into()),
     }
 }
 

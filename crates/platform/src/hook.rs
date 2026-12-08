@@ -29,7 +29,14 @@ use crate::gesture::{Gesture, MouseEvent, MouseKind, Params, Recognizer};
 /// 两个键盘钩子见到它都跳过:模拟复制的 Ctrl+C 不会和用户自己按的凑成 Ctrl+C+C(A-17)。
 pub const INJECTED_MARK: usize = 0x5159_4443;
 
-/// 一次 Ctrl+C+C。
+/// 按住哪个修饰键连按两下 C:Ctrl(Ctrl+C+C,取词)或 Alt(Alt+C+C,AI 改句)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Hold {
+    Ctrl,
+    Alt,
+}
+
+/// 一次 Ctrl+C+C(或 Alt+C+C)。
 #[derive(Debug, Clone, Copy)]
 pub struct Trigger {
     /// 按下 Ctrl 时的剪贴板序号。之后序号变了,说明这次确实复制出了内容。
@@ -48,6 +55,7 @@ struct HookState {
     on_trigger: Box<dyn Fn(Trigger)>,
     ctrl_held: bool,
     seq_at_ctrl_down: u32,
+    hold: Hold,
 }
 
 type ForegroundCallback = Box<dyn Fn(isize)>;
@@ -118,6 +126,11 @@ impl KeyboardWatcher {
     /// 安装钩子。`interval_ms` 是两次按 C 的最长间隔。
     /// `on_trigger` 在钩子线程上被调用(检测到 Ctrl+C+C),必须立即返回。
     pub fn start(interval_ms: u32, on_trigger: impl Fn(Trigger) + Send + 'static) -> Result<Self, String> {
+        Self::start_with(Hold::Ctrl, interval_ms, on_trigger)
+    }
+
+    /// 同 [`Self::start`],但可以选按住的修饰键。每个观察者有自己的钩子线程。
+    pub fn start_with(hold: Hold, interval_ms: u32, on_trigger: impl Fn(Trigger) + Send + 'static) -> Result<Self, String> {
         let shared = Arc::new(Shared {
             events: AtomicU64::new(0),
             triggers: AtomicU64::new(0),
@@ -132,6 +145,7 @@ impl KeyboardWatcher {
                     on_trigger: Box::new(on_trigger),
                     ctrl_held: false,
                     seq_at_ctrl_down: 0,
+                    hold,
                 });
             });
             // SAFETY: `hook_proc` 的签名符合 HOOKPROC。
@@ -230,12 +244,25 @@ pub(crate) fn classify(vk: u32) -> Key {
     }
 }
 
+/// 按住的修饰键当作判定里的 `Key::Ctrl`,其余修饰键(含 Ctrl)都是 `OtherModifier`。
+/// AltGr 会同时报左 Ctrl 和右 Alt,所以 Alt 模式下 AltGr+C+C 不算。
+pub(crate) fn classify_for(hold: Hold, vk: u32) -> Key {
+    match hold {
+        Hold::Ctrl => classify(vk),
+        Hold::Alt => match vk {
+            0x12 | 0xA4 | 0xA5 => Key::Ctrl,
+            0x43 => Key::C,
+            0x10 | 0xA0 | 0xA1 | 0x11 | 0xA2 | 0xA3 | 0x5B | 0x5C => Key::OtherModifier,
+            _ => Key::Other,
+        },
+    }
+}
+
 unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32 {
         // SAFETY: code 为 HC_ACTION 时,lparam 指向系统提供的 KBDLLHOOKSTRUCT。
         let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
         let down = matches!(wparam.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
-        let event = KeyEvent { key: classify(info.vkCode), down, time_ms: info.time };
         // 本程序模拟复制时注入的按键:不喂给判定(A-17)
         let injected = info.dwExtraInfo == INJECTED_MARK;
         STATE.with(|s| {
@@ -246,6 +273,11 @@ unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -
             if let Ok(mut guard) = s.try_borrow_mut()
                 && let Some(state) = guard.as_mut()
             {
+                let event = KeyEvent {
+                    key: classify_for(state.hold, info.vkCode),
+                    down,
+                    time_ms: info.time,
+                };
                 state.shared.events.fetch_add(1, Ordering::Relaxed);
                 if event.key == Key::Ctrl {
                     // Ctrl 刚按下时记下剪贴板序号(一次很快的系统调用),
@@ -496,6 +528,13 @@ pub fn modifiers_down() -> bool {
     [0x11, 0x12, 0x10, 0x5B, 0x5C].iter().any(|vk| unsafe { GetAsyncKeyState(*vk) } as u16 & 0x8000 != 0)
 }
 
+/// 某个键(虚拟键码)现在是不是按着
+pub fn key_down(vk: i32) -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+    // SAFETY: 只查询按键状态
+    unsafe { GetAsyncKeyState(vk) as u16 & 0x8000 != 0 }
+}
+
 unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     use windows::Win32::UI::WindowsAndMessaging::{
         MSLLHOOKSTRUCT, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MOUSEHWHEEL, WM_MOUSEWHEEL, WM_RBUTTONDOWN,
@@ -582,7 +621,7 @@ unsafe extern "system" fn mouse_key_proc(code: i32, wparam: WPARAM, lparam: LPAR
 
 #[cfg(test)]
 mod tests {
-    use super::classify;
+    use super::{Hold, classify, classify_for};
     use crate::detector::Key;
 
     #[test]
@@ -608,6 +647,56 @@ mod tests {
         assert_eq!(s.percentile_us(0.99), Some(100.0));
         assert_eq!(s.percentile_us(1.0), Some(9_000.0));
         let _ = HIST_LEN;
+    }
+
+    #[test]
+    fn alt_mode_classify() {
+        use crate::detector::Detector;
+        assert_eq!(classify_for(Hold::Alt, 0xA4), Key::Ctrl);
+        assert_eq!(classify_for(Hold::Alt, 0xA2), Key::OtherModifier);
+        assert_eq!(classify_for(Hold::Ctrl, 0xA4), Key::OtherModifier);
+        // 左 Alt 按住、C 两下:触发;AltGr(左 Ctrl + 右 Alt)+ C 两下:不触发
+        let feed = |d: &mut Detector, vk: u32, down: bool, t: u32| {
+            d.feed(crate::detector::KeyEvent {
+                key: classify_for(Hold::Alt, vk),
+                down,
+                time_ms: t,
+            })
+        };
+        let mut d = Detector::new(500);
+        let r = [
+            feed(&mut d, 0xA4, true, 0),
+            feed(&mut d, 0x43, true, 10),
+            feed(&mut d, 0x43, false, 50),
+            feed(&mut d, 0x43, true, 200),
+        ];
+        assert_eq!(r, [false, false, false, true]);
+        let mut d = Detector::new(500);
+        let r = [
+            feed(&mut d, 0xA2, true, 0),
+            feed(&mut d, 0xA5, true, 0),
+            feed(&mut d, 0x43, true, 10),
+            feed(&mut d, 0x43, false, 50),
+            feed(&mut d, 0x43, true, 200),
+        ];
+        assert!(!r.iter().any(|x| *x));
+    }
+
+    #[test]
+    fn stage14_a11_alt_mode_rejects() {
+        use crate::detector::{Detector, KeyEvent};
+        let run = |events: &[(u32, bool, u32)]| {
+            let mut d = Detector::new(500);
+            events.iter().any(|&(vk, down, t)| d.feed(KeyEvent { key: classify_for(Hold::Alt, vk), down, time_ms: t }))
+        };
+        // 太慢(两下 C 之间超过间隔)
+        assert!(!run(&[(0xA4, true, 0), (0x43, true, 10), (0x43, false, 50), (0x43, true, 700)]));
+        // 中间夹了别的键
+        assert!(!run(&[(0xA4, true, 0), (0x43, true, 10), (0x43, false, 50), (0x41, true, 80), (0x41, false, 90), (0x43, true, 120)]));
+        // Shift 按着
+        assert!(!run(&[(0xA4, true, 0), (0xA0, true, 5), (0x43, true, 10), (0x43, false, 50), (0x43, true, 120)]));
+        // 右 Alt 单独按着(不是 AltGr)也算
+        assert!(run(&[(0xA5, true, 0), (0x43, true, 10), (0x43, false, 50), (0x43, true, 120)]));
     }
 
     #[test]

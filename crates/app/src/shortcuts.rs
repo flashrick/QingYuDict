@@ -141,6 +141,7 @@ pub(crate) enum Act {
     OpenVocabPage,
     ToggleStar,
     CaptureHotkey,
+    AiCorrect,
 }
 
 pub(crate) struct ActionInfo {
@@ -153,7 +154,7 @@ pub(crate) struct ActionInfo {
     pub global: bool,
 }
 
-pub(crate) const ACTIONS: [ActionInfo; 10] = [
+pub(crate) const ACTIONS: [ActionInfo; 11] = [
     ActionInfo {
         act: Act::FocusSearch,
         id: "focus_search",
@@ -231,6 +232,14 @@ pub(crate) const ACTIONS: [ActionInfo; 10] = [
         id: "capture_hotkey",
         name: "取词组合键",
         desc: "在任何程序里选中文字后按它,弹出取词框查这段文字",
+        defaults: [None, None],
+        global: true,
+    },
+    ActionInfo {
+        act: Act::AiCorrect,
+        id: "ai_correct",
+        name: "AI 改句(组合键)",
+        desc: "除了 Alt+C+C 之外,另设一个触发 AI 改句的组合键(可选)",
         defaults: [None, None],
         global: true,
     },
@@ -481,7 +490,12 @@ impl Shortcuts {
 
     /// 取词组合键
     pub fn hotkey(&self) -> Option<&Combo> {
-        self.slots[Act::CaptureHotkey as usize][0].as_ref()
+        self.global(Act::CaptureHotkey)
+    }
+
+    /// 全局动作(取词组合键、AI 改句)的组合键
+    pub fn global(&self, act: Act) -> Option<&Combo> {
+        self.slots[act as usize][0].as_ref()
     }
 }
 
@@ -493,6 +507,15 @@ pub(crate) fn notice(bad: &[&str]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stage14_a11_ai_correct_action() {
+        let info = Act::AiCorrect.info();
+        assert_eq!((info.id, info.defaults, info.global), ("ai_correct", [None, None], true));
+        let s = Shortcuts::default();
+        assert!(s.global(Act::AiCorrect).is_none());
+        assert!(s.to_settings().is_empty());
+    }
 
     #[test]
     fn stage12_a10_toggle_translate() {

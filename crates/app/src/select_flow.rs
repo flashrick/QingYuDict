@@ -173,7 +173,11 @@ impl KeyInput for MemKeys<'_> {
     }
 }
 
-fn run_read(fake: Option<&FakeTrigger>, uia: Option<Uia>, opts: ReadOptions) -> (Read, Restore) {
+pub(crate) fn run_read(
+    fake: Option<&FakeTrigger>,
+    uia: Option<Uia>,
+    opts: ReadOptions,
+) -> (Read, Restore) {
     match fake {
         Some(f) => {
             let store = MemStore { seq: Default::default(), text: Default::default() };
@@ -722,6 +726,19 @@ impl MainWindow {
                 Err(e)
             }
         }
+    }
+
+    /// 拿选中文字时用的 UI 自动化和"模拟复制"开关(AI 改句的快捷键也用)
+    pub(crate) fn read_tools(&self) -> (Option<Uia>, bool) {
+        let uia = if skip_uia() {
+            None
+        } else {
+            self.select.uia.clone()
+        };
+        (
+            uia.or_else(|| Uia::start().ok()),
+            self.settings.select_copy_fallback,
+        )
     }
 
     /// 按了取词组合键:等修饰键松开(最多 1 秒),拿选中的文字,弹框(与 Ctrl+C+C 一样抢前台)

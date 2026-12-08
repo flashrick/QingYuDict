@@ -6,6 +6,12 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ai_analysis;
+mod ai_cache;
+mod ai_correct;
+mod ai_diff;
+mod ai_popup;
+mod analyze_page;
 mod capture;
 mod counts;
 mod debug;

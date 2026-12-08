@@ -240,6 +240,34 @@ impl Store {
         Some(self.online.as_ref()?.translate(index, creds, text, "settings"))
     }
 
+    /// AI 改句并讲解,一次请求(弹框 `Quick`、分析页 `Full`)
+    pub fn ai_lesson(
+        &self,
+        config: online::ai::AiConfig,
+        text: &str,
+        style: online::ai::Style,
+        depth: online::ai::Depth,
+    ) -> Option<async_channel::Receiver<online::ai::LessonResult>> {
+        let origin = match depth {
+            online::ai::Depth::Quick => "ai",
+            online::ai::Depth::Full => "main",
+        };
+        Some(self.online.as_ref()?.ai_lesson(config, text, style, depth, origin))
+    }
+
+    /// 设置页的"测试密钥"
+    pub fn ai_test(
+        &self,
+        config: online::ai::AiConfig,
+    ) -> Option<async_channel::Receiver<online::ai::CorrectResult>> {
+        Some(self.online.as_ref()?.ai_correct(
+            config,
+            "i has went to school yesterday",
+            online::ai::Style::Normal,
+            "settings",
+        ))
+    }
+
     /// 取词框翻译状态的页面。
     pub fn put_translation_page(&self, id: u64, text: &str, state: page::Translation) {
         self.insert(id, page::translation_page(text, state), HashMap::new());

@@ -23,4 +23,4 @@ pub mod tray;
 pub mod uia;
 pub mod window_info;
 
-pub use hook::{ForegroundWatcher, KeyboardWatcher, Trigger};
+pub use hook::{ForegroundWatcher, Hold, KeyboardWatcher, Trigger};

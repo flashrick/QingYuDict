@@ -38,6 +38,8 @@ pub(crate) enum View {
     Lookup,
     /// 翻译页(第 12 阶段)
     Translate,
+    /// 分析页:AI 改句并讲解(第 14 阶段)
+    Analyze,
     Settings(SettingsTab),
     /// 生词本页(第 10 阶段 D8)
     Vocab,
@@ -139,6 +141,8 @@ pub struct MainWindow {
 
     /// 双击和划词取词、取词组合键(见 select_flow.rs)
     pub(crate) select: crate::select_flow::SelectRuntime,
+    /// AI 改句:各家的密钥、快捷键、弹框
+    pub(crate) ai: crate::ai_correct::AiState,
     /// 设置页内容的滚动(旧地址 settings/capture 滚到取词一节,W-23)
     pub(crate) settings_scroll: ScrollHandle,
     /// 生词本页(见 vocab_page.rs)
@@ -176,6 +180,8 @@ pub struct MainWindow {
     pub(crate) status: SharedString,
     /// 第 12 阶段:翻译页(见 translate_page.rs);最近显示的查词页或翻译页(D19)
     pub(crate) translate: crate::translate_page::TranslateUi,
+    /// 第 14 阶段:分析页(见 analyze_page.rs)
+    pub(crate) analyze: crate::analyze_page::AnalyzeUi,
     pub(crate) main_mode: View,
     /// 上一帧的窗口宽度和缩放(翻译页"查询"按钮的位置、取词框的位置)
     pub(crate) window_width: Pixels,
@@ -245,6 +251,7 @@ impl MainWindow {
 
         input.update(cx, |s, cx| s.focus(window, cx));
         let translate = crate::translate_page::TranslateUi::new(window, cx);
+        let analyze = crate::analyze_page::AnalyzeUi::new(store.clone(), online::ai::Style::Normal, window, cx);
 
         let mut this = Self {
             store,
@@ -310,6 +317,7 @@ impl MainWindow {
             vocab_export_result: None,
             name_edit: None,
             select: Default::default(),
+            ai: Default::default(),
             settings_scroll: ScrollHandle::new(),
             vocab_page: Default::default(),
             words_db: None,
@@ -332,6 +340,7 @@ impl MainWindow {
             strip: Default::default(),
             status: SharedString::default(),
             translate,
+            analyze,
             main_mode: View::Lookup,
             window_width: window.viewport_size().width,
             scale_factor: window.scale_factor(),
@@ -339,6 +348,8 @@ impl MainWindow {
             _subscriptions: vec![sub],
         };
         let sub = this.subscribe_translate(window, cx);
+        this._subscriptions.push(sub);
+        let sub = this.subscribe_analyze(window, cx);
         this._subscriptions.push(sub);
         this.init_shortcuts();
         this.load_user_styles();
@@ -348,6 +359,7 @@ impl MainWindow {
         this.load_translators(window, cx);
         this.start_capture(window, cx);
         this.start_select(window, cx);
+        this.start_ai(window, cx);
         this.start_mcp_bridge(window, cx);
         this.start_debug(window, cx);
         this.start_tray(window, cx);
@@ -384,7 +396,7 @@ impl MainWindow {
     pub(crate) fn set_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
         let from = self.view;
         self.view = view;
-        if matches!(view, View::Lookup | View::Translate) {
+        if matches!(view, View::Lookup | View::Translate | View::Analyze) {
             self.main_mode = view;
         }
         self.translate.lookup = None;
@@ -396,6 +408,14 @@ impl MainWindow {
             if from != View::Translate {
                 self.focus_translate(window, cx);
             }
+        } else if view == View::Analyze {
+            if from != View::Analyze {
+                // 还没分析过时,风格跟设置里的默认风格
+                if matches!(self.analyze.analysis.outcome, crate::ai_analysis::Outcome::Idle) {
+                    self.analyze.analysis.style = self.ai_style();
+                }
+                self.focus_analyze(window, cx);
+            }
         } else if from != view {
             // 设置页、生词本页:焦点不能留在不再显示的搜索框、翻译框上,否则按键
             // 只到窗口的根节点,经过不了下面的捕获阶段,快捷键全部失效
@@ -404,7 +424,7 @@ impl MainWindow {
         cx.notify();
     }
 
-    /// 设置页、生词本页的返回箭头:回到进入之前的查词页或翻译页(D19)
+    /// 设置页、生词本页的返回箭头:回到进入之前的查词页、翻译页或分析页(D19)
     pub(crate) fn leave_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.set_view(self.main_mode, window, cx);
     }
@@ -631,9 +651,9 @@ impl MainWindow {
 
     fn render_title_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let look = &self.look;
-        // 翻译页上后退、前进不可用,留在原位(D12)
-        let on_translate = self.view == View::Translate;
-        if !matches!(self.view, View::Lookup | View::Translate) {
+        // 翻译页、分析页上后退、前进不可用,留在原位(D12)
+        let on_translate = matches!(self.view, View::Translate | View::Analyze);
+        if !matches!(self.view, View::Lookup | View::Translate | View::Analyze) {
             let title = if self.view == View::Vocab { "生词本" } else { "设置" };
             return TitleBar::new().bg(look.shell_bg).border_color(look.shell_bg).child(
                 h_flex()
@@ -926,6 +946,7 @@ impl Render for MainWindow {
                             .child(self.render_settings_content(tab, cx)),
                         View::Vocab => el.child(self.render_vocab_nav(cx)).child(self.render_vocab_content(window, cx)),
                         View::Translate => el.child(self.render_mode_rail(cx)).child(self.render_translate_page(window, cx)),
+                        View::Analyze => el.child(self.render_mode_rail(cx)).child(self.render_analyze_page(window, cx)),
                     }),
             )
     }

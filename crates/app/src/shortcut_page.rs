@@ -114,8 +114,8 @@ impl MainWindow {
             }
             Act::ToggleTranslate => self.toggle_translate(window, cx),
             // 翻译页上:后退、前进、星标没有作用;侧栏的三个视图回查词页再切过去(第 12 阶段 D12、D16)
-            Act::GoBack | Act::GoForward | Act::ToggleStar if self.view == View::Translate => {}
-            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if self.view == View::Translate => {
+            Act::GoBack | Act::GoForward | Act::ToggleStar if matches!(self.view, View::Translate | View::Analyze) => {}
+            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if matches!(self.view, View::Translate | View::Analyze) => {
                 self.set_view(View::Lookup, window, cx);
                 let side = match act {
                     Act::ShowCandidates => SideView::Candidates,
@@ -133,7 +133,7 @@ impl MainWindow {
             Act::ToggleStar => {
                 let _ = self.toggle_star(cx);
             }
-            Act::CaptureHotkey => {}
+            Act::CaptureHotkey | Act::AiCorrect => {}
         }
     }
 
@@ -151,14 +151,20 @@ impl MainWindow {
         self.shortcut_ui.conflict = None;
         let before = self.shortcuts.clone();
         let r = self.shortcuts.set(act, slot, keys.clone(), replace);
-        // 取词组合键:系统注册失败(被别的程序占用)时不保存(K-07)
+        // 取词组合键、AI 改句:系统注册失败(被别的程序占用)时不保存(K-07)
+        let applied = match act {
+            Act::CaptureHotkey => Some(self.apply_hotkey(cx)),
+            Act::AiCorrect => Some(self.apply_ai_hotkey(cx)),
+            _ => None,
+        };
         if r.is_ok()
-            && act == Act::CaptureHotkey
-            && let Err(e) = self.apply_hotkey(cx)
+            && let Some(Err(e)) = applied
         {
             self.shortcuts = before;
             let _ = self.apply_hotkey(cx);
+            let _ = self.apply_ai_hotkey(cx);
             self.select.hotkey_error = None;
+            self.ai.hotkey_error = None;
             self.shortcut_ui.error = Some((act, slot, e.clone()));
             cx.notify();
             return Err(SetError::Invalid(e));
@@ -194,6 +200,9 @@ impl MainWindow {
         self.apply_page_keys(cx);
         if let Err(e) = self.apply_hotkey(cx) {
             self.set_status(format!("取词组合键没有生效:{e}"), cx);
+        }
+        if let Err(e) = self.apply_ai_hotkey(cx) {
+            self.set_status(format!("AI 改句的组合键没有生效:{e}"), cx);
         }
         self.save_settings(cx);
         cx.notify();
@@ -418,5 +427,10 @@ impl MainWindow {
     /// 取词组合键那一格(放在取词一节里,D4)
     pub(crate) fn render_hotkey_cell(&self, cx: &mut Context<Self>) -> impl IntoElement {
         self.keycap(Act::CaptureHotkey, 0, cx)
+    }
+
+    /// 某个全局动作那一格(AI 改句放在设置 · AI 里)
+    pub(crate) fn render_global_cell(&self, act: Act, cx: &mut Context<Self>) -> impl IntoElement {
+        self.keycap(act, 0, cx)
     }
 }

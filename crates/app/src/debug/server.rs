@@ -160,11 +160,14 @@ fn parse_stage10_opts(v: &Value, test_mode: bool) -> Result<Stage10Opts, ApiErro
 pub(crate) enum Target {
     Main,
     Popup(u64),
+    /// AI 改句的弹框(第 14 阶段):只能截图、按键,没有页面
+    Ai(u64),
 }
 
 fn parse_target(s: &str) -> Option<Target> {
     match s {
         "main" => Some(Target::Main),
+        _ if s.starts_with("ai:") => s.strip_prefix("ai:")?.parse().ok().map(Target::Ai),
         _ => s.strip_prefix("popup:")?.parse().ok().map(Target::Popup),
     }
 }
@@ -191,6 +194,8 @@ pub(crate) enum Action {
     SetView(crate::window::View),
     /// 翻译页的操作(第 12 阶段要点 5)
     Translate(crate::translate_page::TranslateOp),
+    /// 分析页的操作(第 14 阶段)
+    Analyze(crate::analyze_page::AnalyzeOp),
     /// 点模式栏的一项(第 12 阶段第二轮)
     Rail(crate::window::View),
     ScrollToDict(usize),
@@ -285,6 +290,19 @@ pub(crate) enum Action {
     ScrollSettings(bool),
     /// 直接用 UI 自动化读一次选中的文字(排查哪些程序读不到;小验证 X1)
     UiaProbe(Option<(i32, i32)>),
+    // 第 14 阶段 AI 改句:都调用与界面相同的函数
+    /// 填写一家的卡片(给了的项),再"保存""测试""使用这家"或只填(`fill`)
+    AiSet { provider: String, fields: [Option<String>; 3], op: String },
+    /// 设置页的默认风格
+    AiStyle(online::ai::Style),
+    /// Alt+C+C 开关
+    AiAltCc(bool),
+    /// 按快捷键之后的流程,选中的文字换成假的(`None` 为没拿到);`own` 模拟在本程序的窗口里按
+    AiTrigger { text: Option<String>, at: Option<(i32, i32)>, own: bool },
+    /// 弹框里的按钮
+    AiPopupOp { id: u64, op: crate::ai_popup::AiOp },
+    /// 在弹框里按键(`key` 的 `target` 为 `ai:<编号>`)
+    AiPopupKey { id: u64, keys: Vec<String> },
 }
 
 /// `tab_strip` 的 `op`
@@ -443,7 +461,7 @@ pub(crate) fn route(method: &Method, url: &str, body: &[u8]) -> Result<Route, Ap
         (Method::Get, "/debug/screenshot") => {
             let target = match query_param(url, "target") {
                 None => Target::Main,
-                Some(t) => parse_target(t).ok_or_else(|| ApiError::bad_request("target 应为 main 或 popup:<编号>"))?,
+                Some(t) => parse_target(t).ok_or_else(|| ApiError::bad_request("target 应为 main、popup:<编号> 或 ai:<编号>"))?,
             };
             Ok(Route::Ui(Op::Screenshot(target), SCREENSHOT_TIMEOUT))
         }
@@ -662,6 +680,15 @@ fn slot_arg(v: &Value) -> Result<u64, ApiError> {
     uint_arg(v, "slot")?.ok_or_else(|| ApiError::bad_request("缺少参数 slot"))
 }
 
+/// `style`:casual / normal / formal / technical
+fn ai_style_arg(v: &Value) -> Result<online::ai::Style, ApiError> {
+    let id = str_arg(v, "style")?;
+    online::ai::Style::ALL
+        .into_iter()
+        .find(|s| s.id() == id)
+        .ok_or_else(|| ApiError::bad_request(format!("style 应为 casual、normal、formal 或 technical,而不是 {id}")))
+}
+
 fn required_bool(v: &Value, name: &str) -> Result<bool, ApiError> {
     v.get(name).and_then(Value::as_bool).ok_or_else(|| ApiError::bad_request(format!("缺少参数 {name}(应为 true 或 false)")))
 }
@@ -687,6 +714,22 @@ fn point_arg(v: &Value) -> Result<Option<(i32, i32)>, ApiError> {
         }
         Some(_) => Err(ApiError::bad_request("at 应为两个整数 [x, y]")),
     }
+}
+
+fn analyze_op(v: &Value) -> Result<crate::analyze_page::AnalyzeOp, ApiError> {
+    use crate::analyze_page::AnalyzeOp;
+    Ok(match str_arg(v, "op")?.as_str() {
+        "set_text" => AnalyzeOp::SetText(str_arg(v, "text")?),
+        "submit" => AnalyzeOp::Submit,
+        "style" => AnalyzeOp::Style(ai_style_arg(v)?),
+        "retry" => AnalyzeOp::Retry,
+        "copy" => AnalyzeOp::Copy,
+        "clear" => AnalyzeOp::Clear,
+        "open_settings" => AnalyzeOp::OpenSettings,
+        "select_all" => AnalyzeOp::SelectAll,
+        "lookup" => AnalyzeOp::Lookup,
+        other => return Err(ApiError::bad_request(format!("没有这个分析页操作: {other}"))),
+    })
 }
 
 fn translate_op(v: &Value) -> Result<crate::translate_page::TranslateOp, ApiError> {
@@ -736,6 +779,7 @@ fn parse_view(s: &str) -> Option<crate::window::View> {
     match s {
         "lookup" => Some(View::Lookup),
         "translate" => Some(View::Translate),
+        "analyze" => Some(View::Analyze),
         "vocab" => Some(View::Vocab),
         _ => s.strip_prefix("settings/").and_then(crate::settings_page::SettingsTab::from_slug).map(View::Settings),
     }
@@ -756,7 +800,8 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
                 Some(t) => match t.as_str().and_then(parse_target) {
                     Some(Target::Main) => Action::Key(keys),
                     Some(Target::Popup(id)) => Action::PopupKey { id, keys },
-                    None => return Err(ApiError::bad_request("target 应为 main 或 popup:<编号>")),
+                    Some(Target::Ai(id)) => Action::AiPopupKey { id, keys },
+                    None => return Err(ApiError::bad_request("target 应为 main、popup:<编号> 或 ai:<编号>")),
                 },
             }
         }
@@ -807,10 +852,12 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
         }
         "popup" => Action::Popup { text: str_arg(v, "text")?, at: point_arg(v)? },
         "translate" => Action::Translate(translate_op(v)?),
+        "analyze" => Action::Analyze(analyze_op(v)?),
         "rail" => Action::Rail(match str_arg(v, "item")?.as_str() {
             "lookup" => crate::window::View::Lookup,
             "translate" => crate::window::View::Translate,
-            other => return Err(ApiError::bad_request(format!("item 应为 lookup 或 translate,而不是 {other}"))),
+            "analyze" => crate::window::View::Analyze,
+            other => return Err(ApiError::bad_request(format!("item 应为 lookup、translate 或 analyze,而不是 {other}"))),
         }),
         "capture_trigger" => Action::CaptureTrigger {
             text: match v.get("text") {
@@ -845,6 +892,47 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
         "pin_popup" => Action::PinPopup,
         "enable_all_online" => Action::EnableAllOnline,
         "fake_translator_keys" => Action::FakeTranslatorKeys,
+        "ai_set" => {
+            let opt = |name: &str| -> Result<Option<String>, ApiError> {
+                match v.get(name) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => str_arg(v, name).map(Some),
+                }
+            };
+            let op = match v.get("op") {
+                None | Some(Value::Null) => "save".to_string(),
+                Some(_) => str_arg(v, "op")?,
+            };
+            if !["save", "test", "use", "fill"].contains(&op.as_str()) {
+                return Err(ApiError::bad_request(format!("op 应为 save、test、use 或 fill,而不是 {op}")));
+            }
+            Action::AiSet { provider: str_arg(v, "provider")?, fields: [opt("key")?, opt("model")?, opt("base_url")?], op }
+        }
+        "ai_style" => Action::AiStyle(ai_style_arg(v)?),
+        "ai_alt_cc" => Action::AiAltCc(required_bool(v, "on")?),
+        "ai_trigger" => Action::AiTrigger {
+            text: match v.get("text") {
+                None | Some(Value::Null) => None,
+                Some(_) => Some(str_arg(v, "text")?),
+            },
+            at: point_arg(v)?,
+            own: bool_arg(v, "own", false)?,
+        },
+        "ai_popup_action" => {
+            use crate::ai_popup::AiOp;
+            let id = uint_arg(v, "id")?.ok_or_else(|| ApiError::bad_request("缺少参数 id"))?;
+            let op = match str_arg(v, "op")?.as_str() {
+                "style" => AiOp::Style(ai_style_arg(v)?),
+                "retry" => AiOp::Retry,
+                "copy" => AiOp::Copy,
+                "apply" => AiOp::Apply,
+                "close" => AiOp::Close,
+                "open_settings" => AiOp::OpenSettings,
+                "hover" => AiOp::Hover(bool_arg(v, "on", true)?),
+                other => return Err(ApiError::bad_request(format!("不认识的 op:{other}"))),
+            };
+            Action::AiPopupOp { id, op }
+        }
         "translator_set" => Action::TranslatorSet {
             id: str_arg(v, "id")?,
             fields: fields_arg(v)?,
@@ -1286,6 +1374,72 @@ mod tests {
     }
 
     /// 第 13 阶段 A-21:新增的翻译页操作
+    #[test]
+    fn stage14_a22_analyze_actions() {
+        use crate::analyze_page::AnalyzeOp as O;
+        use online::ai::Style;
+        let t = |v| action("analyze", v);
+        assert_eq!(t(json!({"op": "set_text", "text": "hi"})), Ok(Action::Analyze(O::SetText("hi".into()))));
+        assert_eq!(t(json!({"op": "submit"})), Ok(Action::Analyze(O::Submit)));
+        assert_eq!(t(json!({"op": "style", "style": "technical"})), Ok(Action::Analyze(O::Style(Style::Technical))));
+        for (op, o) in [("retry", O::Retry), ("copy", O::Copy), ("clear", O::Clear), ("open_settings", O::OpenSettings), ("select_all", O::SelectAll), ("lookup", O::Lookup)] {
+            assert_eq!(t(json!({"op": op})), Ok(Action::Analyze(o)));
+        }
+        assert!(t(json!({"op": "nope"})).is_err());
+        assert!(t(json!({"op": "style", "style": "loud"})).is_err());
+        assert_eq!(action("set_view", json!({"view": "analyze"})), Ok(Action::SetView(crate::window::View::Analyze)));
+        assert_eq!(action("rail", json!({"item": "analyze"})), Ok(Action::Rail(crate::window::View::Analyze)));
+    }
+
+    #[test]
+    fn stage14_a19_ai_actions() {
+        use crate::ai_popup::AiOp;
+        use online::ai::Style;
+        assert_eq!(
+            action("ai_set", json!({"provider": "openai", "key": "ok-1"})),
+            Ok(Action::AiSet { provider: "openai".into(), fields: [Some("ok-1".into()), None, None], op: "save".into() })
+        );
+        assert_eq!(
+            action("ai_set", json!({"provider": "custom", "model": "m", "base_url": "http://x", "op": "test"})),
+            Ok(Action::AiSet { provider: "custom".into(), fields: [None, Some("m".into()), Some("http://x".into())], op: "test".into() })
+        );
+        assert_eq!(action("ai_style", json!({"style": "formal"})), Ok(Action::AiStyle(Style::Formal)));
+        assert_eq!(action("ai_alt_cc", json!({"on": false})), Ok(Action::AiAltCc(false)));
+        assert_eq!(
+            action("ai_trigger", json!({"text": "I has", "at": [1, 2]})),
+            Ok(Action::AiTrigger { text: Some("I has".into()), at: Some((1, 2)), own: false })
+        );
+        assert_eq!(action("ai_trigger", json!({"text": null, "own": true})), Ok(Action::AiTrigger { text: None, at: None, own: true }));
+        let p = |v: Value| action("ai_popup_action", v);
+        assert_eq!(p(json!({"id": 3, "op": "style", "style": "casual"})), Ok(Action::AiPopupOp { id: 3, op: AiOp::Style(Style::Casual) }));
+        for (name, op) in [
+            ("retry", AiOp::Retry),
+            ("copy", AiOp::Copy),
+            ("apply", AiOp::Apply),
+            ("close", AiOp::Close),
+            ("open_settings", AiOp::OpenSettings),
+            ("hover", AiOp::Hover(true)),
+        ] {
+            assert_eq!(p(json!({"id": 1, "op": name})), Ok(Action::AiPopupOp { id: 1, op }), "{name}");
+        }
+        assert_eq!(action("key", json!({"keys": "enter", "target": "ai:2"})), Ok(Action::AiPopupKey { id: 2, keys: vec!["enter".into()] }));
+        assert_eq!(parse_target("ai:7"), Some(Target::Ai(7)));
+        for (name, bad) in [
+            ("ai_set", json!({})),
+            ("ai_set", json!({"provider": "openai", "op": "delete"})),
+            ("ai_set", json!({"provider": "openai", "key": 1})),
+            ("ai_style", json!({"style": "poetic"})),
+            ("ai_alt_cc", json!({})),
+            ("ai_trigger", json!({"text": 5})),
+            ("ai_popup_action", json!({"op": "copy"})),
+            ("ai_popup_action", json!({"id": 1, "op": "dance"})),
+            ("ai_popup_action", json!({"id": 1, "op": "style"})),
+            ("key", json!({"keys": "enter", "target": "ai:x"})),
+        ] {
+            assert!(action(name, bad.clone()).is_err(), "{name} {bad}");
+        }
+    }
+
     #[test]
     fn stage13_translate_actions() {
         use crate::translate_page::{TextBox, TranslateOp as T};

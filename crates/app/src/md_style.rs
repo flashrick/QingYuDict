@@ -52,7 +52,15 @@ pub(crate) fn counts(spans: &[(Range<usize>, Span)]) -> BTreeMap<&'static str, u
 
 /// 预览(`TextView`)的样式:译文区的颜色
 pub(crate) fn text_view_style(look: &Look) -> TextViewStyle {
+    // 表格不设颜色时用组件库主题的底色(和译文区的主题无关,第 13 套等主题下会是深色,
+    // 字看不见):表格、表头、单元格都按译文区的颜色画
+    let table = StyleRefinement::default().bg(look.paper_bg).text_color(look.paper_text);
+    let head = StyleRefinement::default().bg(look.md_paper.code_bg).text_color(look.paper_text);
+    let cell = StyleRefinement::default().text_color(look.paper_text);
     TextViewStyle::default()
+        .with_table(table)
+        .with_table_head(head)
+        .with_table_cell(cell)
         .with_foreground(look.paper_text)
         .with_muted_foreground(look.paper_muted)
         .with_link(look.md_paper.link)

@@ -1,0 +1,34 @@
+theme = 9
+capture_enabled = false
+capture_interval_ms = 500
+developer_mode = true
+mcp_enabled = false
+mcp_port = 47821
+debug_api = true
+debug_port = 0
+devtools_port = 0
+tray_hint_shown = false
+auto_check_update = true
+select_double = false
+select_drag = false
+select_copy_fallback = true
+translator = []
+
+[[dict]]
+path = 'D:\Program Files\pack_en\content\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx'
+enabled = true
+
+[[dict]]
+path = 'D:\Program Files\pack_en\content\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx'
+enabled = true
+
+[[dict]]
+path = 'D:\Program Files\pack_en\content\21世纪英汉汉英双向词典.mdx'
+enabled = true
+
+[[dict]]
+online = "bing"
+enabled = false
+
+[ai]
+provider = "openai"

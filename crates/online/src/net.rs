@@ -17,6 +17,11 @@ pub struct Endpoints {
     pub deepl: String,
     /// DeepL 免费档(密钥以 `:fx` 结尾)
     pub deepl_free: String,
+    /// AI 改句(`ai` 模块):OpenAI、Anthropic、DeepSeek、Gemini(OpenAI 兼容接口)
+    pub openai: String,
+    pub anthropic: String,
+    pub deepseek: String,
+    pub gemini: String,
 }
 
 impl Default for Endpoints {
@@ -28,6 +33,10 @@ impl Default for Endpoints {
             youdao: "https://openapi.youdao.com".into(),
             deepl: "https://api.deepl.com".into(),
             deepl_free: "https://api-free.deepl.com".into(),
+            openai: "https://api.openai.com/v1".into(),
+            anthropic: "https://api.anthropic.com/v1".into(),
+            deepseek: "https://api.deepseek.com".into(),
+            gemini: "https://generativelanguage.googleapis.com/v1beta/openai".into(),
         }
     }
 }
@@ -43,6 +52,10 @@ impl Endpoints {
             youdao: format!("{base}/youdao"),
             deepl: format!("{base}/deepl"),
             deepl_free: format!("{base}/deepl-free"),
+            openai: format!("{base}/openai"),
+            anthropic: format!("{base}/anthropic"),
+            deepseek: format!("{base}/deepseek"),
+            gemini: format!("{base}/gemini"),
         }
     }
 
@@ -55,6 +68,10 @@ impl Endpoints {
             "youdao" => &self.youdao,
             "deepl" => &self.deepl,
             "deepl_free" => &self.deepl_free,
+            "openai" => &self.openai,
+            "anthropic" => &self.anthropic,
+            "deepseek" => &self.deepseek,
+            "gemini" => &self.gemini,
             _ => return None,
         })
     }
@@ -68,13 +85,18 @@ impl Endpoints {
             "youdao" => &mut self.youdao,
             "deepl" => &mut self.deepl,
             "deepl_free" => &mut self.deepl_free,
+            "openai" => &mut self.openai,
+            "anthropic" => &mut self.anthropic,
+            "deepseek" => &mut self.deepseek,
+            "gemini" => &mut self.gemini,
             _ => return false,
         };
         *slot = url.trim_end_matches('/').to_string();
         true
     }
 
-    pub const NAMES: [&'static str; 6] = ["bing", "azure", "google", "youdao", "deepl", "deepl_free"];
+    pub const NAMES: [&'static str; 10] =
+        ["bing", "azure", "google", "youdao", "deepl", "deepl_free", "openai", "anthropic", "deepseek", "gemini"];
 }
 
 fn is_loopback(host: &str) -> bool {
@@ -202,6 +224,8 @@ pub struct Net {
     client: reqwest::Client,
     endpoints: Endpoints,
     block_external: bool,
+    /// 调试接口指定的总超时(测试模式);`None` 为默认
+    timeout: Option<Duration>,
     log: std::sync::Arc<RequestLog>,
     call: u64,
 }
@@ -223,6 +247,7 @@ impl Net {
             client,
             endpoints: options.endpoints.clone().unwrap_or_default(),
             block_external: options.block_external,
+            timeout: options.timeout,
             log,
             call: 0,
         })
@@ -230,6 +255,11 @@ impl Net {
 
     pub(crate) fn for_call(&self, call: u64) -> Self {
         Self { call, ..self.clone() }
+    }
+
+    /// 单个请求的超时:调试接口指定了总超时时用它,否则用 `default`(大模型比翻译慢,AI 改句要放宽)
+    pub fn request_timeout(&self, default: Duration) -> Duration {
+        self.timeout.unwrap_or(default)
     }
 
     pub fn client(&self) -> &reqwest::Client {
@@ -285,6 +315,20 @@ mod tests {
         ] {
             assert!(validate_override(bad, true).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn stage14_a12_ai_endpoints() {
+        assert_eq!(Endpoints::NAMES.len(), 10);
+        let mut e = Endpoints::local("http://127.0.0.1:5");
+        for (n, path) in [("openai", "/openai"), ("anthropic", "/anthropic"), ("deepseek", "/deepseek"), ("gemini", "/gemini")] {
+            assert_eq!(e.get(n), Some(format!("http://127.0.0.1:5{path}").as_str()));
+            assert!(e.set(n, "http://localhost:9/x/"));
+            assert_eq!(e.get(n), Some("http://localhost:9/x"));
+        }
+        let d = Endpoints::default();
+        assert_eq!(d.openai, "https://api.openai.com/v1");
+        assert_eq!(d.anthropic, "https://api.anthropic.com/v1");
     }
 
     #[test]

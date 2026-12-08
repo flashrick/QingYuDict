@@ -53,6 +53,8 @@ impl Render for DragPreview {
 pub(crate) enum SettingsTab {
     Dicts,
     Translate,
+    /// AI 改句:AI 服务的密钥、默认风格、快捷键
+    Ai,
     Appearance,
     /// 快捷键与取词(第 10 阶段 K-01:原来的"快捷取词"页并进来)
     Capture,
@@ -66,14 +68,24 @@ pub(crate) enum SettingsTab {
 }
 
 impl SettingsTab {
-    const ALL: [SettingsTab; 8] =
-        [Self::Dicts, Self::Translate, Self::Appearance, Self::Capture, Self::Words, Self::Sync, Self::Developer, Self::About];
+    const ALL: [SettingsTab; 9] = [
+        Self::Dicts,
+        Self::Translate,
+        Self::Ai,
+        Self::Appearance,
+        Self::Capture,
+        Self::Words,
+        Self::Sync,
+        Self::Developer,
+        Self::About,
+    ];
 
     /// 调试接口里的名字(`settings/<名字>`)
     pub(crate) fn slug(self) -> &'static str {
         match self {
             Self::Dicts => "dicts",
             Self::Translate => "translate",
+            Self::Ai => "ai",
             Self::Appearance => "appearance",
             Self::Capture => "shortcuts",
             Self::Words => "words",
@@ -100,6 +112,7 @@ impl SettingsTab {
         match self {
             Self::Dicts => "词典",
             Self::Translate => "翻译引擎",
+            Self::Ai => "AI 改句",
             Self::Appearance => "外观",
             Self::Capture => "快捷键与取词",
             Self::Words => "生词本与历史",
@@ -155,6 +168,7 @@ impl MainWindow {
             SettingsTab::Dicts => self.render_dicts_page(cx).into_any_element(),
             SettingsTab::Appearance => self.render_appearance_page(cx).into_any_element(),
             SettingsTab::Translate => self.render_translators_page(cx).into_any_element(),
+            SettingsTab::Ai => self.render_ai_page(cx).into_any_element(),
             SettingsTab::Capture => self.render_capture_page(cx).into_any_element(),
             SettingsTab::Words => self.render_words_page(cx).into_any_element(),
             SettingsTab::Sync => self.render_sync_page(cx).into_any_element(),

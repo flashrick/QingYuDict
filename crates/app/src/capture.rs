@@ -210,6 +210,10 @@ impl MainWindow {
 
     /// 按当前设置装上或卸下键盘钩子。
     pub(crate) fn apply_capture_settings(&mut self, cx: &mut Context<Self>) {
+        // Alt+C+C 用同一个间隔
+        if let Some(w) = &self.ai.watcher {
+            w.set_interval(self.settings.capture_interval_ms);
+        }
         if !self.settings.capture_enabled {
             self.watcher = None;
             return;

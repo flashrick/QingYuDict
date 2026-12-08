@@ -84,6 +84,48 @@ pub fn is_elevated() -> bool {
     }
 }
 
+/// 本进程不是管理员、而这个窗口所属的程序是(或者查不了它的权限):
+/// 系统会静默拦下发给它的按键(AI 改句的"应用"据此不发 Ctrl+V)
+pub fn window_above_us(window: isize) -> bool {
+    if is_elevated() {
+        return false;
+    }
+    let pid = crate::window_info::window_pid(window);
+    if pid == 0 {
+        return false;
+    }
+    // SAFETY: 进程和令牌句柄都在本函数里关闭;输出结构体大小与传入的长度一致。
+    unsafe {
+        let Ok(process) = OpenProcess(
+            windows::Win32::System::Threading::PROCESS_QUERY_LIMITED_INFORMATION,
+            false,
+            pid,
+        ) else {
+            return false;
+        };
+        let mut token = HANDLE::default();
+        // 已提升的进程,普通权限一般打不开它的令牌
+        let above = if OpenProcessToken(process, TOKEN_QUERY, &mut token).is_err() {
+            true
+        } else {
+            let mut e = TOKEN_ELEVATION::default();
+            let mut len = 0u32;
+            let ok = GetTokenInformation(
+                token,
+                TokenElevation,
+                Some((&raw mut e).cast()),
+                size_of::<TOKEN_ELEVATION>() as u32,
+                &mut len,
+            )
+            .is_ok();
+            let _ = CloseHandle(token);
+            ok && e.TokenIsElevated != 0
+        };
+        let _ = CloseHandle(process);
+        above
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RunAsError {
     /// 用户在 UAC 里点了"否"

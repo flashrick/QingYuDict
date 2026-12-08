@@ -22,6 +22,8 @@ pub(crate) const CMD_DOUBLE: u16 = 4;
 pub(crate) const CMD_DRAG: u16 = 5;
 /// 自动更新 U-22:更新到 vX
 pub(crate) const CMD_UPDATE: u16 = 6;
+/// 第 14 阶段:Alt+C+C 改句
+pub(crate) const CMD_AI_ALT_CC: u16 = 7;
 
 /// 退出后进程还在时,过多久强制结束(第 4 阶段出现过残留进程)
 const QUIT_WATCHDOG: Duration = Duration::from_secs(5);
@@ -40,8 +42,9 @@ pub(crate) fn instance_key() -> &'static str {
 // ---------------- 纯函数 ----------------
 
 /// A-06:托盘菜单。第 10 阶段在"Ctrl+C+C 取词"下面加了"双击取词""划词取词"(C-17)。
+/// 第 14 阶段在"划词取词"下面加了"Alt+C+C 改句"。
 /// 发现新版本时"退出"上方多一项"更新到 vX"(自动更新 U-22)。
-pub(crate) fn tray_menu(capture_enabled: bool, double: bool, drag: bool, update: Option<&str>) -> Vec<TrayItem> {
+pub(crate) fn tray_menu(capture_enabled: bool, double: bool, drag: bool, ai_alt_cc: bool, update: Option<&str>) -> Vec<TrayItem> {
     let check = |id, label: &str, on| TrayItem { id, label: label.into(), checked: Some(on), default: false, separator_before: false };
     let mut items = vec![
         TrayItem { id: CMD_SHOW, label: "显示主窗口".into(), checked: None, default: true, separator_before: false },
@@ -54,6 +57,7 @@ pub(crate) fn tray_menu(capture_enabled: bool, double: bool, drag: bool, update:
         },
         check(CMD_DOUBLE, "双击取词", double),
         check(CMD_DRAG, "划词取词", drag),
+        check(CMD_AI_ALT_CC, "Alt+C+C 改句", ai_alt_cc),
     ];
     if let Some(tag) = update {
         items.push(TrayItem { id: CMD_UPDATE, label: format!("更新到 {tag}"), checked: None, default: false, separator_before: true });
@@ -159,7 +163,7 @@ impl MainWindow {
         let cfg = TrayConfig {
             title: ::platform::tray::window_title(instance_key()),
             tooltip: tray_tooltip(self.settings.capture_enabled, test_mode),
-            menu: tray_menu(self.settings.capture_enabled, self.settings.select_double, self.settings.select_drag, None),
+            menu: tray_menu(self.settings.capture_enabled, self.settings.select_double, self.settings.select_drag, self.settings.ai.alt_cc, None),
         };
         match Tray::start(cfg, move |e| {
             let _ = tx.try_send(e);
@@ -206,6 +210,7 @@ impl MainWindow {
                 let on = !self.settings.select_drag;
                 self.set_select(None, Some(on), None, None, None, cx);
             }
+            TrayEvent::Command(CMD_AI_ALT_CC) => self.set_ai_alt_cc(!self.settings.ai.alt_cc, cx),
             TrayEvent::Command(CMD_QUIT) => quit(cx),
             TrayEvent::Command(CMD_UPDATE) => self.confirm_update(window, cx),
             TrayEvent::NoticeClicked => {
@@ -275,6 +280,7 @@ impl MainWindow {
                 self.settings.capture_enabled,
                 self.settings.select_double,
                 self.settings.select_drag,
+                self.settings.ai.alt_cc,
                 self.update.menu_tag(),
             ));
             t.set_tooltip(&tray_tooltip(self.settings.capture_enabled, settings::dirs().is_test()));
@@ -285,7 +291,7 @@ impl MainWindow {
 #[cfg(test)]
 mod tests {
     // 不用 `super::*`:那样会经 `gpui_kit::*` 带进 gpui 的 `test` 宏,盖掉标准的 #[test]
-    use super::{CMD_CAPTURE, CMD_DOUBLE, CMD_DRAG, CMD_QUIT, CMD_SHOW, CMD_UPDATE, HANDOFF_MAX, Handoff, Hint, hint_text, should_hint, tray_menu, tray_tooltip};
+    use super::{CMD_AI_ALT_CC, CMD_CAPTURE, CMD_DOUBLE, CMD_DRAG, CMD_QUIT, CMD_SHOW, CMD_UPDATE, HANDOFF_MAX, Handoff, Hint, hint_text, should_hint, tray_menu, tray_tooltip};
 
     /// A-05
     #[test]
@@ -315,19 +321,19 @@ mod tests {
     #[test]
     fn a06_menu_and_tooltip() {
         for on in [true, false] {
-            let m = tray_menu(on, !on, on, None);
-            assert_eq!(m.iter().map(|i| i.id).collect::<Vec<_>>(), [CMD_SHOW, CMD_CAPTURE, CMD_DOUBLE, CMD_DRAG, CMD_QUIT]);
-            assert_eq!((m[1].checked, m[2].checked, m[3].checked), (Some(on), Some(!on), Some(on)));
-            assert_eq!((m[2].label.as_str(), m[3].label.as_str()), ("双击取词", "划词取词"));
+            let m = tray_menu(on, !on, on, !on, None);
+            assert_eq!(m.iter().map(|i| i.id).collect::<Vec<_>>(), [CMD_SHOW, CMD_CAPTURE, CMD_DOUBLE, CMD_DRAG, CMD_AI_ALT_CC, CMD_QUIT]);
+            assert_eq!((m[1].checked, m[2].checked, m[3].checked, m[4].checked), (Some(on), Some(!on), Some(on), Some(!on)));
+            assert_eq!((m[2].label.as_str(), m[3].label.as_str(), m[4].label.as_str()), ("双击取词", "划词取词", "Alt+C+C 改句"));
             assert!(m[0].default && m.iter().skip(1).all(|i| !i.default));
-            assert!(m[4].separator_before && m.iter().take(4).all(|i| !i.separator_before));
+            assert!(m[5].separator_before && m.iter().take(5).all(|i| !i.separator_before));
             assert_eq!(m[0].checked, None);
         }
         // 自动更新 U-22:发现新版本时"退出"上方多一项
-        let m = tray_menu(true, false, false, Some("v0.2.0"));
-        assert_eq!(m.iter().map(|i| i.id).collect::<Vec<_>>(), [CMD_SHOW, CMD_CAPTURE, CMD_DOUBLE, CMD_DRAG, CMD_UPDATE, CMD_QUIT]);
-        assert_eq!(m[4].label, "更新到 v0.2.0");
-        assert!(m[4].separator_before && m[5].separator_before);
+        let m = tray_menu(true, false, false, true, Some("v0.2.0"));
+        assert_eq!(m.iter().map(|i| i.id).collect::<Vec<_>>(), [CMD_SHOW, CMD_CAPTURE, CMD_DOUBLE, CMD_DRAG, CMD_AI_ALT_CC, CMD_UPDATE, CMD_QUIT]);
+        assert_eq!(m[5].label, "更新到 v0.2.0");
+        assert!(m[5].separator_before && m[6].separator_before);
         assert_eq!(tray_tooltip(true, false), "轻语词典");
         assert_eq!(tray_tooltip(false, false), "轻语词典 · 取词已关闭");
         assert_eq!(tray_tooltip(true, true), "轻语词典(测试模式)");

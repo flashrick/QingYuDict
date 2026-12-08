@@ -12,6 +12,7 @@
 //!
 //! 翻译引擎(Azure、Google、有道智云、DeepL)在 [`translate`] 里,用另一个接口。
 
+pub mod ai;
 mod bing;
 pub mod bing_rules;
 mod net;
@@ -86,6 +87,12 @@ pub enum Error {
     /// Markdown 的段落太多,超过 [`MAX_BATCHES`] 批(第 13 阶段 D12)
     #[error("段落太多")]
     TooManySegments,
+    /// 服务器拒绝了这个请求(模型名不对、参数不对等);内容是服务器给的说明
+    #[error("服务器拒绝了请求: {0}")]
+    Rejected(String),
+    /// 回复达到长度上限,被截断了(AI 改句)
+    #[error("回复不完整")]
+    Incomplete,
 }
 
 impl Error {
@@ -99,6 +106,8 @@ impl Error {
             Error::Parse(_) => "parse",
             Error::Blocked => "blocked",
             Error::TooManySegments => "too_many_segments",
+            Error::Rejected(_) => "rejected",
+            Error::Incomplete => "incomplete",
         }
     }
 
@@ -305,6 +314,61 @@ impl Online {
             let result = md_translate(engine.as_ref(), &net, &creds, &text, dir, progress).await;
             log.finish(call, result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()));
             let _ = tx.send(MdEvent::Done(result)).await;
+        });
+        rx
+    }
+
+    /// AI 改句(`ai` 模块):在网络线程上请求一次,结果通过返回的通道送回(只送一次)。
+    /// `origin` 是发起请求的窗口,只用于请求记录。
+    pub fn ai_correct(
+        &self,
+        config: ai::AiConfig,
+        text: &str,
+        style: ai::Style,
+        origin: &str,
+    ) -> async_channel::Receiver<ai::CorrectResult> {
+        let (tx, rx) = async_channel::bounded(1);
+        let call = self
+            .log
+            .begin(&format!("ai/{}", config.provider), None, origin);
+        let net = self.net().for_call(call);
+        let (log, text) = (self.log.clone(), text.trim().to_string());
+        self.runtime.spawn(async move {
+            let result = ai::correct(&net, &config, &text, style).await;
+            log.finish(
+                call,
+                result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()),
+            );
+            let _ = tx.send(result).await;
+        });
+        rx
+    }
+
+    /// AI 改句并讲解(弹框 `Quick`、分析页 `Full`),一次请求。请求记录名:弹框 `ai/<服务>`,
+    /// 分析页 `ai/<服务>/analyze`。
+    pub fn ai_lesson(
+        &self,
+        config: ai::AiConfig,
+        text: &str,
+        style: ai::Style,
+        depth: ai::Depth,
+        origin: &str,
+    ) -> async_channel::Receiver<ai::LessonResult> {
+        let (tx, rx) = async_channel::bounded(1);
+        let name = match depth {
+            ai::Depth::Quick => format!("ai/{}", config.provider),
+            ai::Depth::Full => format!("ai/{}/analyze", config.provider),
+        };
+        let call = self.log.begin(&name, None, origin);
+        let net = self.net().for_call(call);
+        let (log, text) = (self.log.clone(), text.trim().to_string());
+        self.runtime.spawn(async move {
+            let result = ai::lesson(&net, &config, &text, style, depth).await;
+            log.finish(
+                call,
+                result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()),
+            );
+            let _ = tx.send(result).await;
         });
         rx
     }

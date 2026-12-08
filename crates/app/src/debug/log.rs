@@ -148,6 +148,11 @@ pub(crate) fn set_clipboard_memory(on: bool) {
     CLIPBOARD_MEMORY.store(on, Ordering::SeqCst);
 }
 
+/// 剪贴板是否只在内存里(测试中)
+pub(crate) fn clipboard_is_memory() -> bool {
+    CLIPBOARD_MEMORY.load(Ordering::SeqCst)
+}
+
 pub(crate) fn clipboard_mode() -> &'static str {
     if CLIPBOARD_MEMORY.load(Ordering::SeqCst) { "memory" } else { "system" }
 }

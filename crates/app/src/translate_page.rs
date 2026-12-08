@@ -36,17 +36,17 @@ use crate::window::{MainWindow, View};
 /// "复制译文"点过之后显示"已复制"的时长(D10)
 const COPIED_FOR: Duration = Duration::from_millis(1500);
 /// "查询"按钮的大小
-const LOOKUP_W: f32 = 48.;
-const LOOKUP_H: f32 = 24.;
+pub(crate) const LOOKUP_W: f32 = 48.;
+pub(crate) const LOOKUP_H: f32 = 24.;
 /// 改了原文之后等多久再在后台识别、着色(第 13 阶段技术要点 4.2)
 const ANALYSE_AFTER: Duration = Duration::from_millis(100);
 /// 输入框的行数范围(同第 12 阶段的自动变高)
-const INPUT_ROWS: (usize, usize) = (4, 10);
+pub(crate) const INPUT_ROWS: (usize, usize) = (4, 10);
 /// 多行输入框上下的内边距;编辑器左边距比多行输入框少的部分
-const INPUT_PAD_Y: f32 = 8.;
-const EDITOR_EXTRA_LEFT: f32 = 4.;
+pub(crate) const INPUT_PAD_Y: f32 = 8.;
+pub(crate) const EDITOR_EXTRA_LEFT: f32 = 4.;
 /// 预览右边给滚动条留的宽度
-const PREVIEW_SCROLLBAR_GAP: f32 = 20.;
+pub(crate) const PREVIEW_SCROLLBAR_GAP: f32 = 20.;
 /// 预览里不加载图片:任何图片都换成这张 1 × 1 的透明图(D12)
 const BLANK_PNG: &[u8] = &[
     0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
@@ -129,7 +129,7 @@ fn menu_label(en: &'static str, zh: &'static str) -> &'static str {
 }
 
 /// 编辑器的右键菜单:与多行输入框相同的四项(组件库给代码编辑器加的"转到定义"等不要,X1)
-fn edit_menu(state: Entity<EditorState>, editable: bool) -> impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static {
+pub(crate) fn edit_menu(state: Entity<EditorState>, editable: bool) -> impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static {
     use gpui_kit::component::input::{Copy, Cut, Paste, SelectAll};
     move |menu, _, cx| {
         let has_sel = !state.read(cx).selected_range().is_empty();
@@ -154,7 +154,7 @@ fn selection_of<M: InputModeKind>(state: &InputBaseState<M>) -> BoxSelection {
 }
 
 /// 输入框、源码视图用的编辑器:与多行输入框一样,不要行号、折叠等代码功能(技术要点 4.1)
-fn new_editor(window: &mut Window, cx: &mut Context<EditorState>) -> EditorState {
+pub(crate) fn new_editor(window: &mut Window, cx: &mut Context<EditorState>) -> EditorState {
     EditorState::new(window, cx)
         .line_number(false)
         .folding(false)
@@ -248,12 +248,12 @@ pub(crate) const RAIL_W: f32 = 56.;
 const RAIL_ITEM_W: f32 = 48.;
 const RAIL_ITEM_H: f32 = 52.;
 
-type BoundsCell = std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>;
+pub(crate) type BoundsCell = std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>;
 
 /// 上一帧画出的位置,逻辑像素(W-20)
 #[derive(Default)]
 pub(crate) struct Layout {
-    pub rail: [BoundsCell; 2],
+    pub rail: [BoundsCell; 3],
     pub content: BoundsCell,
     pub lang_row: BoundsCell,
     pub input: BoundsCell,
@@ -264,7 +264,7 @@ pub(crate) struct Layout {
 }
 
 /// 记下所在元素这一帧的位置(放在 `relative` 的元素里)
-fn track(cell: BoundsCell) -> impl IntoElement {
+pub(crate) fn track(cell: BoundsCell) -> impl IntoElement {
     canvas(move |b, _, _| cell.set(Some(b)), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
 }
 
@@ -740,14 +740,15 @@ impl MainWindow {
 
     // ---------------- 界面 ----------------
 
-    /// 窗口最左边的模式栏"查词 / 翻译"(第二轮 D1,设计文档 4.2.1):选中项的画法同侧栏的切换条
+    /// 窗口最左边的模式栏"查词 / 翻译 / 分析"(第二轮 D1,设计文档 4.2.1):选中项的画法同侧栏的切换条
     pub(crate) fn render_mode_rail(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let look = &self.look;
         let current = self.view;
         let keys = self.shortcuts.get(Act::ToggleTranslate)[0].as_ref().map(|c| c.display());
         let item = |i: usize, view: View, icon: Lucide, label: &'static str, id: &'static str| {
             let on = view == current;
-            let tip = rail_tooltip(label, keys.as_deref());
+            // 快捷键"查词 / 翻译"只在这两页之间切换,"分析"不提示它
+            let tip = rail_tooltip(label, if view == View::Analyze { None } else { keys.as_deref() });
             v_flex()
                 .id(id)
                 .relative()
@@ -782,6 +783,7 @@ impl MainWindow {
             .when(rule > 0., |el| el.border_r(px(rule)).border_color(look.shell_line))
             .child(item(0, View::Lookup, Lucide::BookOpen, "查词", "rail-lookup"))
             .child(item(1, View::Translate, Lucide::Languages, "翻译", "rail-translate"))
+            .child(item(2, View::Analyze, Lucide::SpellCheck, "分析", "rail-analyze"))
     }
 
     /// 点模式栏的一项;点当前页的那一项没有作用

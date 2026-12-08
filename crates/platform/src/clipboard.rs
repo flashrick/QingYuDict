@@ -200,6 +200,20 @@ pub fn no_history_formats() -> [(u32, Vec<u8>); 2] {
     [(a, 0u32.to_le_bytes().to_vec()), (b, vec![0u8])]
 }
 
+/// 把一段文字放进剪贴板(AI 改句的"应用":先放进去再模拟粘贴)。
+/// 同时写上"不要记入剪贴板历史"的两个格式;之后通常会用 [`restore`] 换回原来的内容。
+pub fn write_text(text: &str) -> Result<(), String> {
+    let mut bytes: Vec<u8> = text
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    bytes.shrink_to_fit();
+    restore(&Saved {
+        formats: vec![(CF_UNICODETEXT, bytes)],
+    })
+}
+
 /// 恢复(A-14、A-15):清空后把每个格式原样写回,再加上"不记历史"的两个格式;原来是空的就只清空。
 pub fn restore(saved: &Saved) -> Result<(), String> {
     use windows::Win32::Foundation::{GlobalFree, HANDLE};

@@ -64,6 +64,7 @@ fn use_mock(app: &App, m: &Mock, timeout_ms: Option<u64>) -> Result<Value, Strin
     let e = m.endpoints();
     let endpoints = json!({
         "bing": e.bing, "azure": e.azure, "google": e.google, "youdao": e.youdao, "deepl": e.deepl, "deepl_free": e.deepl_free,
+        "openai": e.openai, "anthropic": e.anthropic, "deepseek": e.deepseek, "gemini": e.gemini,
     });
     app.post("/options", json!({"online": {"endpoints": endpoints, "block_external": true, "timeout_ms": timeout_ms}}))
 }

@@ -17,6 +17,8 @@ pub(crate) fn translation_notice(engine: &str, e: &Error, has_other: bool) -> (S
         Error::Parse(_) => (format!("{engine} 返回的内容无法识别"), NoticeButton::None),
         Error::Blocked => (format!("连不上 {engine}:测试中禁止联网"), NoticeButton::None),
         Error::TooManySegments => ("这段 Markdown 的段落太多,请分成几次翻译".into(), NoticeButton::None),
+        Error::Rejected(reason) => (format!("{engine} 拒绝了请求:{reason}"), NoticeButton::None),
+        Error::Incomplete => (format!("{engine} 的回复不完整"), NoticeButton::Retry),
     }
 }
 
@@ -33,6 +35,13 @@ pub(crate) fn online_notice(e: &Error) -> (String, bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stage14_a13_ai_errors() {
+        let n = |e: Error| translation_notice("DeepL", &e, false);
+        assert_eq!(n(Error::Rejected("bad".into())), ("DeepL 拒绝了请求:bad".into(), NoticeButton::None));
+        assert_eq!(n(Error::Incomplete), ("DeepL 的回复不完整".into(), NoticeButton::Retry));
+    }
 
     #[test]
     fn a14_translation() {

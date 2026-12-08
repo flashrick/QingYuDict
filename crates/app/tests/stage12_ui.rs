@@ -58,6 +58,7 @@ fn use_mock(app: &App, m: &Mock) -> Result<Value, String> {
     let e = m.endpoints();
     let endpoints = json!({
         "bing": e.bing, "azure": e.azure, "google": e.google, "youdao": e.youdao, "deepl": e.deepl, "deepl_free": e.deepl_free,
+        "openai": e.openai, "anthropic": e.anthropic, "deepseek": e.deepseek, "gemini": e.gemini,
     });
     app.post("/options", json!({"online": {"endpoints": endpoints, "block_external": true}}))
 }
@@ -525,11 +526,18 @@ fn stage12_translate_flow() {
     m.set_service("google", Rule::delay(3000));
     r.ok("W-13", tr(&app, json!({"op": "tab", "key": GOOGLE})));
     r.ok("W-13", tr(&app, json!({"op": "set_text", "text": "slow one"})));
+    let g_before = m.count("google");
     r.ok("W-13", tr(&app, json!({"op": "submit"})));
     let t = tstate(&app);
     let loading = t["tabs"].as_array().and_then(|a| a.iter().find(|x| x["key"] == GOOGLE)).map(|x| x["loading"].clone());
     r.check("W-13", t["state"] == "loading" && loading == Some(json!(true)), format!("正在翻译:{} {loading:?}", t["state"]));
     r.check("W-13", t["button_loading"] == true && t["button_enabled"] == false, "按钮加载中");
+    // 先等第一个请求到达假服务器再记数:"加载中"的状态比请求到达早,
+    // 否则这个请求会被算成 Ctrl+Enter 发的(第 14 阶段回归时偶发)
+    let t0 = Instant::now();
+    while m.count("google") == g_before && t0.elapsed() < Duration::from_secs(2) {
+        std::thread::sleep(Duration::from_millis(20));
+    }
     let g0 = m.count("google");
     r.ok("W-13", key(&app, "ctrl-enter"));
     std::thread::sleep(Duration::from_millis(300));
@@ -930,19 +938,19 @@ fn stage12_layout() {
     r.ok("准备", use_mock(&app, &m));
     set_keys(&app, &mut r);
 
-    // ---------- W-20 模式栏 ----------
-    for page in ["lookup", "translate"] {
+    // ---------- W-20 模式栏(第 14 阶段起三项:查词、翻译、分析) ----------
+    for page in ["lookup", "translate", "analyze"] {
         r.ok("W-20", app.action("set_view", json!({"view": page})));
         let _ = app.action("tab_strip", json!({"op": "frame"}));
         std::thread::sleep(Duration::from_millis(300));
         let s = app.state().unwrap_or_default();
         let items: Vec<_> = s["rail"]["items"].as_array().cloned().unwrap_or_default().iter().map(|i| rect(&i["bounds"])).collect();
         let ok = s["rail"]["visible"] == true
-            && items.len() == 2
+            && items.len() == 3
             && items.iter().all(|b| b.is_some_and(|(_, _, w, h)| (w - 48.).abs() < 1. && (h - 52.).abs() < 1.))
             // 第一项顶边离标题栏底 8:标题栏实际约 32.7 高(组件库的 TitleBar),加风格的分隔线 0 ~ 2
             && items[0].is_some_and(|(_, y, _, _)| (38. ..=46.).contains(&y))
-            && items[0].zip(items[1]).is_some_and(|(a, b)| b.1 > a.1 + a.3);
+            && items.windows(2).all(|w| w[0].zip(w[1]).is_some_and(|(a, b)| b.1 > a.1 + a.3));
         r.check("W-20", ok, format!("{page}:模式栏 {:?}", items));
     }
     for page in ["vocab", "settings/dicts"] {

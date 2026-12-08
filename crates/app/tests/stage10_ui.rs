@@ -413,7 +413,8 @@ fn stage10() {
     let s = state(&app);
     let list = s["shortcuts"].as_array().cloned().unwrap_or_default();
     let keys_of = |id: &str| list.iter().find(|a| a["action"] == id).map(|a| a["keys"].clone()).unwrap_or(Value::Null);
-    r.check("W-16", list.len() == 10, format!("{} 个动作", list.len()));
+    // 第 14 阶段加"AI 改句(组合键)":10 → 11
+    r.check("W-16", list.len() == 11, format!("{} 个动作", list.len()));
     r.check("W-16", keys_of("focus_search") == json!(["ctrl-k", "ctrl-l"]) && keys_of("toggle_star") == json!(["ctrl-d", null]) && keys_of("open_vocab_page") == json!(["ctrl-4", null]), format!("默认:{}", Value::Array(list.clone())));
     r.check("W-16", list.iter().all(|a| a["desc"].as_str().is_some_and(|d| !d.is_empty())), "每个动作都有作用说明");
     for theme in [9u64, 4, 17] {

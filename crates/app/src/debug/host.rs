@@ -150,6 +150,10 @@ impl MainWindow {
                         .detach();
                     }
                     // 按键要在主窗口的更新之外派发:按键绑定和搜索框的事件会回头更新主窗口
+                    // AI 弹框里的按键和按钮:在弹框自己的窗口里做
+                    Op::Action(a @ (Action::AiPopupKey { .. } | Action::AiPopupOp { .. })) => {
+                        let _ = reply.send(dispatch_ai(&this, a, cx).await);
+                    }
                     Op::Action(a @ (Action::Type(_) | Action::Key(_) | Action::Submit | Action::PopupKey { .. })) => {
                         let r = dispatch_keys(&this, a, cx).await;
                         let gone = matches!(&r, Err(e) if e.code == "window_closed");
@@ -312,6 +316,7 @@ impl MainWindow {
             Action::SetTheme(n) => self.set_theme(n, cx),
             Action::SetView(v) => self.set_view(v, window, cx),
             Action::Translate(op) => self.translate_op(op, window, cx).map_err(ApiError::bad_request)?,
+            Action::Analyze(op) => self.analyze_op(op, window, cx).map_err(ApiError::bad_request)?,
             Action::Rail(view) => self.rail_click(view, window, cx),
             Action::ScrollToDict(key) => {
                 if !self.tabs.iter().any(|t| t.key == key) {
@@ -506,7 +511,19 @@ impl MainWindow {
                 self.vocab_export_result = None;
                 self.vocab_export_to(id, path, cx).map_err(vocab_error)?;
             }
-            Action::Type(_) | Action::Key(_) | Action::Submit | Action::PopupKey { .. } | Action::TabStrip { .. } => {
+            Action::AiSet { provider, fields, op } => {
+                self.debug_ai_set(&provider, fields, &op, window, cx).map_err(ApiError::bad_request)?
+            }
+            Action::AiStyle(style) => self.set_ai_style(style, cx),
+            Action::AiAltCc(on) => self.set_ai_alt_cc(on, cx),
+            Action::AiTrigger { text, at, own } => self.debug_ai_trigger(text, at, own, cx),
+            Action::Type(_)
+            | Action::Key(_)
+            | Action::Submit
+            | Action::PopupKey { .. }
+            | Action::TabStrip { .. }
+            | Action::AiPopupKey { .. }
+            | Action::AiPopupOp { .. } => {
                 return Err(ApiError::bad_request("按键和鼠标操作不能在主窗口的更新里执行"));
             }
         }
@@ -538,6 +555,16 @@ impl MainWindow {
             Target::Main if !screen::is_visible(self.own_hwnd) => Err(ApiError::invalid_state("主窗口已隐藏,截不到图")),
             Target::Main if screen::is_minimized(self.own_hwnd) => Err(ApiError::invalid_state("主窗口已最小化,截不到图")),
             Target::Main => Ok(self.own_hwnd),
+            Target::Ai(id) => {
+                let p = self
+                    .ai
+                    .popups
+                    .iter()
+                    .find(|p| p.id == id)
+                    .ok_or_else(|| ApiError::not_found(format!("没有编号为 {id} 的 AI 弹框")))?;
+                let hwnd = p.view.read(cx).hwnd;
+                if screen::is_visible(hwnd) { Ok(hwnd) } else { Err(ApiError::invalid_state(format!("AI 弹框 {id} 没有显示"))) }
+            }
             Target::Popup(id) if self.spare.as_ref().is_some_and(|s| s.id == id) => {
                 Err(ApiError::invalid_state(format!("取词框 {id} 是备用框,没有显示")))
             }
@@ -557,6 +584,7 @@ impl MainWindow {
     fn webview_for(&self, target: Target, cx: &App) -> Result<Entity<gpui_webview::WebView>, ApiError> {
         match target {
             Target::Main => Ok(self.webview.clone()),
+            Target::Ai(_) => Err(ApiError::bad_request("AI 弹框没有页面")),
             Target::Popup(id) => self
                 .popups
                 .iter()
@@ -689,6 +717,7 @@ async fn dispatch_strip(
             let main = this.upgrade().ok_or_else(ApiError::window_closed)?;
             cx.update(|window, cx| crate::tab_strip::debug_op(&main, op, window, cx)).map_err(closed)?
         }
+        Target::Ai(_) => return Err(ApiError::bad_request("AI 弹框没有标签栏")),
         Target::Popup(id) => {
             let (window, view) = this
                 .update(cx, |this, _| this.popups.iter().find(|p| p.id == id).map(|p| (p.window, p.view.clone())))
@@ -699,6 +728,35 @@ async fn dispatch_strip(
         }
     };
     r.map_err(ApiError::invalid_state)?;
+    Ok(Out::Json(200, json!({"ok": true, "query": null})))
+}
+
+/// AI 弹框里的按键和按钮
+async fn dispatch_ai(this: &WeakEntity<MainWindow>, action: Action, cx: &mut AsyncWindowContext) -> CallResult {
+    let id = match &action {
+        Action::AiPopupKey { id, .. } | Action::AiPopupOp { id, .. } => *id,
+        _ => return Err(ApiError::bad_request("不是 AI 弹框的操作")),
+    };
+    let (window, view) = this
+        .update(cx, |this, _| this.ai.popups.iter().find(|p| p.id == id).map(|p| (p.window, p.view.clone())))
+        .map_err(closed)?
+        .ok_or_else(|| ApiError::not_found(format!("没有编号为 {id} 的 AI 弹框")))?;
+    let gone = || ApiError::not_found(format!("AI 弹框 {id} 已关闭"));
+    match action {
+        Action::AiPopupKey { keys, .. } => {
+            let keys = keys.iter().map(|n| parse_key(n)).collect::<Result<Vec<_>, _>>()?;
+            cx.update_window(window, |_, window, cx| {
+                for k in keys {
+                    window.dispatch_keystroke(k, cx);
+                }
+            })
+            .map_err(|_| gone())?;
+        }
+        Action::AiPopupOp { op, .. } => {
+            cx.update_window(window, |_, window, cx| view.update(cx, |p, cx| p.debug_op(op, window, cx))).map_err(|_| gone())?;
+        }
+        _ => {}
+    }
     Ok(Out::Json(200, json!({"ok": true, "query": null})))
 }
 
@@ -729,6 +787,9 @@ async fn dispatch_keys(this: &WeakEntity<MainWindow>, action: Action, cx: &mut A
                 // 翻译页上打字进翻译框(第 12 阶段),否则进搜索框
                 if this.view == crate::window::View::Translate {
                     let input = this.translate.input.clone();
+                    input.update(cx, |s, cx| s.focus(window, cx));
+                } else if this.view == crate::window::View::Analyze {
+                    let input = this.analyze.input.clone();
                     input.update(cx, |s, cx| s.focus(window, cx));
                 } else {
                     this.focus_search(window, cx);

@@ -114,6 +114,47 @@ pub struct Settings {
     /// 只存与默认不同的动作;空列表表示未设置。规则和默认值在程序的 `shortcuts.rs` 里。
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub shortcuts: std::collections::BTreeMap<String, Vec<String>>,
+    /// AI 改句:用哪一家、各家的模型和地址、默认风格。密钥不在这里,在系统的凭据管理器里。
+    #[serde(default, skip_serializing_if = "AiSettings::is_default")]
+    pub ai: AiSettings,
+}
+
+/// AI 改句的设置(`[ai]`)
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AiSettings {
+    /// 选中文字后按住 Alt 连按两下 C(Alt+C+C)触发;默认打开,打开时不写进文件
+    #[serde(default = "yes", skip_serializing_if = "is_true")]
+    pub alt_cc: bool,
+    /// 正在用的服务(如 `openai`);空表示还没选
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub provider: String,
+    /// 默认的改句风格:`casual` / `normal` / `formal` / `technical`;不认识的值按 `normal`
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub style: String,
+    /// 各家的模型名;没写时用那一家的默认模型
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub models: std::collections::BTreeMap<String, String>,
+    /// 各家的接口根地址;没写时用那一家的默认地址。"自定义"必须写
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub base_urls: std::collections::BTreeMap<String, String>,
+}
+
+impl Default for AiSettings {
+    fn default() -> Self {
+        Self {
+            alt_cc: true,
+            provider: String::new(),
+            style: String::new(),
+            models: Default::default(),
+            base_urls: Default::default(),
+        }
+    }
+}
+
+impl AiSettings {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -193,6 +234,7 @@ impl Default for Settings {
             dicts: Vec::new(),
             translators: Vec::new(),
             shortcuts: Default::default(),
+            ai: AiSettings::default(),
         }
     }
 }
@@ -417,6 +459,28 @@ mod tests {
     }
 
     #[test]
+    fn stage14_a10_ai_section() {
+        let s = Settings::default();
+        assert!(s.ai.alt_cc);
+        let text = toml::to_string_pretty(&s).unwrap();
+        assert!(!text.contains("[ai]"), "{text}");
+        let mut s = Settings::default();
+        s.ai.provider = "openai".into();
+        s.ai.models.insert("openai".into(), "gpt-x".into());
+        let text = toml::to_string_pretty(&s).unwrap();
+        assert!(text.contains("[ai]") && text.contains("provider = \"openai\"") && !text.contains("alt_cc"), "{text}");
+        assert!(!text.lines().any(|l| l.trim_start().starts_with("key")), "{text}");
+        let mut s = Settings::default();
+        s.ai.alt_cc = false;
+        let text = toml::to_string_pretty(&s).unwrap();
+        assert!(text.contains("alt_cc = false"), "{text}");
+        let back: Settings = toml::from_str(&text).unwrap();
+        assert!(!back.ai.alt_cc);
+        let back: Settings = toml::from_str("").unwrap();
+        assert!(back.ai.alt_cc);
+    }
+
+    #[test]
     fn round_trip() {
         let dir = temp("rt");
         let path = dir.join("settings.toml");
@@ -449,6 +513,13 @@ mod tests {
                 TranslatorEntry { id: "deepl".into(), enabled: true },
                 TranslatorEntry { id: "azure".into(), enabled: false },
             ],
+            ai: AiSettings {
+                alt_cc: false,
+                provider: "deepseek".into(),
+                style: "technical".into(),
+                models: [("openai".to_string(), "gpt-x".to_string())].into_iter().collect(),
+                base_urls: [("custom".to_string(), "https://example.com/v1".to_string())].into_iter().collect(),
+            },
         };
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path).unwrap(), s);

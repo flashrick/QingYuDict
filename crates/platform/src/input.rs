@@ -1,5 +1,6 @@
-//! 注入按键:全部在这里(第 10 阶段 G-06)。两处用到:
-//! 模拟复制(D2,向别的程序发 Ctrl+C),和第 6 阶段起抢前台时的一次 Alt(`screen::activate`)。
+//! 注入按键:全部在这里(第 10 阶段 G-06)。三处用到:
+//! 模拟复制(D2,向别的程序发 Ctrl+C),第 6 阶段起抢前台时的一次 Alt(`screen::activate`),
+//! 以及 AI 改句的"应用"(向原来的程序发 Ctrl+V)。
 //!
 //! 每个注入的按键都带本程序的标记 [`crate::hook::INJECTED_MARK`],两个键盘钩子见到它都跳过(A-17)。
 
@@ -50,4 +51,23 @@ pub fn send_copy() -> Result<(), String> {
     let n = unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
     INJECTED.fetch_add(u64::from(n), Ordering::Relaxed);
     if n as usize == inputs.len() { Ok(()) } else { Err(format!("系统只接受了 {n} 个按键")) }
+}
+
+/// 发 Ctrl 按下、V 按下、V 松开、Ctrl 松开(AI 改句的"应用")。返回系统接受的个数是否为 4。
+pub fn send_paste() -> Result<(), String> {
+    let v = VIRTUAL_KEY(0x56);
+    let inputs = [
+        key(VK_CONTROL, false),
+        key(v, false),
+        key(v, true),
+        key(VK_CONTROL, true),
+    ];
+    // SAFETY: 传入有效的 INPUT 数组和它的元素大小
+    let n = unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+    INJECTED.fetch_add(u64::from(n), Ordering::Relaxed);
+    if n as usize == inputs.len() {
+        Ok(())
+    } else {
+        Err(format!("系统只接受了 {n} 个按键"))
+    }
 }
