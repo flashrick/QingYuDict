@@ -243,6 +243,9 @@ pub(crate) struct SelectRuntime {
     /// 设置页"不在这些程序里取词"的输入框和说明
     excluded_input: Option<Entity<InputState>>,
     pub excluded_error: Option<String>,
+    /// Chrome 扩展弹出的不抢焦点的框还开着:鼠标钩子先留着,点框外时关掉它(第 15 阶段)。
+    /// 双击和划词都关着时,这样的框只能靠钩子知道"点了框外";最后一个框关掉后卸下。
+    pub hold: bool,
 }
 
 fn to_rgb(c: Hsla) -> u32 {
@@ -327,14 +330,17 @@ impl MainWindow {
 
     /// 按设置装上或卸下鼠标钩子(A-07、C-15)
     pub(crate) fn apply_select_settings(&mut self, cx: &mut Context<Self>) {
+        // 告诉浏览器扩展:程序自己管不管网页里的双击、划词(第 15 阶段 D20)
+        crate::browser_host::publish_select(&self.settings);
         let cfg = self.select_config();
-        if !cfg.hook_needed() {
+        if !cfg.hook_needed() && !self.select.hold {
             self.select.watcher = None;
             self.select.pending = None;
             self.hide_icon();
             return;
         }
-        if self.select.uia.is_none() && self.select.uia_error.is_none() {
+        // 只为关框装钩子时不需要 UI 自动化(手势会被 `select_filter` 当作 disabled 丢掉)
+        if cfg.hook_needed() && self.select.uia.is_none() && self.select.uia_error.is_none() {
             match Uia::start() {
                 Ok(u) => self.select.uia = Some(u),
                 Err(e) => self.select.uia_error = Some(e),
@@ -454,6 +460,21 @@ impl MainWindow {
                 OpenPopup { id: p.id, shown: v.shown, pinned: v.pinned, waiting: v.noactivate && !v.clicked, rect }
             })
             .collect();
+        // 在还没被点过的框里按下:把框放到前台(点在词条区的 WebView 上时不经过框的子类,第 15 阶段 W-14)
+        if let UserInput::MouseDown(at) = input
+            && let Some(p) = list.iter().find(|p| p.shown && p.waiting && p.rect.contains(at))
+        {
+            let hwnd = self.popups.iter().find(|q| q.id == p.id).map(|q| q.view.read(cx).hwnd);
+            if let Some(hwnd) = hwnd {
+                let ok = ::platform::window_info::activate_clicked(hwnd);
+                if cfg!(debug_assertions) {
+                    eprintln!("[取词框] 点在框 {hwnd:#x} 里,放到前台:{ok}");
+                }
+                if ok {
+                    self.popup_clicked(hwnd, cx);
+                }
+            }
+        }
         let close = popups_to_close_on_input(&list, icon, input);
         for p in self.popups.iter().filter(|p| close.contains(&p.id)) {
             let (window, view) = (p.window, p.view.clone());

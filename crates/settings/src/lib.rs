@@ -46,6 +46,13 @@ fn default_mcp_port() -> u16 {
     47821
 }
 
+/// 浏览器扩展接口的默认端口(第 15 阶段)
+pub const DEFAULT_BROWSER_PORT: u16 = 47822;
+
+fn default_browser_port() -> u16 {
+    DEFAULT_BROWSER_PORT
+}
+
 fn default_sensitivity() -> String {
     "low".into()
 }
@@ -74,6 +81,12 @@ pub struct Settings {
     /// MCP 服务监听的本机端口。访问令牌不在这里,在系统的凭据管理器里。
     #[serde(default = "default_mcp_port")]
     pub mcp_port: u16,
+    /// 是否允许浏览器扩展连接(第 15 阶段);与开发者模式无关,默认关。连接码在凭据管理器里。
+    #[serde(default)]
+    pub browser_enabled: bool,
+    /// 浏览器扩展接口的本机端口;0 表示由系统分配(只为测试)
+    #[serde(default = "default_browser_port")]
+    pub browser_port: u16,
     /// 调试接口(架构文档 7.5)。只在开发者模式下有效;启动时决定,改动重启后生效。
     #[serde(default)]
     pub debug_api: bool,
@@ -221,6 +234,8 @@ impl Default for Settings {
             developer_mode: false,
             mcp_enabled: false,
             mcp_port: default_mcp_port(),
+            browser_enabled: false,
+            browser_port: default_browser_port(),
             debug_api: false,
             debug_port: 0,
             devtools_port: 0,
@@ -491,6 +506,8 @@ mod tests {
             developer_mode: true,
             mcp_enabled: true,
             mcp_port: 5000,
+            browser_enabled: true,
+            browser_port: 5001,
             debug_api: true,
             debug_port: 6001,
             devtools_port: 6002,
@@ -659,6 +676,9 @@ mcp_port = 0
         assert_eq!(s.capture_interval_ms, 500);
         assert!(!s.developer_mode && !s.mcp_enabled);
         assert_eq!(s.mcp_port, 47821);
+        // 第 15 阶段 A-04:旧设置文件没有浏览器扩展的两项时取默认值
+        assert!(!s.browser_enabled);
+        assert_eq!(s.browser_port, 47822);
         assert!(!s.debug_api);
         assert_eq!((s.debug_port, s.devtools_port), (0, 0));
         assert!(s.dicts[0].enabled);

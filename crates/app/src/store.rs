@@ -359,6 +359,21 @@ impl Store {
         self.run_query_with(id, word, cancel, false)
     }
 
+    /// 星标会收藏的原形(同 [`QueryOutcome::lemma`]):按显示顺序,第一个经词形还原查到的本地词典给出的原形。
+    /// 只查本地词典,不生成页面。浏览器扩展"加入生词本"用(第 15 阶段 D13)。在后台线程调用。
+    pub fn lemma_of(&self, word: &str) -> Option<String> {
+        let lib = self.library();
+        let mut hints: HashMap<usize, String> = HashMap::new();
+        for r in lib.query_all(word, &CancelToken::new()) {
+            if let Outcome::Found(found) = r.outcome
+                && let Via::Lemma { to, .. } = found.via
+            {
+                hints.insert(r.dict, to);
+            }
+        }
+        self.order.read().unwrap().iter().filter(|&&k| k < ONLINE_KEY_BASE).find_map(|k| hints.remove(k))
+    }
+
     /// 同 [`Self::run_query`];`offer_translate` 见 [`Self::put_not_found_page`]。
     pub fn run_query_with(
         &self,

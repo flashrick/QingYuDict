@@ -25,6 +25,9 @@ pub type Reply = Response<Cursor<Vec<u8>>>;
 /// 处理一个请求。在服务线程上调用,同一时刻只处理一个请求,可以阻塞。第二个参数是本服务监听的端口。
 pub type Handler = dyn Fn(&mut Request, u16) -> Reply + Send + Sync + 'static;
 
+/// 自己负责回复的处理函数:可以把请求交给别的线程,稍后再回(长时间等待的请求用)。
+pub type OwnedHandler = dyn Fn(Request, u16) + Send + Sync + 'static;
+
 /// 令牌的最短长度
 pub const MIN_TOKEN_LEN: usize = 16;
 
@@ -38,6 +41,18 @@ pub struct LoopbackServer {
 impl LoopbackServer {
     /// 在 `127.0.0.1:<端口>` 上启动;端口为 0 时由系统分配。`name` 用于线程名和错误说明。
     pub fn start(name: &str, port: u16, handler: Arc<Handler>) -> Result<Self, String> {
+        Self::start_owned(
+            name,
+            port,
+            Arc::new(move |mut request: Request, port: u16| {
+                let reply = handler(&mut request, port);
+                let _ = request.respond(reply);
+            }),
+        )
+    }
+
+    /// 同 [`Self::start`],但处理函数拿走请求、自己回复。
+    pub fn start_owned(name: &str, port: u16, handler: Arc<OwnedHandler>) -> Result<Self, String> {
         let http =
             tiny_http::Server::http(("127.0.0.1", port)).map_err(|e| format!("{name} 服务启动失败(端口 {port}): {e}"))?;
         let port = http.server_addr().to_ip().map_or(port, |a| a.port());
@@ -49,10 +64,7 @@ impl LoopbackServer {
                 while !thread_stop.load(Ordering::Relaxed) {
                     // 带超时地等请求,这样能定期检查停止标记
                     match http.recv_timeout(Duration::from_millis(200)) {
-                        Ok(Some(mut request)) => {
-                            let reply = handler(&mut request, port);
-                            let _ = request.respond(reply);
-                        }
+                        Ok(Some(request)) => handler(request, port),
                         Ok(None) => {}
                         Err(_) => break,
                     }

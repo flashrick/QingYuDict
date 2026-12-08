@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>轻语词典助手</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { width: 300px; }
+    header { padding: 12px 14px 10px; }
+    header img { width: 20px; height: 20px; }
+    .opt { padding: 4px 0; }
+    select { width: 100%; }
+    footer { padding: 8px 14px 12px; display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <img src="../icons/icon32.png" alt="">
+      <h1 class="grow">轻语词典助手</h1>
+    </div>
+    <div class="pill" id="conn" style="margin-top:6px"><span class="dot"></span><span id="conn-text">正在连接…</span></div>
+    <div id="conn-help" class="small muted" hidden style="margin-top:6px"></div>
+  </header>
+
+  <div class="section" id="site-box">
+    <div class="row">
+      <div class="grow">
+        <div id="site-name">当前网页</div>
+        <div class="small muted" id="site-count"></div>
+      </div>
+      <label class="switch" title="在这个网站上启用"><input type="checkbox" id="site-on"><span></span></label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="row opt">
+      <div class="grow">高亮生词本里的词</div>
+      <label class="switch"><input type="checkbox" id="highlight"><span></span></label>
+    </div>
+    <div class="row opt">
+      <div class="grow">鼠标停在生词上显示卡片</div>
+      <label class="switch"><input type="checkbox" id="hoverCard"><span></span></label>
+    </div>
+    <div class="row opt">
+      <div class="grow">双击单词查词</div>
+      <label class="switch"><input type="checkbox" id="dblclick"><span></span></label>
+    </div>
+    <div class="row opt">
+      <div class="grow">选中文字后显示查词图标</div>
+      <label class="switch"><input type="checkbox" id="selectIcon"><span></span></label>
+    </div>
+    <div class="small muted" id="app-handles" hidden></div>
+  </div>
+
+  <div class="section">
+    <div class="opt">
+      <div class="small muted">高亮哪些词</div>
+      <select id="scope"><option value="all">全部生词本</option></select>
+    </div>
+    <div class="opt">
+      <div class="small muted">高亮样式</div>
+      <select id="style">
+        <option value="bg">黄色背景</option>
+        <option value="underline">橙色下划线</option>
+        <option value="text">橙色文字</option>
+      </select>
+    </div>
+  </div>
+
+  <footer>
+    <a id="open-options">连接设置</a>
+    <a id="open-shortcuts">快捷键</a>
+  </footer>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

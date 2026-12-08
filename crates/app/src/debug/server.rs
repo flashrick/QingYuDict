@@ -242,6 +242,9 @@ pub(crate) enum Action {
     SetMcp(bool),
     /// "重新生成"令牌
     McpRegenerateToken,
+    /// 浏览器扩展接口的开关(第 15 阶段)
+    SetBrowser(bool),
+    BrowserRegenerateToken,
     /// 词典行的"恢复默认样式"
     ResetDictStyle(u64),
     // 第 9 阶段 D5:都调用与界面相同的函数
@@ -979,6 +982,8 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
         "set_developer" => Action::SetDeveloper(required_bool(v, "on")?),
         "set_mcp" => Action::SetMcp(required_bool(v, "on")?),
         "mcp_regenerate_token" => Action::McpRegenerateToken,
+        "set_browser" => Action::SetBrowser(required_bool(v, "on")?),
+        "browser_regenerate_token" => Action::BrowserRegenerateToken,
         "reset_dict_style" => Action::ResetDictStyle(slot_arg(v)?),
         "add_dict_folder" => Action::AddDictFolder(str_arg(v, "path")?),
         "set_sidebar" => Action::SetSidebar(side_view_arg(v, "view")?),
@@ -1488,6 +1493,8 @@ mod tests {
         assert_eq!(action("set_developer", json!({"on": false})), Ok(Action::SetDeveloper(false)));
         assert_eq!(action("set_mcp", json!({"on": true})), Ok(Action::SetMcp(true)));
         assert_eq!(action("mcp_regenerate_token", json!({})), Ok(Action::McpRegenerateToken));
+        assert_eq!(action("set_browser", json!({"on": true})), Ok(Action::SetBrowser(true)));
+        assert_eq!(action("browser_regenerate_token", json!({})), Ok(Action::BrowserRegenerateToken));
         assert_eq!(action("reset_dict_style", json!({"slot": 3})), Ok(Action::ResetDictStyle(3)));
         assert_eq!(action("set_view", json!({"view": "lookup"})), Ok(Action::SetView(View::Lookup)));
         assert_eq!(

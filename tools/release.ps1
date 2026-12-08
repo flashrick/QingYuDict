@@ -72,6 +72,14 @@ $files = [ordered]@{
     'OFL-Inter.txt'    = Join-Path $root 'crates\render\fonts\OFL-Inter.txt'
     'OFL-Nunito.txt'   = Join-Path $root 'crates\render\fonts\OFL-Nunito.txt'
 }
+# Chrome 扩展(第 15 阶段):放在 chrome-extension\ 子文件夹里,用户在 Chrome 里"加载已解压的扩展程序"选它。
+# 测试和开发用的文件不打包。这是 zip 里唯一的子文件夹(R-04 原来要求条目全在根目录;更新程序本来就支持子文件夹)。
+$extRoot = Join-Path $root 'chrome-extension'
+foreach ($f in Get-ChildItem -Path $extRoot -Recurse -File) {
+    $rel = $f.FullName.Substring($extRoot.Length + 1).Replace([char]92, [char]47)
+    if ($rel -like 'tests/*' -or $rel -eq 'package.json' -or $rel -eq 'README.md') { continue }
+    $files["chrome-extension/$rel"] = $f.FullName
+}
 $notices = Join-Path $dist 'THIRD-PARTY-NOTICES.txt'
 if (Test-Path $notices) { $files['THIRD-PARTY-NOTICES.txt'] = $notices }
 else { Write-Host 'release: 没有 target\dist\THIRD-PARTY-NOTICES.txt(工作流里由 cargo about 生成),不打包' -ForegroundColor Yellow }

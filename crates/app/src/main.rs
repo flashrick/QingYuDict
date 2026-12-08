@@ -20,6 +20,7 @@ mod folder_scan;
 mod history;
 mod manager;
 mod md_style;
+mod browser_host;
 mod mcp_host;
 mod nav;
 mod notices;

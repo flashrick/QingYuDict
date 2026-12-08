@@ -13,6 +13,7 @@
 //! 工具的实际执行由界面层实现 [`Host`]:它把命令通过通道发给界面线程,
 //! 与用户在设置页里操作走同一条路径。
 
+pub mod browser;
 pub mod http;
 pub mod protocol;
 pub mod server;

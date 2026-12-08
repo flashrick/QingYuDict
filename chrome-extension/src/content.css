@@ -1,0 +1,20 @@
+/* 生词高亮的三种样式(第 15 阶段 D8)。只用 CSS 自定义高亮,不改网页的 DOM。
+   放在扩展清单里加载:网页的 CSP 管不到。 */
+::highlight(qingyu-bg) {
+  background-color: rgba(255, 200, 40, 0.42);
+}
+::highlight(qingyu-underline) {
+  text-decoration: underline 2px rgba(232, 112, 20, 0.95);
+  text-underline-offset: 3px;
+}
+::highlight(qingyu-text) {
+  color: #d9480f;
+}
+@media (prefers-color-scheme: dark) {
+  ::highlight(qingyu-bg) {
+    background-color: rgba(255, 196, 0, 0.32);
+  }
+  ::highlight(qingyu-text) {
+    color: #ff922b;
+  }
+}

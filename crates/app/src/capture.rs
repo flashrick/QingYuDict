@@ -107,15 +107,29 @@ pub(crate) struct PopupInfo {
     pub shown: bool,
     pub pinned: bool,
     pub hwnd: isize,
+    /// 前台变化时鼠标在这个框上
+    pub under_cursor: bool,
 }
 
-/// 前台窗口变成 `foreground` 之后要关掉哪些框(D4):已显示、未固定、不是前台窗口的。
+/// 前台窗口变成 `foreground` 之后要关掉哪些框(D4):已显示、未固定、不是前台窗口、鼠标也不在它上面的。
 /// 前台为 0(切换途中)时一个都不关。
+///
+/// 鼠标在框上时不关(第 15 阶段):点框里的词条区(WebView)时,前台可能先报成 WebView 自己的窗口,
+/// 不是框,这时框不能关(用户实测:点 Chrome 扩展弹出的框,框就消失)。
 pub(crate) fn popups_to_close(popups: &[PopupInfo], foreground: isize) -> Vec<u64> {
     if foreground == 0 {
         return Vec::new();
     }
-    popups.iter().filter(|p| p.shown && !p.pinned && p.hwnd != foreground).map(|p| p.id).collect()
+    popups.iter().filter(|p| p.shown && !p.pinned && p.hwnd != foreground && !p.under_cursor).map(|p| p.id).collect()
+}
+
+/// 前台变成 `foreground` 时,哪些不抢焦点、还没被点过的框算作被点进去了:前台就是它。
+/// 点词条区(WebView)不经过框的子类(不发 `WM_MOUSEACTIVATE` 给它),框到了前台时在这里补上"点过"(小验证 X3 的另一条路)。
+pub(crate) fn popups_clicked_by_foreground(popups: &[(PopupInfo, bool)], foreground: isize) -> Vec<u64> {
+    if foreground == 0 {
+        return Vec::new();
+    }
+    popups.iter().filter(|(p, waiting)| p.shown && *waiting && p.hwnd == foreground).map(|(p, _)| p.id).collect()
 }
 
 /// 快捷取词的计数(调试状态的 `capture`)
@@ -123,6 +137,28 @@ pub(crate) fn popups_to_close(popups: &[PopupInfo], foreground: isize) -> Vec<u6
 pub(crate) struct CaptureStats {
     pub ignored: u64,
     pub last_trigger: Option<Value>,
+    /// 因为和上一个框重复而没有弹的次数(第 15 阶段 D7)
+    pub deduped: u64,
+}
+
+/// 两次弹框算重复的时间(第 15 阶段 D7)
+pub(crate) const DUPLICATE_WINDOW: Duration = Duration::from_millis(1500);
+
+/// 这次弹框是不是上一次的重复(第 15 阶段 D7):同一次双击或划词,从 Chrome 扩展和程序自己的
+/// 双击 / 划词取词两条路都来了。只看这两类来源之间、文字相同(不分大小写)、相隔 1.5 秒以内的;
+/// 同一来源连着来的(用户自己又双击了一次)不算。
+pub(crate) fn duplicate(
+    prev_text: &str,
+    prev: crate::popup::Origin,
+    prev_at: Instant,
+    text: &str,
+    origin: crate::popup::Origin,
+    now: Instant,
+) -> bool {
+    use crate::popup::Origin::{Browser, Double, Drag};
+    let gesture = |o| matches!(o, Double | Drag);
+    let pair = (prev == Browser && gesture(origin)) || (gesture(prev) && origin == Browser);
+    pair && now.saturating_duration_since(prev_at) < DUPLICATE_WINDOW && prev_text.trim().eq_ignore_ascii_case(text.trim())
 }
 
 impl MainWindow {
@@ -157,7 +193,10 @@ impl MainWindow {
         // 照此处理会把刚弹出的新框关掉。所以收到事件后稍等一下,等状态稳定,
         // 再问系统现在的前台窗口到底是谁;这期间积压的事件一并丢弃。
         cx.spawn(async move |this, cx| {
-            while fg_rx.recv().await.is_ok() {
+            while let Ok(raw) = fg_rx.recv().await {
+                if cfg!(debug_assertions) {
+                    eprintln!("[取词框] 前台事件 {raw:#x}");
+                }
                 cx.background_executor().timer(FOREGROUND_SETTLE).await;
                 while fg_rx.try_recv().is_ok() {}
                 let foreground = ::platform::screen::foreground_window();
@@ -203,7 +242,9 @@ impl MainWindow {
         self.hide_icon();
         self.select_cancel_pending();
         match outcome {
-            Outcome::Show(s) => self.show_popup(s, at, trigger_ms, crate::popup::ShowOpts::CTRL_CC, cx),
+            Outcome::Show(s) => {
+                self.show_popup(s, at, trigger_ms, crate::popup::ShowOpts::CTRL_CC, cx);
+            }
             Outcome::Ignored(_) => self.capture_stats.ignored += 1,
         }
     }
@@ -301,6 +342,7 @@ impl MainWindow {
 
     /// 弹出一个取词框显示选中的内容。每次触发都另开一个新框。
     /// `at` 代替鼠标位置(调试接口);`trigger_ms` 是触发的时刻(计时用)。
+    /// 同一次双击从 Chrome 扩展和程序自己的双击取词两条路来时,只弹第一个(第 15 阶段 D7),返回 `false`。
     pub(crate) fn show_popup(
         &mut self,
         selection: Selection,
@@ -308,12 +350,20 @@ impl MainWindow {
         trigger_ms: Option<f64>,
         opts: crate::popup::ShowOpts,
         cx: &mut Context<Self>,
-    ) {
+    ) -> bool {
+        let now = Instant::now();
+        if let Some((text, origin, when)) = &self.last_shown
+            && duplicate(text, *origin, *when, selection.text(), opts.origin, now)
+        {
+            self.capture_stats.deduped += 1;
+            return false;
+        }
+        self.last_shown = Some((selection.text().to_string(), opts.origin, now));
         let (popup, from_spare) = match self.spare.take() {
             Some(p) => (Some(p), true),
             None => (self.create_popup(cx), false),
         };
-        let Some(popup) = popup else { return };
+        let Some(popup) = popup else { return false };
         let (window, view) = (popup.window, popup.view.clone());
         self.popups.push(popup);
         // 放到下一轮:窗口刚创建时不能在同一次更新里再借用它
@@ -325,6 +375,7 @@ impl MainWindow {
             let _ = this.update(cx, |this, cx| this.prepare_spare(cx));
         })
         .detach();
+        true
     }
 
     pub(crate) fn on_foreground(&mut self, foreground: isize, cx: &mut Context<Self>) {
@@ -333,14 +384,28 @@ impl MainWindow {
         if cfg!(debug_assertions) {
             eprintln!("[取词框] 前台窗口变为 {foreground:#x}");
         }
-        let infos: Vec<PopupInfo> = self
+        let cursor = ::platform::screen::cursor_pos();
+        let infos: Vec<(PopupInfo, bool)> = self
             .popups
             .iter()
             .map(|p| {
                 let v = p.view.read(cx);
-                PopupInfo { id: p.id, shown: v.shown, pinned: v.pinned, hwnd: v.hwnd }
+                let under_cursor = ::platform::screen::window_rect(v.hwnd)
+                    .is_some_and(|r| cursor.0 >= r.left && cursor.0 < r.right && cursor.1 >= r.top && cursor.1 < r.bottom);
+                (PopupInfo { id: p.id, shown: v.shown, pinned: v.pinned, hwnd: v.hwnd, under_cursor }, v.noactivate && !v.clicked)
             })
             .collect();
+        for id in popups_clicked_by_foreground(&infos, foreground) {
+            if let Some(p) = self.popups.iter().find(|p| p.id == id) {
+                p.view.update(cx, |v, cx| {
+                    v.clicked = true;
+                    // 同子类:从此与 Ctrl+C+C 的框一样,可以激活
+                    ::platform::window_info::set_no_activate(v.hwnd, false);
+                    cx.notify();
+                });
+            }
+        }
+        let infos: Vec<PopupInfo> = infos.into_iter().map(|(p, _)| p).collect();
         let close = popups_to_close(&infos, foreground);
         for p in self.popups.iter().filter(|p| close.contains(&p.id)) {
             let (window, view) = (p.window, p.view.clone());
@@ -352,8 +417,18 @@ impl MainWindow {
     }
 
     /// 取词框关闭后由它自己回报。
-    pub(crate) fn popup_closed(&mut self, id: u64) {
+    pub(crate) fn popup_closed(&mut self, id: u64, cx: &mut Context<Self>) {
         self.popups.retain(|p| p.id != id);
+        // Chrome 扩展的框都关了:为它装的鼠标钩子卸下(第 15 阶段)
+        if self.select.hold
+            && !self.popups.iter().any(|p| {
+                let v = p.view.read(cx);
+                v.origin == crate::popup::Origin::Browser && v.noactivate && !v.clicked
+            })
+        {
+            self.select.hold = false;
+            self.apply_select_settings(cx);
+        }
     }
 
     /// 主题变了:通知所有取词框(包括备用的)。
@@ -409,6 +484,7 @@ impl MainWindow {
             "events": self.watcher.as_ref().map(KeyboardWatcher::events_seen),
             "triggers": self.watcher.as_ref().map(KeyboardWatcher::triggers),
             "ignored": self.capture_stats.ignored,
+            "deduped": self.capture_stats.deduped,
             "last_trigger": self.capture_stats.last_trigger,
             "hotkey": self.hotkey_state(),
         })
@@ -417,9 +493,27 @@ impl MainWindow {
 
 #[cfg(test)]
 mod tests {
+    /// 第 15 阶段 D7:只有扩展和双击 / 划词之间、1.5 秒内、文字相同的算重复
+    #[test]
+    fn d7_duplicate() {
+        use crate::popup::Origin::*;
+        let t0 = Instant::now();
+        let soon = t0 + Duration::from_millis(400);
+        let late = t0 + Duration::from_millis(1600);
+        assert!(duplicate("study", Double, t0, "Study", Browser, soon));
+        assert!(duplicate("study", Browser, t0, "study", Double, soon));
+        assert!(duplicate("give up", Browser, t0, "give up", Drag, soon));
+        assert!(!duplicate("study", Double, t0, "study", Browser, late));
+        assert!(!duplicate("study", Double, t0, "studies", Browser, soon));
+        assert!(!duplicate("study", Browser, t0, "study", Browser, soon));
+        assert!(!duplicate("study", Double, t0, "study", Double, soon));
+        assert!(!duplicate("study", CtrlCc, t0, "study", Browser, soon));
+        assert!(!duplicate("study", Browser, t0, "study", Hotkey, soon));
+    }
+
     use std::time::{Duration, Instant};
 
-    use super::{FakeClipboard, Outcome, PopupInfo, popups_to_close, take_selection};
+    use super::{FakeClipboard, Outcome, PopupInfo, duplicate, popups_clicked_by_foreground, popups_to_close, take_selection};
     use crate::selection::Selection;
 
     const WAIT: Duration = super::CLIPBOARD_WAIT;
@@ -452,12 +546,26 @@ mod tests {
 
     #[test]
     fn a13_popups_to_close() {
-        let p = |id, shown, pinned, hwnd| PopupInfo { id, shown, pinned, hwnd };
+        let p = |id, shown, pinned, hwnd| PopupInfo { id, shown, pinned, hwnd, under_cursor: false };
         let list = [p(1, true, false, 10), p(2, true, true, 20), p(3, false, false, 30), p(4, true, false, 40)];
         assert_eq!(popups_to_close(&list, 99), vec![1, 4], "固定的、备用的不关");
         assert_eq!(popups_to_close(&list, 10), vec![4], "前台是它自己时不关它");
         assert!(popups_to_close(&list, 0).is_empty(), "前台为 0 时一个都不关");
         let ab = [p(1, true, true, 10), p(2, true, false, 20)];
         assert_eq!(popups_to_close(&ab, 10), vec![2], "前台为固定的 A:只关 B");
+        // 第 15 阶段:鼠标在框上(点了框里的 WebView,前台报成别的窗口)时不关它
+        let under = [PopupInfo { under_cursor: true, ..p(1, true, false, 10) }, p(4, true, false, 40)];
+        assert_eq!(popups_to_close(&under, 77), vec![4], "鼠标在 1 上:只关 4");
+    }
+
+    /// 第 15 阶段:点进不抢焦点的框的词条区,框到了前台,算作点过
+    #[test]
+    fn x3_clicked_by_foreground() {
+        let p = |id, hwnd, under_cursor| PopupInfo { id, shown: true, pinned: false, hwnd, under_cursor };
+        let list = [(p(1, 10, false), true), (p(2, 20, true), true), (p(3, 30, false), true), (p(4, 40, true), false)];
+        assert_eq!(popups_clicked_by_foreground(&list, 10), vec![1], "前台是 1;鼠标在 2 上不算(它没到前台,算点过就关不掉了)");
+        assert!(popups_clicked_by_foreground(&list, 99).is_empty(), "前台是别的:一个都不算");
+        assert!(popups_clicked_by_foreground(&list, 40).is_empty(), "4 已经点过");
+        assert!(popups_clicked_by_foreground(&list, 0).is_empty());
     }
 }

@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Threading::{
-    GetCurrentProcessId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    AttachThreadInput, GetCurrentThreadId, GetCurrentProcessId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     QueryFullProcessImageNameW,
 };
 use windows::Win32::UI::Shell::{
@@ -13,7 +13,8 @@ use windows::Win32::UI::Shell::{
     SetWindowSubclass,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetClassNameW, GetWindowLongPtrW, GetWindowThreadProcessId, MA_ACTIVATE, SetForegroundWindow,
+    GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId, MA_ACTIVATE,
+    SetForegroundWindow,
     SetWindowLongPtrW, WM_MOUSEACTIVATE, WS_EX_NOACTIVATE,
 };
 
@@ -104,6 +105,30 @@ pub fn set_no_activate(window: isize, on: bool) {
         if new != ex {
             SetWindowLongPtrW(hwnd(window), GWL_EXSTYLE, new);
         }
+    }
+}
+
+/// 用户刚在不抢焦点的框里按下鼠标、但这一下没经过框的子类(按在了框里别的进程的子窗口上,
+/// 比如 WebView2 的页面)时:去掉 `WS_EX_NOACTIVATE`,把框放到前台。
+///
+/// 不注入 Alt 键(前台若是 Chrome,Alt 会打开它的菜单):直接放不上时,先把本线程的输入状态
+/// 挂到前台窗口的线程上再放,放完马上解开。返回框现在是不是前台。
+pub fn activate_clicked(window: isize) -> bool {
+    set_no_activate(window, false);
+    // SAFETY: 只对窗口句柄和线程编号调用系统函数;挂上的输入状态在同一个块里解开
+    unsafe {
+        if SetForegroundWindow(hwnd(window)).as_bool() && GetForegroundWindow() == hwnd(window) {
+            return true;
+        }
+        let fg = GetForegroundWindow();
+        let fg_thread = GetWindowThreadProcessId(fg, None);
+        let me = GetCurrentThreadId();
+        let attached = fg_thread != 0 && fg_thread != me && AttachThreadInput(me, fg_thread, true).as_bool();
+        let _ = SetForegroundWindow(hwnd(window));
+        if attached {
+            let _ = AttachThreadInput(me, fg_thread, false);
+        }
+        GetForegroundWindow() == hwnd(window)
     }
 }
 

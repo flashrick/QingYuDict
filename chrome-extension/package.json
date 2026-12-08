@@ -1,0 +1,9 @@
+{
+  "name": "qingyu-chrome-extension",
+  "private": true,
+  "description": "轻语词典助手的测试脚本;扩展本身不需要构建,也没有依赖",
+  "scripts": {
+    "test": "node --test tests",
+    "e2e": "node tests/e2e.mjs"
+  }
+}

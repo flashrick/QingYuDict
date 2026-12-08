@@ -15,6 +15,7 @@ settings.workspace = true
 platform.workspace = true
 online.workspace = true
 mcp.workspace = true
+lemma.workspace = true
 # 自动更新(验收文档《自动更新与首个发布》)
 update.workspace = true
 png = "0.17"

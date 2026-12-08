@@ -1,0 +1,26 @@
+{
+  "enabled": false,
+  "running": false,
+  "port": null,
+  "token": null,
+  "error": null,
+  "calls": 23,
+  "by_op": {
+    "add": 3,
+    "wait": 3,
+    "remove": 1,
+    "vocab": 3,
+    "word": 1,
+    "status": 7,
+    "match": 1,
+    "lookup": 4
+  },
+  "snapshots": 6,
+  "last": {
+    "op": "status",
+    "ok": true,
+    "ago_ms": 610
+  },
+  "rev": 8,
+  "extension_dir": "\\\\?\\C:\\qy-map\\E\\workspace\\www\\QingYuDict\\.claude\\worktrees\\chrome-dictionary-plugin-3e39b6\\chrome-extension"
+}

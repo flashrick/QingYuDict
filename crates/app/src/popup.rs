@@ -127,6 +127,8 @@ pub(crate) enum Origin {
     Hotkey,
     /// 主窗口翻译页里选中英文词点"查询"(第 12 阶段 D24)
     Translate,
+    /// Chrome 扩展发来的查词(第 15 阶段 D5)
+    Browser,
 }
 
 impl Origin {
@@ -137,6 +139,7 @@ impl Origin {
             Self::Drag => "drag",
             Self::Hotkey => "hotkey",
             Self::Translate => "translate",
+            Self::Browser => "browser",
         }
     }
 
@@ -691,7 +694,7 @@ impl Popup {
         let id = self.id;
         if let Some(main) = self.main.upgrade() {
             cx.spawn(async move |_, cx| {
-                main.update(cx, |m, _| m.popup_closed(id));
+                main.update(cx, |m, cx| m.popup_closed(id, cx));
             })
             .detach();
         }

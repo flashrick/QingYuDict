@@ -91,6 +91,11 @@ pub struct MainWindow {
     pub(crate) mcp_error: Option<String>,
     pub(crate) mcp_stats: crate::mcp_host::Stats,
 
+    // 浏览器扩展接口(第 15 阶段,见 browser_host.rs)
+    pub(crate) browser: crate::browser_host::BrowserState,
+    /// 上一个弹出的取词框:文字、来源、时刻(第 15 阶段 D7 的去重)
+    pub(crate) last_shown: Option<(String, crate::popup::Origin, std::time::Instant)>,
+
     // 托盘与单实例(见 tray.rs)
     pub(crate) tray: Option<::platform::tray::Tray>,
     pub(crate) tray_error: Option<String>,
@@ -288,6 +293,8 @@ impl MainWindow {
             mcp_token: None,
             mcp_error: None,
             mcp_stats: Default::default(),
+            browser: Default::default(),
+            last_shown: None,
             tray: None,
             tray_error: None,
             hint: Default::default(),
@@ -361,6 +368,7 @@ impl MainWindow {
         this.start_select(window, cx);
         this.start_ai(window, cx);
         this.start_mcp_bridge(window, cx);
+        this.start_browser_bridge(window, cx);
         this.start_debug(window, cx);
         this.start_tray(window, cx);
         this.start_update(window, cx);

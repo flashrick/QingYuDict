@@ -308,6 +308,7 @@ impl MainWindow {
         v["words_db"] = self.words_db_debug();
         v["sync"] = self.sync_debug();
         v["select"] = self.select_state();
+        v["browser"] = self.browser_state();
         v["vocab_page"] = self.vocab_page_state();
         v["shortcuts"] = self.shortcuts_state();
         v["shortcuts_confirming"] = json!(self.shortcut_ui.confirming_all);

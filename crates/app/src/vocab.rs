@@ -12,6 +12,19 @@ use crate::wordlog::{self, LoadError, Raw, VOCAB_HEADER};
 use crate::words_db::{Cmd, Db, Snapshot};
 
 pub const DEFAULT_NAME: &str = "默认生词本";
+
+/// 生词本的版本号:内存里的生词本每变一次加一(建出来、加词、删词、建本、改名、删本、换当前)。
+/// 浏览器扩展接口据此知道要不要重新取一份(第 15 阶段 D14)。全进程只有一份 `Vocab`,所以放全局。
+pub static REV: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+fn bump() {
+    REV.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// 现在的版本号
+pub fn rev() -> u64 {
+    REV.load(std::sync::atomic::Ordering::Relaxed)
+}
 pub const MAX_NAME_CHARS: usize = 30;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -183,6 +196,7 @@ impl Vocab {
                 Book { meta: meta.clone(), words: list }
             })
             .collect();
+        bump();
         Self { loaded: true, books, current: s.current, next_id: s.next_id, db }
     }
 
@@ -225,6 +239,7 @@ impl Vocab {
         let meta = BookMeta { id, name, created: wordlog::now_ms() };
         self.send(Cmd::BookCreate { meta: meta.clone(), pos: self.books.len() });
         self.books.push(Book { meta, words: WordList::default() });
+        bump();
         Ok(id)
     }
 
@@ -233,6 +248,7 @@ impl Vocab {
         let name = validate_name(name, self.names(), Some(id)).map_err(|e| VocabError::Bad(e.into()))?;
         self.send(Cmd::BookRename { id, name: name.clone() });
         self.books[i].meta.name = name;
+        bump();
         Ok(())
     }
 
@@ -252,6 +268,7 @@ impl Vocab {
             self.current = self.books[0].meta.id;
             self.send(Cmd::SetCurrent(self.current));
         }
+        bump();
         Ok(())
     }
 
@@ -260,6 +277,7 @@ impl Vocab {
         if self.current != id {
             self.current = id;
             self.send(Cmd::SetCurrent(id));
+            bump();
         }
         Ok(())
     }
@@ -279,6 +297,7 @@ impl Vocab {
         let b = &mut self.books[i];
         let changed = if on { b.words.insert_new(word, now) } else { b.words.remove(word) };
         if changed {
+            bump();
             self.send(if on {
                 Cmd::VocabAdd { book: id, word: word.to_string(), at_ms: now }
             } else {
@@ -298,6 +317,7 @@ impl Vocab {
         self.check_loaded()?;
         let removed = self.books[i].words.remove_keys(keys);
         if removed > 0 {
+            bump();
             self.send(Cmd::VocabRemove { book: id, keys: keys.iter().cloned().collect() });
         }
         Ok(removed)

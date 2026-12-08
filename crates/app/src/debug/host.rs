@@ -386,6 +386,13 @@ impl MainWindow {
                 }
                 self.regenerate_mcp_token(cx)
             }
+            Action::SetBrowser(on) => self.set_browser_enabled(on, cx),
+            Action::BrowserRegenerateToken => {
+                if self.browser.server.is_none() {
+                    return Err(ApiError::invalid_state("浏览器扩展接口没有在运行"));
+                }
+                self.regenerate_browser_token(cx)
+            }
             Action::ResetDictStyle(slot) => {
                 let i = self
                     .slots

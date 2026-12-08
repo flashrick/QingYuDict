@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轻语词典助手 · 设置</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    main { max-width: 620px; margin: 0 auto; padding: 28px 16px 40px; }
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    header img { width: 32px; height: 32px; }
+    h1 { font-size: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    label.field { display: block; margin: 10px 0 4px; font-weight: 600; }
+    #token { width: 100%; font-family: ui-monospace, Consolas, monospace; }
+    #port { width: 110px; }
+    .actions { margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    ol { margin: 6px 0 0; padding-left: 20px; }
+    li { margin: 3px 0; }
+    code { background: var(--field); padding: 1px 5px; border-radius: 4px; }
+    kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../icons/icon128.png" alt="">
+      <div>
+        <h1>轻语词典助手</h1>
+        <div class="muted small">配合 Windows 上的轻语词典使用</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>连接轻语词典</h2>
+      <ol class="small">
+        <li>打开轻语词典,进入 <b>设置 · 浏览器扩展</b>,打开“允许浏览器扩展连接”。</li>
+        <li>点连接码旁边的“复制”,粘贴到下面,点“连接”。</li>
+      </ol>
+      <label class="field" for="token">连接码</label>
+      <input type="text" id="token" autocomplete="off" spellcheck="false" placeholder="64 位的十六进制数">
+      <label class="field" for="port">端口</label>
+      <input type="number" id="port" min="1" max="65535" placeholder="47822">
+      <span class="small muted">一般不用改;与轻语词典 settings.toml 里的 browser_port 相同</span>
+      <div class="actions">
+        <button class="primary" id="connect">连接</button>
+        <button id="disconnect">清除连接码</button>
+        <span id="result" class="small"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>怎么用</h2>
+      <ul class="small">
+        <li>生词本里的词在网页里高亮显示,变形(<code>studies</code>、<code>went</code>)和词组(<code>give up</code>)也算。鼠标停在高亮的词上会出一张小卡片,可以查词或移出生词本。</li>
+        <li>双击单词,或选中文字后点旁边的“查”图标,在鼠标旁弹出轻语词典的取词框。</li>
+        <li>选中文字后按 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> 也能查词(可以 <a id="shortcuts">改快捷键</a>)。</li>
+        <li>右键菜单里有“用轻语词典查询”和“加入生词本”(加到轻语词典的当前生词本,变形会加原形)。</li>
+        <li>工具栏上的图标里可以开关各项、选高亮哪本生词本、在某个网站停用。</li>
+      </ul>
+    </section>
+  </main>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

@@ -62,13 +62,15 @@ pub(crate) enum SettingsTab {
     Words,
     /// 同步(第 11 阶段 12.18)
     Sync,
+    /// 浏览器扩展(第 15 阶段)
+    Browser,
     Developer,
     /// 关于与更新(自动更新验收 U-23)
     About,
 }
 
 impl SettingsTab {
-    const ALL: [SettingsTab; 9] = [
+    const ALL: [SettingsTab; 10] = [
         Self::Dicts,
         Self::Translate,
         Self::Ai,
@@ -76,6 +78,7 @@ impl SettingsTab {
         Self::Capture,
         Self::Words,
         Self::Sync,
+        Self::Browser,
         Self::Developer,
         Self::About,
     ];
@@ -90,6 +93,7 @@ impl SettingsTab {
             Self::Capture => "shortcuts",
             Self::Words => "words",
             Self::Sync => "sync",
+            Self::Browser => "browser",
             Self::Developer => "developer",
             Self::About => "about",
         }
@@ -117,6 +121,7 @@ impl SettingsTab {
             Self::Capture => "快捷键与取词",
             Self::Words => "生词本与历史",
             Self::Sync => "同步",
+            Self::Browser => "浏览器扩展",
             Self::Developer => "开发者",
             Self::About => "关于",
         }
@@ -172,6 +177,7 @@ impl MainWindow {
             SettingsTab::Capture => self.render_capture_page(cx).into_any_element(),
             SettingsTab::Words => self.render_words_page(cx).into_any_element(),
             SettingsTab::Sync => self.render_sync_page(cx).into_any_element(),
+            SettingsTab::Browser => self.render_browser_page(cx).into_any_element(),
             SettingsTab::Developer => self.render_developer_page(cx).into_any_element(),
             SettingsTab::About => self.render_about_page(cx).into_any_element(),
         };
