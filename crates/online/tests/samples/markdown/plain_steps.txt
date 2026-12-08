@@ -1,0 +1,4 @@
+To reset the router:
+1. Unplug the power cable.
+2. Wait thirty seconds.
+3. Plug it back in and wait for the light to turn green.

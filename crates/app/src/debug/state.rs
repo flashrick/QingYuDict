@@ -110,6 +110,7 @@ impl MainWindow {
         });
         let view = match self.view {
             View::Lookup => "lookup".to_string(),
+            View::Translate => "translate".to_string(),
             View::Settings(tab) => format!("settings/{}", tab.slug()),
             View::Vocab => "vocab".to_string(),
         };
@@ -309,6 +310,25 @@ impl MainWindow {
         v["shortcuts"] = self.shortcuts_state();
         v["shortcuts_confirming"] = json!(self.shortcut_ui.confirming_all);
         v["shortcut_page"] = self.shortcut_page_state();
+        // 第 12 阶段(要点 5)
+        v["main_mode"] = json!(if self.main_mode == View::Translate { "translate" } else { "lookup" });
+        let on_main = matches!(self.view, View::Lookup | View::Translate);
+        let on_translate = self.view == View::Translate;
+        // 第二轮:切换在模式栏里,标题栏没有了 mode
+        v["rail"] = json!({
+            "visible": on_main,
+            "active": on_main.then_some(if on_translate { "translate" } else { "lookup" }),
+            "items": [
+                {"item": "lookup", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[0])},
+                {"item": "translate", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[1])},
+            ],
+        });
+        v["titlebar"] = json!({
+            "back_enabled": on_main && !on_translate && self.nav.can_go(-1),
+            "forward_enabled": on_main && !on_translate && self.nav.can_go(1),
+        });
+        v["translate"] = self.translate_state(window, cx);
+        v["webview_visible"] = json!(self.view == View::Lookup);
         v
     }
 }

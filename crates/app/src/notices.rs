@@ -16,6 +16,7 @@ pub(crate) fn translation_notice(engine: &str, e: &Error, has_other: bool) -> (S
         Error::Network(reason) => (format!("连不上 {engine}:{reason}"), NoticeButton::Retry),
         Error::Parse(_) => (format!("{engine} 返回的内容无法识别"), NoticeButton::None),
         Error::Blocked => (format!("连不上 {engine}:测试中禁止联网"), NoticeButton::None),
+        Error::TooManySegments => ("这段 Markdown 的段落太多,请分成几次翻译".into(), NoticeButton::None),
     }
 }
 

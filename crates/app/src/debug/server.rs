@@ -189,6 +189,10 @@ pub(crate) enum Action {
     /// 点外观页的"自定义"卡片:重新读自定义主题文件(第 8 阶段 D6)
     LoadCustomTheme,
     SetView(crate::window::View),
+    /// 翻译页的操作(第 12 阶段要点 5)
+    Translate(crate::translate_page::TranslateOp),
+    /// 点模式栏的一项(第 12 阶段第二轮)
+    Rail(crate::window::View),
     ScrollToDict(usize),
     /// Ctrl+C+C 的弹框,跳过剪贴板;`at` 代替鼠标位置(物理像素)
     Popup { text: String, at: Option<(i32, i32)> },
@@ -685,10 +689,53 @@ fn point_arg(v: &Value) -> Result<Option<(i32, i32)>, ApiError> {
     }
 }
 
+fn translate_op(v: &Value) -> Result<crate::translate_page::TranslateOp, ApiError> {
+    use crate::translate_page::{TextBox, TranslateOp};
+    use crate::translate_session::{Lang, ResultView, Side};
+    let need = |name: &str| -> Result<usize, ApiError> {
+        Ok(uint_arg(v, name)?.ok_or_else(|| ApiError::bad_request(format!("缺少参数 {name}")))? as usize)
+    };
+    let text_box = || -> Result<TextBox, ApiError> {
+        match str_arg(v, "box")?.as_str() {
+            "input" => Ok(TextBox::Input),
+            "result" => Ok(TextBox::Result),
+            _ => Err(ApiError::bad_request("box 应为 input 或 result")),
+        }
+    };
+    Ok(match str_arg(v, "op")?.as_str() {
+        "set_text" => TranslateOp::SetText(str_arg(v, "text")?),
+        "submit" => TranslateOp::Submit,
+        "tab" => TranslateOp::Tab(need("key")?),
+        "lang" => {
+            let side = match str_arg(v, "side")?.as_str() {
+                "source" => Side::Source,
+                "target" => Side::Target,
+                _ => return Err(ApiError::bad_request("side 应为 source 或 target")),
+            };
+            let lang = Lang::from_slug(&str_arg(v, "lang")?).ok_or_else(|| ApiError::bad_request("lang 应为 auto、en 或 zh"))?;
+            TranslateOp::Lang(side, lang)
+        }
+        "select" => TranslateOp::Select { from: text_box()?, start: need("start")?, end: need("end")? },
+        "select_all" => TranslateOp::SelectAll(text_box()?),
+        "view" => TranslateOp::View(match str_arg(v, "mode")?.as_str() {
+            "rendered" => ResultView::Rendered,
+            "source" => ResultView::Source,
+            _ => return Err(ApiError::bad_request("mode 应为 rendered 或 source")),
+        }),
+        "lookup" => TranslateOp::Lookup,
+        "copy" => TranslateOp::Copy,
+        "retry" => TranslateOp::Retry,
+        "clear" => TranslateOp::Clear,
+        "open_settings" => TranslateOp::OpenSettings,
+        other => return Err(ApiError::bad_request(format!("没有这个翻译页操作: {other}"))),
+    })
+}
+
 fn parse_view(s: &str) -> Option<crate::window::View> {
     use crate::window::View;
     match s {
         "lookup" => Some(View::Lookup),
+        "translate" => Some(View::Translate),
         "vocab" => Some(View::Vocab),
         _ => s.strip_prefix("settings/").and_then(crate::settings_page::SettingsTab::from_slug).map(View::Settings),
     }
@@ -759,6 +806,12 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
             Action::ScrollToDict(uint_arg(v, "key")?.ok_or_else(|| ApiError::bad_request("缺少参数 key"))? as usize)
         }
         "popup" => Action::Popup { text: str_arg(v, "text")?, at: point_arg(v)? },
+        "translate" => Action::Translate(translate_op(v)?),
+        "rail" => Action::Rail(match str_arg(v, "item")?.as_str() {
+            "lookup" => crate::window::View::Lookup,
+            "translate" => crate::window::View::Translate,
+            other => return Err(ApiError::bad_request(format!("item 应为 lookup 或 translate,而不是 {other}"))),
+        }),
         "capture_trigger" => Action::CaptureTrigger {
             text: match v.get("text") {
                 None | Some(Value::Null) => String::new(),
@@ -1192,6 +1245,64 @@ mod tests {
 
     fn action(name: &str, body: Value) -> Result<Action, ApiError> {
         parse_action(name, &body)
+    }
+
+    /// 第 12 阶段 A-15
+    #[test]
+    fn stage12_translate_actions() {
+        use crate::translate_page::{TextBox, TranslateOp as T};
+        use crate::translate_session::{Lang, Side};
+        let t = |v: Value| action("translate", v);
+        assert_eq!(action("set_view", json!({"view": "translate"})), Ok(Action::SetView(crate::window::View::Translate)));
+        assert_eq!(t(json!({"op": "set_text", "text": "hi"})), Ok(Action::Translate(T::SetText("hi".into()))));
+        assert_eq!(t(json!({"op": "submit"})), Ok(Action::Translate(T::Submit)));
+        assert_eq!(action("rail", json!({"item": "translate"})), Ok(Action::Rail(crate::window::View::Translate)));
+        assert_eq!(action("rail", json!({"item": "lookup"})), Ok(Action::Rail(crate::window::View::Lookup)));
+        assert!(action("rail", json!({"item": "vocab"})).is_err());
+        assert_eq!(t(json!({"op": "tab", "key": 3})), Ok(Action::Translate(T::Tab(3))));
+        assert_eq!(
+            t(json!({"op": "lang", "side": "target", "lang": "en"})),
+            Ok(Action::Translate(T::Lang(Side::Target, Lang::En)))
+        );
+        assert_eq!(
+            t(json!({"op": "select", "box": "result", "start": 1, "end": 4})),
+            Ok(Action::Translate(T::Select { from: TextBox::Result, start: 1, end: 4 }))
+        );
+        for op in ["lookup", "copy", "retry", "clear", "open_settings"] {
+            assert!(t(json!({"op": op})).is_ok(), "{op}");
+        }
+        for bad in [
+            json!({}),
+            json!({"op": "nope"}),
+            json!({"op": "set_text"}),
+            json!({"op": "tab"}),
+            json!({"op": "lang", "side": "x", "lang": "en"}),
+            json!({"op": "lang", "side": "source", "lang": "fr"}),
+            json!({"op": "select", "box": "input", "start": 1}),
+            json!({"op": "select", "box": "side", "start": 1, "end": 2}),
+        ] {
+            assert_eq!(t(bad.clone()).unwrap_err().status, 400, "{bad}");
+        }
+    }
+
+    /// 第 13 阶段 A-21:新增的翻译页操作
+    #[test]
+    fn stage13_translate_actions() {
+        use crate::translate_page::{TextBox, TranslateOp as T};
+        use crate::translate_session::ResultView;
+        let t = |v: Value| action("translate", v);
+        assert_eq!(t(json!({"op": "view", "mode": "source"})), Ok(Action::Translate(T::View(ResultView::Source))));
+        assert_eq!(t(json!({"op": "view", "mode": "rendered"})), Ok(Action::Translate(T::View(ResultView::Rendered))));
+        assert_eq!(t(json!({"op": "select_all", "box": "result"})), Ok(Action::Translate(T::SelectAll(TextBox::Result))));
+        assert_eq!(t(json!({"op": "select_all", "box": "input"})), Ok(Action::Translate(T::SelectAll(TextBox::Input))));
+        for bad in [
+            json!({"op": "view"}),
+            json!({"op": "view", "mode": "preview"}),
+            json!({"op": "select_all"}),
+            json!({"op": "select_all", "box": "side"}),
+        ] {
+            assert_eq!(t(bad.clone()).unwrap_err().status, 400, "{bad}");
+        }
     }
 
     #[test]

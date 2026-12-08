@@ -112,6 +112,18 @@ impl MainWindow {
                 }
                 self.focus_search(window, cx)
             }
+            Act::ToggleTranslate => self.toggle_translate(window, cx),
+            // 翻译页上:后退、前进、星标没有作用;侧栏的三个视图回查词页再切过去(第 12 阶段 D12、D16)
+            Act::GoBack | Act::GoForward | Act::ToggleStar if self.view == View::Translate => {}
+            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if self.view == View::Translate => {
+                self.set_view(View::Lookup, window, cx);
+                let side = match act {
+                    Act::ShowCandidates => SideView::Candidates,
+                    Act::ShowHistory => SideView::History,
+                    _ => SideView::Vocab,
+                };
+                self.set_side_view(side, cx);
+            }
             Act::GoBack => self.go(-1, window, cx),
             Act::GoForward => self.go(1, window, cx),
             Act::ShowCandidates => self.set_side_view(SideView::Candidates, cx),

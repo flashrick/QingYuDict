@@ -344,6 +344,37 @@ pub(crate) fn render<T: TabHost>(
     trailing: Option<AnyElement>,
     cx: &mut Context<T>,
 ) -> AnyElement {
+    render_aligned(strip, tabs, active, look, size, trailing, false, cx)
+}
+
+/// 翻译页两边各留出的宽度:右端的"复制译文"(和放不下时的列表按钮)放在右边这块里,
+/// 左边留同样宽,标签才居中在整行的正中,和上面的"翻译"按钮对齐
+const CENTER_RESERVE: f32 = 120.;
+
+/// 标签居中的标签栏(翻译页的引擎标签)。放不下时和 `render` 一样从左排、能拖动
+pub(crate) fn render_centered<T: TabHost>(
+    strip: &TabStrip,
+    tabs: &[Tab],
+    active: Option<usize>,
+    look: &Look,
+    size: Size,
+    trailing: Option<AnyElement>,
+    cx: &mut Context<T>,
+) -> AnyElement {
+    render_aligned(strip, tabs, active, look, size, trailing, true, cx)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_aligned<T: TabHost>(
+    strip: &TabStrip,
+    tabs: &[Tab],
+    active: Option<usize>,
+    look: &Look,
+    size: Size,
+    trailing: Option<AnyElement>,
+    center: bool,
+    cx: &mut Context<T>,
+) -> AnyElement {
     let row_h = size.row_height();
     let max = strip.max();
     let overflow = overflows(max);
@@ -408,6 +439,7 @@ pub(crate) fn render<T: TabHost>(
         .px_2()
         .gap_1()
         .items_center()
+        .when(center && !overflow, |r| r.justify_center())
         .on_mouse_down(
             MouseButton::Left,
             cx.listener(|this, e: &MouseDownEvent, _, _| this.strip_mut().start_drag(f32::from(e.position.x))),
@@ -454,23 +486,33 @@ pub(crate) fn render<T: TabHost>(
     .absolute()
     .size_0();
 
+    let strip_box = div()
+        .relative()
+        .flex_1()
+        .min_w_0()
+        .h_full()
+        .child(strip_row)
+        .when(fade_left, |el| el.child(fade(look, true)))
+        .when(fade_right, |el| el.child(fade(look, false)))
+        .child(watcher)
+        .child(frame_counter(&strip.frames));
+    if center {
+        // 两边各留 CENTER_RESERVE,右端的东西放在右边那块里靠右
+        return h_flex()
+            .h(px(row_h))
+            .flex_shrink_0()
+            .items_center()
+            .child(div().w(px(CENTER_RESERVE)).flex_shrink_0())
+            .child(strip_box)
+            .child(h_flex().w(px(CENTER_RESERVE)).flex_shrink_0().pr_2().justify_end().child(right))
+            .into_any_element();
+    }
     h_flex()
         .h(px(row_h))
         .flex_shrink_0()
         .pr_2()
         .items_center()
-        .child(
-            div()
-                .relative()
-                .flex_1()
-                .min_w_0()
-                .h_full()
-                .child(strip_row)
-                .when(fade_left, |el| el.child(fade(look, true)))
-                .when(fade_right, |el| el.child(fade(look, false)))
-                .child(watcher)
-                .child(frame_counter(&strip.frames)),
-        )
+        .child(strip_box)
         .child(right)
         .into_any_element()
 }

@@ -8,6 +8,9 @@
 //! - Bing:按 `q` 找 `samples/bing_<名字>.html`,找不到回"没有结果"的样本。
 //! - 翻译:回什么由密钥决定。`ok-…` 成功,译文为 `<引擎>:<原文>`;`bad-…` 密钥无效;
 //!   `quota-…` 额度用完;`down-…` 503;`slow-…` 不回复;`junk-…` 200 加一段 HTML。
+//!   多段(第 13 阶段):按数组回,每条都是 `<引擎>:<原条>`;有道把 `q` 按行分开,每行加前缀。
+//!   `drop-…` 删掉每条的第一个标签或占位符;`swap-…` 把每条里的头两个链接对调;
+//!   `space-…` 标签两边加空格、标签名大写、引号改单引号;`count-…` 少回一条。
 //!   有道用应用 ID 决定,并按 v3 规则重算签名:应用 ID 为 `X` 时应用密钥应为 `X-secret`,
 //!   对不上回 `errorCode 202`。
 //! - 各家的正文格式按官方文档的示例:
@@ -57,6 +60,8 @@ pub struct Rule {
     pub body: Option<String>,
     /// 不回复(连接保持到测试结束)
     pub hang: bool,
+    /// 只用于设规则之后这一家的第 n 个请求(从 1 数);其余请求照默认回复
+    pub only_nth: Option<usize>,
 }
 
 impl Rule {
@@ -72,6 +77,10 @@ impl Rule {
     pub fn body(body: impl Into<String>) -> Self {
         Self { body: Some(body.into()), ..Default::default() }
     }
+    /// 只用于第 n 个请求
+    pub fn nth(self, n: usize) -> Self {
+        Self { only_nth: Some(n), ..self }
+    }
 }
 
 #[derive(Default)]
@@ -81,6 +90,8 @@ struct State {
     words: HashMap<String, Rule>,
     /// 各家 → 规则
     services: HashMap<String, Rule>,
+    /// 各家设规则之后收到的请求数
+    seen: HashMap<String, usize>,
 }
 
 pub struct Mock {
@@ -144,13 +155,16 @@ impl Mock {
     }
 
     pub fn set_service(&self, service: &str, rule: Rule) {
-        self.state.lock().unwrap().services.insert(service.into(), rule);
+        let mut s = self.state.lock().unwrap();
+        s.seen.remove(service);
+        s.services.insert(service.into(), rule);
     }
 
     pub fn reset_rules(&self) {
         let mut s = self.state.lock().unwrap();
         s.words.clear();
         s.services.clear();
+        s.seen.clear();
     }
 
     /// 请求记录的文字版,假密钥换成 `***`(写进证据用)。
@@ -221,7 +235,12 @@ fn handle(mut req: tiny_http::Request, state: Arc<Mutex<State>>) {
         let rule = if service == "bing" {
             rec.q("q").and_then(|w| s.words.get(&w.to_lowercase()).cloned()).or_else(|| s.services.get("bing").cloned())
         } else {
-            s.services.get(&service).cloned()
+            let n = {
+                let c = s.seen.entry(service.clone()).or_insert(0);
+                *c += 1;
+                *c
+            };
+            s.services.get(&service).cloned().filter(|r| r.only_nth.is_none_or(|k| k == n))
         };
         (rule, respond(&service, &rec))
     };
@@ -258,23 +277,28 @@ fn respond(service: &str, rec: &Rec) -> (u16, String) {
         }
         "azure" => {
             let key = rec.header("Ocp-Apim-Subscription-Key").unwrap_or("");
-            let text = serde_json::from_str::<serde_json::Value>(&rec.body)
+            let texts: Vec<String> = serde_json::from_str::<serde_json::Value>(&rec.body)
                 .ok()
-                .and_then(|v| v[0]["Text"].as_str().map(str::to_string))
+                .and_then(|v| v.as_array().map(|a| a.iter().map(|i| i["Text"].as_str().unwrap_or("").to_string()).collect()))
                 .unwrap_or_default();
+            let out = items(key, "azure", texts);
             by_key(key, || {
-                (200, serde_json::json!([{"translations": [{"text": format!("azure:{text}"), "to": "zh-Hans"}]}]).to_string())
+                let arr: Vec<serde_json::Value> =
+                    out.iter().map(|t| serde_json::json!({"translations": [{"text": t, "to": "zh-Hans"}]})).collect();
+                (200, serde_json::Value::Array(arr).to_string())
             }, (401, r#"{"error":{"code":401000,"message":"The request is not authorized because credentials are missing or invalid."}}"#),
                (403, r#"{"error":{"code":403001,"message":"The operation is not allowed because the subscription has exceeded its free quota."}}"#))
         }
         "google" => {
             let key = rec.header("X-goog-api-key").unwrap_or("");
-            let text = serde_json::from_str::<serde_json::Value>(&rec.body)
+            let texts: Vec<String> = serde_json::from_str::<serde_json::Value>(&rec.body)
                 .ok()
-                .and_then(|v| v["q"][0].as_str().map(str::to_string))
+                .and_then(|v| v["q"].as_array().map(|a| a.iter().map(|i| i.as_str().unwrap_or("").to_string()).collect()))
                 .unwrap_or_default();
+            let out = items(key, "google", texts);
             by_key(key, || {
-                (200, serde_json::json!({"data": {"translations": [{"translatedText": format!("google:{text}")}]}}).to_string())
+                let arr: Vec<serde_json::Value> = out.iter().map(|t| serde_json::json!({"translatedText": t})).collect();
+                (200, serde_json::json!({"data": {"translations": arr}}).to_string())
             }, (400, r#"{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"#),
                (403, r#"{"error":{"code":403,"message":"Daily Limit Exceeded","errors":[{"reason":"dailyLimitExceeded"}]}}"#))
         }
@@ -291,30 +315,101 @@ fn respond(service: &str, rec: &Rec) -> (u16, String) {
             if app.starts_with("ok-") && rec.form("sign").as_deref() != Some(expected.as_str()) {
                 return (200, r#"{"errorCode":"202"}"#.into());
             }
+            let out = items(&app, "youdao", text.split('\n').map(str::to_string).collect()).join("\n");
             by_key(&app, || {
-                (200, serde_json::json!({"errorCode": "0", "translation": [format!("youdao:{text}")], "l": "en2zh-CHS"}).to_string())
+                (200, serde_json::json!({"errorCode": "0", "translation": [out], "l": "en2zh-CHS"}).to_string())
             }, (200, r#"{"errorCode":"108"}"#), (200, r#"{"errorCode":"401"}"#))
         }
         "deepl" | "deepl-free" => {
             let auth = rec.header("Authorization").unwrap_or("");
             let key = auth.strip_prefix("DeepL-Auth-Key ").unwrap_or("");
-            let text = serde_json::from_str::<serde_json::Value>(&rec.body)
+            let texts: Vec<String> = serde_json::from_str::<serde_json::Value>(&rec.body)
                 .ok()
-                .and_then(|v| v["text"][0].as_str().map(str::to_string))
+                .and_then(|v| v["text"].as_array().map(|a| a.iter().map(|i| i.as_str().unwrap_or("").to_string()).collect()))
                 .unwrap_or_default();
-            let name = service.to_string();
+            let out = items(key, service, texts);
             by_key(key, || {
-                (200, serde_json::json!({"translations": [{"detected_source_language": "EN", "text": format!("{name}:{text}")}]}).to_string())
+                let arr: Vec<serde_json::Value> =
+                    out.iter().map(|t| serde_json::json!({"detected_source_language": "EN", "text": t})).collect();
+                (200, serde_json::json!({"translations": arr}).to_string())
             }, (403, r#"{"message":"Forbidden"}"#), (456, r#"{"message":"Quota Exceeded"}"#))
         }
         _ => (404, "{}".into()),
     }
 }
 
+/// 第一个标签(`<…>`)或占位符(`{{…}}`)的范围
+fn first_mark(s: &str) -> Option<std::ops::Range<usize>> {
+    let a = s.find('<').and_then(|p| s[p..].find('>').map(|e| p..p + e + 1));
+    let b = s.find("{{").and_then(|p| s[p..].find("}}").map(|e| p..p + e + 2));
+    match (a, b) {
+        (Some(a), Some(b)) => Some(if a.start < b.start { a } else { b }),
+        (a, b) => a.or(b),
+    }
+}
+
+/// `<a …>…</a>` 的范围
+fn links(s: &str) -> Vec<std::ops::Range<usize>> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(p) = s[from..].find("<a ").map(|p| p + from) {
+        let Some(e) = s[p..].find("</a>").map(|e| p + e + 4) else { break };
+        out.push(p..e);
+        from = e;
+    }
+    out
+}
+
+/// 多段的译文:每条加 `<引擎>:` 前缀,再按密钥前缀做手脚
+fn items(key: &str, name: &str, texts: Vec<String>) -> Vec<String> {
+    let mode = key.split('-').next().unwrap_or("");
+    let mut out: Vec<String> = texts
+        .into_iter()
+        .map(|t| {
+            let t = if t.is_empty() { t } else { format!("{name}:{t}") };
+            match mode {
+                "drop" => match first_mark(&t) {
+                    Some(r) => format!("{}{}", &t[..r.start], &t[r.end..]),
+                    None => t,
+                },
+                "swap" => {
+                    let l = links(&t);
+                    if l.len() >= 2 {
+                        let (a, b) = (l[0].clone(), l[1].clone());
+                        format!("{}{}{}{}{}", &t[..a.start], &t[b.clone()], &t[a.end..b.start], &t[a], &t[b.end..])
+                    } else {
+                        t
+                    }
+                }
+                "space" => {
+                    let mut r = String::new();
+                    let mut rest = t.as_str();
+                    while let Some(p) = rest.find('<') {
+                        let Some(e) = rest[p..].find('>').map(|e| p + e) else { break };
+                        let tag = rest[p + 1..e].replace('"', "'");
+                        let (slash, body) = tag.strip_prefix('/').map_or(("", tag.as_str()), |b| ("/", b));
+                        let n = body.find(' ').unwrap_or(body.len());
+                        r.push_str(&rest[..p]);
+                        r.push_str(&format!(" <{slash}{}{}> ", body[..n].to_uppercase(), &body[n..]));
+                        rest = &rest[e + 1..];
+                    }
+                    r.push_str(rest);
+                    r
+                }
+                _ => t,
+            }
+        })
+        .collect();
+    if mode == "count" {
+        out.pop();
+    }
+    out
+}
+
 fn by_key(key: &str, ok: impl FnOnce() -> (u16, String), bad: (u16, &str), quota: (u16, &str)) -> (u16, String) {
     let prefix = key.split('-').next().unwrap_or("");
     match prefix {
-        "ok" => ok(),
+        "ok" | "drop" | "swap" | "space" | "count" => ok(),
         "bad" => (bad.0, bad.1.into()),
         "quota" => (quota.0, quota.1.into()),
         "down" => (503, "{}".into()),

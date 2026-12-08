@@ -39,6 +39,35 @@ pub struct Look {
     pub radius: Pixels,
     pub line: Pixels,
     pub font: SharedString,
+    /// Markdown 着色:输入框(界面底色上)和译文区的源码视图(词条区底色上),第 13 阶段技术要点 4.3
+    pub md: MdColors,
+    pub md_paper: MdColors,
+}
+
+/// Markdown 着色的颜色:全部由现有配色算出,不新增配色变量
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MdColors {
+    pub heading: Hsla,
+    pub marker: Hsla,
+    pub link: Hsla,
+    pub quote: Hsla,
+    pub code: Hsla,
+    pub code_bg: Hsla,
+}
+
+impl MdColors {
+    fn new(bg: Rgb, text: Rgb, muted: Rgb, accent: Rgb) -> Self {
+        let min = render::theme::MUTED_MIN_CONTRAST;
+        let readable = |c: Rgb| hsla(c.readable_on(bg, text, min));
+        MdColors {
+            heading: readable(accent),
+            marker: readable(muted),
+            link: readable(accent),
+            quote: readable(muted),
+            code: readable(text.mix(accent, 0.35)),
+            code_bg: hsla_a(text, 0.06),
+        }
+    }
 }
 
 impl Look {
@@ -62,6 +91,8 @@ impl Look {
             radius: px(s.control_radius),
             line: px(s.line_width),
             font: ui_font(theme).into(),
+            md: MdColors::new(p.shell_bg, p.shell_text, p.shell_muted, p.accent),
+            md_paper: MdColors::new(p.paper_bg, p.paper_text, p.paper_muted, p.accent_paper()),
         }
     }
 }
@@ -129,6 +160,10 @@ fn edit(t: &mut KitTheme, theme: &Theme, look: &Look) {
     t.shadow = false;
     // 滚动条一直显示(R-05:原来只在滚动时出现、停下就淡出,看起来像没有)
     t.scrollbar_mode = gpui_kit::component::scroll::ScrollbarMode::Always;
+    // 翻译页的输入框是编辑器状态(第 13 阶段 D3):底色跟普通输入框一样,不用代码高亮主题的编辑器底色
+    let mut h = (*t.highlight_theme).clone();
+    h.style.editor_background = None;
+    t.highlight_theme = std::sync::Arc::new(h);
 
     let c = &mut t.colors;
     c.background = look.shell_bg;

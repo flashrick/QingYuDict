@@ -15,6 +15,7 @@
 mod bing;
 pub mod bing_rules;
 mod net;
+pub mod markdown;
 pub mod translate;
 
 use std::collections::HashMap;
@@ -82,6 +83,9 @@ pub enum Error {
     /// 测试中禁止联网(`block_external`),请求没有发出
     #[error("测试中禁止联网")]
     Blocked,
+    /// Markdown 的段落太多,超过 [`MAX_BATCHES`] 批(第 13 阶段 D12)
+    #[error("段落太多")]
+    TooManySegments,
 }
 
 impl Error {
@@ -94,6 +98,7 @@ impl Error {
             Error::Network(_) => "network",
             Error::Parse(_) => "parse",
             Error::Blocked => "blocked",
+            Error::TooManySegments => "too_many_segments",
         }
     }
 
@@ -244,6 +249,18 @@ impl Online {
         text: &str,
         origin: &str,
     ) -> async_channel::Receiver<translate::TranslateResult> {
+        self.translate_dir(index, creds, text, origin, None)
+    }
+
+    /// 同 [`Self::translate`],但可以指定方向(主窗口翻译页,第 12 阶段 D8);`None` 时自动判断。
+    pub fn translate_dir(
+        &self,
+        index: usize,
+        creds: translate::Credentials,
+        text: &str,
+        origin: &str,
+        dir: Option<translate::Direction>,
+    ) -> async_channel::Receiver<translate::TranslateResult> {
         let (tx, rx) = async_channel::bounded(1);
         let Some(engine) = self.translators.get(index).cloned() else {
             let _ = tx.try_send(Err(Error::Parse("没有这个翻译引擎".into())));
@@ -253,10 +270,41 @@ impl Online {
         let net = self.net().for_call(call);
         let (log, text) = (self.log.clone(), text.trim().to_string());
         self.runtime.spawn(async move {
-            let target = translate::Target::for_text(&text);
-            let result = engine.translate(&net, &creds, &text, target).await;
+            let dir = dir.unwrap_or_else(|| translate::Direction::auto(&text));
+            let result = engine.translate(&net, &creds, &text, dir).await;
             log.finish(call, result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()));
             let _ = tx.send(result).await;
+        });
+        rx
+    }
+
+    /// 按 Markdown 翻译(第 13 阶段技术要点 3):在网络线程上分段、分批、一批接一批地发、
+    /// 解码、退路、组装。通道里先是若干个进度,最后一个是结果。
+    /// `dir` 为 `None` 时按正文([`markdown::prose`])自动判断。
+    pub fn translate_markdown(
+        &self,
+        index: usize,
+        creds: translate::Credentials,
+        text: &str,
+        origin: &str,
+        dir: Option<translate::Direction>,
+    ) -> async_channel::Receiver<MdEvent> {
+        let (tx, rx) = async_channel::unbounded();
+        let Some(engine) = self.translators.get(index).cloned() else {
+            let _ = tx.try_send(MdEvent::Done(Err(Error::Parse("没有这个翻译引擎".into()))));
+            return rx;
+        };
+        let call = self.log.begin(engine.id(), None, origin);
+        let net = self.net().for_call(call);
+        let (log, text) = (self.log.clone(), text.trim().to_string());
+        self.runtime.spawn(async move {
+            let dir = dir.unwrap_or_else(|| translate::Direction::auto(&markdown::prose(&text)));
+            let progress = |done, total| {
+                let _ = tx.try_send(MdEvent::Progress { done, total });
+            };
+            let result = md_translate(engine.as_ref(), &net, &creds, &text, dir, progress).await;
+            log.finish(call, result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()));
+            let _ = tx.send(MdEvent::Done(result)).await;
         });
         rx
     }
@@ -380,4 +428,124 @@ mod tests {
         assert_eq!(status_error(429), Error::Network("请求太频繁,稍后再试".into()));
         assert_eq!(status_error(503), Error::Network("服务器返回 503".into()));
     }
+}
+
+// ================================================================ Markdown 翻译(第 13 阶段)
+
+/// 一次 Markdown 翻译最多发几批(D12)
+pub const MAX_BATCHES: usize = 10;
+
+/// Markdown 翻译的进度和结果
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MdEvent {
+    /// 已回来的批数 / 总批数(第二级退路的批数在需要时加进总数)
+    Progress { done: usize, total: usize },
+    Done(Result<MdTranslated, Error>),
+}
+
+/// Markdown 翻译的结果和分段统计
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MdTranslated {
+    /// 组装好的 Markdown
+    pub markdown: String,
+    /// 发给引擎的段数
+    pub segments: usize,
+    /// 请求数(批数,含第二级)
+    pub requests: usize,
+    /// 第一级的批数
+    pub batches: usize,
+    /// 走了第二级(拆开翻译)的段数
+    pub split: usize,
+    /// 有小段保留了原文的段数
+    pub kept: usize,
+}
+
+/// 分段、分批、退路、组装(技术要点 3.3 ~ 3.6)
+pub async fn md_translate(
+    engine: &dyn translate::Translator,
+    net: &Net,
+    creds: &translate::Credentials,
+    text: &str,
+    dir: translate::Direction,
+    progress: impl Fn(usize, usize),
+) -> Result<MdTranslated, Error> {
+    use markdown::{Markup, Out};
+    let plan = markdown::plan(text);
+    let markup = engine.markup();
+    let limits = engine.limits();
+    let to_zh = dir.target == translate::Target::Chinese;
+    let encoded: Vec<Option<String>> = plan.segments.iter().map(|s| markdown::encode(s, markup)).collect();
+    let first: Vec<usize> = (0..plan.segments.len()).filter(|&i| encoded[i].is_some()).collect();
+    let lens: Vec<usize> = first.iter().map(|&i| encoded[i].as_deref().unwrap_or("").chars().count()).collect();
+    let bs = translate::batches(&lens, limits);
+    if bs.len() > MAX_BATCHES {
+        return Err(Error::TooManySegments);
+    }
+    let mut total = bs.len();
+    let mut done = 0;
+    let mut requests = 0;
+    progress(done, total);
+    let mut outs: Vec<Option<Vec<Out>>> = vec![None; plan.segments.len()];
+    let mut failed: Vec<usize> = (0..plan.segments.len()).filter(|&i| encoded[i].is_none()).collect();
+    for b in &bs {
+        let idx = &first[b.clone()];
+        let texts: Vec<String> = idx.iter().map(|&i| encoded[i].clone().unwrap_or_default()).collect();
+        let got = engine.translate_many(net, creds, &texts, dir, markup).await?;
+        requests += 1;
+        done += 1;
+        progress(done, total);
+        if got.len() != texts.len() {
+            failed.extend(idx);
+            continue;
+        }
+        for (&i, t) in idx.iter().zip(&got) {
+            match markdown::decode(&plan.segments[i], t, markup, to_zh) {
+                Ok(o) => outs[i] = Some(o),
+                Err(_) => failed.push(i),
+            }
+        }
+    }
+    failed.sort_unstable();
+    // 第二级:拆开、只发纯文字
+    let split = failed.len();
+    let pieces: Vec<(usize, usize, String)> = failed
+        .iter()
+        .flat_map(|&i| markdown::pieces(&plan.segments[i]).into_iter().map(move |(k, t)| (i, k, t)))
+        .collect();
+    let lens2: Vec<usize> = pieces.iter().map(|p| p.2.chars().count()).collect();
+    let bs2 = translate::batches(&lens2, limits);
+    total += bs2.len();
+    let mut translated: Vec<Option<String>> = vec![None; pieces.len()];
+    for b in &bs2 {
+        let texts: Vec<String> = pieces[b.clone()].iter().map(|p| p.2.clone()).collect();
+        let got = engine.translate_many(net, creds, &texts, dir, Markup::Plain).await?;
+        requests += 1;
+        done += 1;
+        progress(done, total);
+        // 第三级:条数不对时这一批都保留原文;空的那条保留原文
+        if got.len() == texts.len() {
+            for (k, t) in b.clone().zip(got) {
+                if !t.trim().is_empty() {
+                    translated[k] = Some(t);
+                }
+            }
+        }
+    }
+    let mut kept = 0;
+    for &i in &failed {
+        let mine: Vec<(usize, Option<String>)> =
+            pieces.iter().zip(&translated).filter(|(p, _)| p.0 == i).map(|(p, t)| (p.1, t.clone())).collect();
+        if mine.iter().any(|(_, t)| t.is_none()) {
+            kept += 1;
+        }
+        let done_pieces: Vec<(usize, String)> = mine.into_iter().filter_map(|(k, t)| t.map(|t| (k, t))).collect();
+        outs[i] = Some(markdown::with_pieces(&plan.segments[i], &done_pieces, to_zh));
+    }
+    let outs: Vec<Vec<Out>> =
+        outs.into_iter().zip(&plan.segments).map(|(o, s)| o.unwrap_or_else(|| markdown::original(s))).collect();
+    let markdown = markdown::assemble(&plan, &outs);
+    if !markdown::check_protected(&plan, &markdown) {
+        return Err(Error::Parse("返回的内容无法识别".into()));
+    }
+    Ok(MdTranslated { markdown, segments: plan.segments.len(), requests, batches: bs.len(), split, kept })
 }

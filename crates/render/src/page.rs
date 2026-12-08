@@ -85,6 +85,13 @@ pub fn result_page(query_id: u64, query: &str, sections: &[Section]) -> String {
 
 /// 所有词典都查不到时的外壳,附拼写建议。
 pub fn not_found_page(query: &str, suggestions: &[String]) -> String {
+    not_found_page_with(query, suggestions, false)
+}
+
+/// 主窗口查一句话查不到时(第 12 阶段 D18、A-13):`translate` 为真时不列拼写建议,
+/// 改为"去翻译"按钮(`data-translate`),点它把这段文字带到翻译页。
+pub fn not_found_page_with(query: &str, suggestions: &[String], translate: bool) -> String {
+    let suggestions = if translate { &[][..] } else { suggestions };
     let mut html = head(query);
     html.push_str(&format!(
         "<body><div class=\"qy-center\"><div>没有找到 <span class=\"qy-word\">{}</span></div>",
@@ -96,6 +103,9 @@ pub fn not_found_page(query: &str, suggestions: &[String]) -> String {
             html.push_str(&format!("<a data-word=\"{0}\">{0}</a>", escape(s)));
         }
         html.push_str("</div>");
+    }
+    if translate {
+        html.push_str("<div><a class=\"qy-button\" data-translate>去翻译</a></div>");
     }
     html.push_str("</div></body></html>");
     html
@@ -211,6 +221,15 @@ pub fn entry_page(dict: usize, articles: &[String]) -> String {
 mod tests {
     use super::*;
 
+    /// 第 12 阶段 A-13:主窗口查一句话查不到时有"去翻译";原来的页面不变
+    #[test]
+    fn not_found_with_translate() {
+        let p = not_found_page_with("the quick brown fox", &[], true);
+        assert!(p.contains("data-translate") && p.contains("去翻译") && !p.contains("你要找的是不是"));
+        assert!(!not_found_page("teh", &["the".into()]).contains("data-translate"));
+        assert_eq!(not_found_page_with("teh", &["the".into()], false), not_found_page("teh", &["the".into()]));
+    }
+
     #[test]
     fn pages() {
         let hint = Some(LemmaHint { from: "went", to: "go" });
@@ -249,5 +268,9 @@ mod tests {
         assert!(t.contains("a &lt;long&gt; sentence") && t.contains("data-settings"));
         let n = not_found_page("teh", &["the".into()]);
         assert!(n.contains("data-word=\"the\""));
+        assert_eq!(not_found_page_with("teh", &["the".into()], false), n);
+        // 第 12 阶段 A-13
+        let t = not_found_page_with("the quick <brown> fox", &["the".into()], true);
+        assert!(t.contains("data-translate>去翻译") && !t.contains("data-word") && t.contains("&lt;brown&gt;"));
     }
 }

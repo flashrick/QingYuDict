@@ -311,6 +311,8 @@ impl MainWindow {
             Action::Forward => self.go(1, window, cx),
             Action::SetTheme(n) => self.set_theme(n, cx),
             Action::SetView(v) => self.set_view(v, window, cx),
+            Action::Translate(op) => self.translate_op(op, window, cx).map_err(ApiError::bad_request)?,
+            Action::Rail(view) => self.rail_click(view, window, cx),
             Action::ScrollToDict(key) => {
                 if !self.tabs.iter().any(|t| t.key == key) {
                     return Err(ApiError::invalid_state(format!("当前页面没有编号为 {key} 的词典")));
@@ -724,7 +726,13 @@ async fn dispatch_keys(this: &WeakEntity<MainWindow>, action: Action, cx: &mut A
     let before = this
         .update_main(cx, |this, window, cx| {
             if focus {
-                this.focus_search(window, cx);
+                // 翻译页上打字进翻译框(第 12 阶段),否则进搜索框
+                if this.view == crate::window::View::Translate {
+                    let input = this.translate.input.clone();
+                    input.update(cx, |s, cx| s.focus(window, cx));
+                } else {
+                    this.focus_search(window, cx);
+                }
             }
             this.last_started
         })

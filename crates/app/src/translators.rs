@@ -186,6 +186,9 @@ impl MainWindow {
             .map(|e| ActiveTranslator { index: e.index, name: e.name.to_string(), creds: e.creds.clone() })
             .collect();
         self.store.set_translators(active);
+        // 翻译页的标签换成新的列表,记下的译文丢掉(第 12 阶段 A-06、D20)
+        self.translate.session.engines_changed(self.store.translator_tabs());
+        self.translate.lookup = None;
     }
 
     fn save_translator_settings(&mut self, cx: &mut Context<Self>) {

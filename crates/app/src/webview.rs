@@ -38,6 +38,8 @@ pub enum PageMessage {
     Retry(Option<usize>),
     /// 焦点在页面里时按的快捷键(B-04),如 `ctrl-d`
     Key(String),
+    /// "没有找到"页上的"去翻译"(第 12 阶段 D18);取词框忽略
+    Translate,
 }
 
 impl PageMessage {
@@ -52,6 +54,7 @@ impl PageMessage {
             "ready" => Some(Self::Ready(v.get("q").and_then(serde_json::Value::as_u64))),
             "copy" => Some(Self::Copy),
             "close" => Some(Self::Close),
+            "translate" => Some(Self::Translate),
             "key" => Some(Self::Key(v.get("k")?.as_str()?.to_string())),
             "retry" => Some(Self::Retry(v.get("dict").and_then(serde_json::Value::as_u64).map(|d| d as usize))),
             _ => None,
@@ -295,6 +298,8 @@ mod tests {
         assert_eq!(PageMessage::parse(r#"{"t":"close"}"#), Some(PageMessage::Close));
         assert_eq!(PageMessage::parse(r#"{"t":"key","k":"ctrl-d"}"#), Some(PageMessage::Key("ctrl-d".into())));
         assert_eq!(PageMessage::parse(r#"{"t":"key"}"#), None);
+        // 第 12 阶段 A-14:"没有找到"页的"去翻译"
+        assert_eq!(PageMessage::parse(r#"{"t":"translate"}"#), Some(PageMessage::Translate));
         assert_eq!(PageMessage::parse(r#"{"t":"retry"}"#), Some(PageMessage::Retry(None)));
         assert_eq!(PageMessage::parse(r#"{"t":"retry","dict":1000}"#), Some(PageMessage::Retry(Some(1000))));
         assert_eq!(PageMessage::parse(r#"{"t":"x"}"#), None);

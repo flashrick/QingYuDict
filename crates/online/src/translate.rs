@@ -8,27 +8,194 @@ use std::collections::HashMap;
 
 use serde_json::{Value, json};
 
+pub use crate::markdown::Markup;
 use crate::{BoxFuture, Error, Net, status_error};
 
-/// 翻译的目标语言。方向是自动判断的:原文以中文为主就译成英文,否则译成中文。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// 翻译的目标语言。方向按原文自动判断([`detect`]):原文是中文就译成英文,否则译成中文。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Target {
     Chinese,
     English,
 }
 
 impl Target {
-    /// 按原文自动选择目标语言。
-    pub fn for_text(text: &str) -> Self {
-        let (mut cjk, mut letters) = (0usize, 0usize);
-        for c in text.chars() {
-            if ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c) {
-                cjk += 1;
-            } else if c.is_alphabetic() {
-                letters += 1;
+    /// 另一种语言
+    pub fn other(self) -> Self {
+        match self {
+            Target::Chinese => Target::English,
+            Target::English => Target::Chinese,
+        }
+    }
+}
+
+fn is_cjk(c: char) -> bool {
+    ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c)
+}
+
+/// 含有一个汉字(选中查词时"不含汉字"的判断用它,不用 [`detect`])
+pub fn has_cjk(text: &str) -> bool {
+    text.chars().any(is_cjk)
+}
+
+/// 语言识别的分数,单位 0.1 分:引号、括号外的一项记 10,里面的记 1(第 12 阶段技术要点 2b)
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LangScore {
+    pub zh: u32,
+    pub en: u32,
+}
+
+impl LangScore {
+    /// 中文分大于英文分是中文;否则(含相等、都是 0)是英文
+    pub fn lang(self) -> Target {
+        if self.zh > self.en { Target::Chinese } else { Target::English }
+    }
+}
+
+/// 原文的语言(第 12 阶段 D8a):打分,见 [`score`]。翻译页和取词框都用它。
+pub fn detect(text: &str) -> Target {
+    score(text).lang()
+}
+
+/// 全角的中文标点 ,。!?;:、
+fn is_zh_punct(c: char) -> bool {
+    matches!(c, '\u{ff0c}' | '\u{3002}' | '\u{ff01}' | '\u{ff1f}' | '\u{ff1b}' | '\u{ff1a}' | '\u{3001}')
+}
+
+/// 拉丁扩展字母(U+00C0–U+024F,除去 × ÷)
+fn is_latin_ext(c: char) -> bool {
+    ('\u{c0}'..='\u{24f}').contains(&c) && c != '\u{d7}' && c != '\u{f7}'
+}
+
+fn is_letter(c: char) -> bool {
+    c.is_ascii_alphabetic() || is_latin_ext(c)
+}
+
+/// 词的开头:ASCII 字母、数字或拉丁扩展字母
+fn word_start(c: char) -> bool {
+    c.is_ascii_alphanumeric() || is_latin_ext(c)
+}
+
+/// 词里可以有的其他字符
+fn word_more(c: char) -> bool {
+    word_start(c) || "_.:/\\@#$%&=+*<>~^|-'\u{2019}".contains(c)
+}
+
+/// 成对的引号、括号:开 → 关
+fn closer(c: char) -> Option<char> {
+    Some(match c {
+        '\u{201c}' => '\u{201d}',
+        '\u{2018}' => '\u{2019}',
+        '「' => '」',
+        '『' => '』',
+        '《' => '》',
+        '〈' => '〉',
+        '(' => ')',
+        '\u{ff08}' => '\u{ff09}',
+        '[' => ']',
+        '【' => '】',
+        _ => return None,
+    })
+}
+
+/// 英文里常见的虚词(78 个,小写)
+const FUNCTION_WORDS: [&str; 78] = [
+    "a", "about", "also", "am", "an", "and", "are", "as", "at", "be", "been", "but", "by", "can", "could", "did", "do", "does",
+    "for", "from", "had", "has", "have", "he", "her", "here", "him", "his", "how", "i", "if", "in", "into", "is", "it", "its",
+    "just", "may", "me", "might", "must", "my", "no", "not", "of", "on", "or", "our", "she", "should", "so", "than", "that",
+    "the", "their", "them", "there", "these", "they", "this", "those", "to", "us", "very", "was", "we", "were", "what", "when",
+    "where", "which", "who", "why", "will", "with", "would", "you", "your",
+];
+
+/// 给原文打分:汉字和全角中文标点算中文,英文词算英文(虚词再加一份);引号、括号、书名号里的只算十分之一;
+/// 网址、代码样子的词、数字不算。扫两遍,只用整数。
+pub fn score(text: &str) -> LangScore {
+    let chars: Vec<char> = text.chars().collect();
+    let n = chars.len();
+    // 第一遍:配对的引号、括号之间记为"引用内"(差分数组,嵌套不再递减)
+    let mut diff = vec![0i32; n + 1];
+    let mut stack: Vec<(char, usize)> = Vec::new();
+    for (i, &c) in chars.iter().enumerate() {
+        if c == '\u{2019}' && i > 0 && i + 1 < n && is_letter(chars[i - 1]) && is_letter(chars[i + 1]) {
+            continue; // 撇号:don’t
+        }
+        if let Some(&(open, at)) = stack.last() {
+            let matches = if open == '"' { c == '"' } else { closer(open) == Some(c) };
+            if matches {
+                stack.pop();
+                diff[at + 1] += 1;
+                diff[i] -= 1;
+                continue;
             }
         }
-        if cjk > 0 && cjk * 2 >= letters { Target::English } else { Target::Chinese }
+        if c == '"' || closer(c).is_some() {
+            stack.push((c, i));
+        }
+    }
+    let mut inside = vec![false; n];
+    let mut depth = 0;
+    for i in 0..n {
+        depth += diff[i];
+        inside[i] = depth > 0;
+    }
+    // 第二遍:计分
+    let weight = |i: usize| if inside[i] { 1 } else { 10 };
+    let mut s = LangScore::default();
+    let mut i = 0;
+    while i < n {
+        let c = chars[i];
+        if is_cjk(c) || is_zh_punct(c) {
+            s.zh += weight(i);
+            i += 1;
+            continue;
+        }
+        if !word_start(c) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < n && word_more(chars[i]) {
+            i += 1;
+        }
+        let mut end = i;
+        while end > start && matches!(chars[end - 1], '.' | ':' | '\'' | '\u{2019}' | '-') {
+            end -= 1;
+        }
+        let word = &chars[start..end];
+        if is_english_word(word) {
+            let w = weight(start);
+            s.en += w;
+            let lower: String = word.iter().map(|c| if *c == '\u{2019}' { '\'' } else { c.to_ascii_lowercase() }).collect();
+            if FUNCTION_WORDS.binary_search(&lower.as_str()).is_ok() {
+                s.en += w;
+            }
+        }
+    }
+    s
+}
+
+/// 网址、代码样子的词、没有字母的词都不算英文词
+fn is_english_word(w: &[char]) -> bool {
+    let lower: String = w.iter().take(8).map(|c| c.to_ascii_lowercase()).collect();
+    if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("www.") {
+        return false;
+    }
+    let code = w.iter().any(|c| "_/\\@#$%&=+*<>~^|".contains(*c))
+        || w.windows(2).any(|p| p == [':', ':'])
+        || w.windows(3).any(|p| p[1] == '.' && p[0].is_alphanumeric() && p[2].is_alphanumeric());
+    !code && w.iter().any(|c| is_letter(*c))
+}
+
+/// 一次翻译的方向:源语言(`None` 时让引擎自己判断)和目标语言。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Direction {
+    pub source: Option<Target>,
+    pub target: Target,
+}
+
+impl Direction {
+    /// 取词框和"自动识别"的方向:不指定源语言,目标语言是 [`detect`] 结果的另一种(第 12 阶段第二轮)
+    pub fn auto(text: &str) -> Self {
+        Direction { source: None, target: detect(text).other() }
     }
 }
 
@@ -49,6 +216,37 @@ pub type Credentials = HashMap<String, String>;
 
 pub type TranslateResult = Result<String, Error>;
 
+/// 多段翻译的结果:各段的译文。条数可能与发出的不同,由调用方检查(第 13 阶段 A-16)。
+pub type ManyResult = Result<Vec<String>, Error>;
+
+/// 一次请求最多带几段、多少字(按编码后的字符数,第 13 阶段技术要点 3.3)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Limits {
+    pub max_items: usize,
+    pub max_chars: usize,
+}
+
+/// 按顺序把各段装进批次:放不下就开下一批;一段本身超过单批字数时单独一批。
+/// `lens` 是各段的字符数,返回每批的下标范围。
+pub fn batches(lens: &[usize], limits: Limits) -> Vec<std::ops::Range<usize>> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    let mut chars = 0;
+    for (i, &n) in lens.iter().enumerate() {
+        let full = i - start >= limits.max_items || (i > start && chars + n > limits.max_chars);
+        if full {
+            out.push(start..i);
+            start = i;
+            chars = 0;
+        }
+        chars += n;
+    }
+    if start < lens.len() {
+        out.push(start..lens.len());
+    }
+    out
+}
+
 pub trait Translator: Send + Sync {
     fn id(&self) -> &'static str;
     fn name(&self) -> &'static str;
@@ -62,8 +260,24 @@ pub trait Translator: Send + Sync {
         net: &'a Net,
         creds: &'a Credentials,
         text: &'a str,
-        target: Target,
+        dir: Direction,
     ) -> BoxFuture<'a, TranslateResult>;
+    /// 多段翻译时行内格式的标记方式(第 13 阶段 D11)
+    fn markup(&self) -> Markup {
+        Markup::Html
+    }
+    /// 一次请求的上限(第 13 阶段技术要点 3.3)
+    fn limits(&self) -> Limits;
+    /// 一次请求翻译多段(第 13 阶段)。`markup` 为 `Plain` 时按纯文字发(第二级退路)。
+    /// 原来的 [`Translator::translate`] 不动:纯文字和取词框照旧走它。
+    fn translate_many<'a>(
+        &'a self,
+        net: &'a Net,
+        creds: &'a Credentials,
+        texts: &'a [String],
+        dir: Direction,
+        markup: Markup,
+    ) -> BoxFuture<'a, ManyResult>;
 }
 
 /// 预设的翻译引擎。顺序固定,下标可以当作稳定的编号使用。
@@ -126,18 +340,22 @@ impl Translator for Azure {
         net: &'a Net,
         creds: &'a Credentials,
         text: &'a str,
-        target: Target,
+        dir: Direction,
     ) -> BoxFuture<'a, TranslateResult> {
         Box::pin(async move {
             let key = cred(creds, "key")?;
-            let to = match target {
+            let code = |t: Target| match t {
                 Target::Chinese => "zh-Hans",
                 Target::English => "en",
             };
+            let mut query = vec![("api-version", "3.0"), ("to", code(dir.target))];
+            if let Some(s) = dir.source {
+                query.push(("from", code(s)));
+            }
             let mut req = net
                 .client()
                 .post(net.url("azure", "/translate"))
-                .query(&[("api-version", "3.0"), ("to", to)])
+                .query(&query)
                 .header("Ocp-Apim-Subscription-Key", key)
                 .json(&json!([{ "Text": text }]));
             if let Ok(region) = cred(creds, "region") {
@@ -145,6 +363,44 @@ impl Translator for Azure {
             }
             let (status, body) = net.send(req).await?;
             parse_azure(status, &body)
+        })
+    }
+    fn limits(&self) -> Limits {
+        Limits { max_items: 1000, max_chars: 50_000 }
+    }
+    fn translate_many<'a>(
+        &'a self,
+        net: &'a Net,
+        creds: &'a Credentials,
+        texts: &'a [String],
+        dir: Direction,
+        markup: Markup,
+    ) -> BoxFuture<'a, ManyResult> {
+        Box::pin(async move {
+            let key = cred(creds, "key")?;
+            let code = |t: Target| match t {
+                Target::Chinese => "zh-Hans",
+                Target::English => "en",
+            };
+            let mut query = vec![("api-version", "3.0"), ("to", code(dir.target))];
+            if let Some(s) = dir.source {
+                query.push(("from", code(s)));
+            }
+            if markup == Markup::Html {
+                query.push(("textType", "html"));
+            }
+            let body: Vec<Value> = texts.iter().map(|t| json!({ "Text": t })).collect();
+            let mut req = net
+                .client()
+                .post(net.url("azure", "/translate"))
+                .query(&query)
+                .header("Ocp-Apim-Subscription-Key", key)
+                .json(&body);
+            if let Ok(region) = cred(creds, "region") {
+                req = req.header("Ocp-Apim-Subscription-Region", region);
+            }
+            let (status, body) = net.send(req).await?;
+            parse_azure_many(status, &body)
         })
     }
 }
@@ -163,6 +419,16 @@ pub fn parse_azure(status: u16, body: &str) -> TranslateResult {
         (401, _) | (403, _) => Error::InvalidKey,
         _ => status_error(status),
     })
+}
+
+/// 多段:`[{"translations":[{"text":"…"}]}, …]`,按顺序
+pub fn parse_azure_many(status: u16, body: &str) -> ManyResult {
+    if status != 200 {
+        return parse_azure(status, body).map(|t| vec![t]);
+    }
+    let v = json_body(body)?;
+    let items = v.as_array().ok_or_else(|| Error::Parse("响应不是预期的格式".into()))?;
+    Ok(items.iter().map(|i| i["translations"][0]["text"].as_str().unwrap_or("").to_string()).collect())
 }
 
 // ---------------------------------------------------------------- Google
@@ -191,24 +457,69 @@ impl Translator for Google {
         net: &'a Net,
         creds: &'a Credentials,
         text: &'a str,
-        target: Target,
+        dir: Direction,
     ) -> BoxFuture<'a, TranslateResult> {
         Box::pin(async move {
             let key = cred(creds, "key")?;
-            let to = match target {
+            let code = |t: Target| match t {
                 Target::Chinese => "zh-CN",
                 Target::English => "en",
             };
+            let mut body = json!({ "q": [text], "target": code(dir.target), "format": "text" });
+            if let Some(s) = dir.source {
+                body["source"] = json!(code(s));
+            }
             // 密钥放在请求头里,不放进网址
             let req = net
                 .client()
                 .post(net.url("google", "/language/translate/v2"))
                 .header("X-goog-api-key", key)
-                .json(&json!({ "q": [text], "target": to, "format": "text" }));
+                .json(&body);
             let (status, body) = net.send(req).await?;
             parse_google(status, &body)
         })
     }
+    fn limits(&self) -> Limits {
+        Limits { max_items: 128, max_chars: 5000 }
+    }
+    fn translate_many<'a>(
+        &'a self,
+        net: &'a Net,
+        creds: &'a Credentials,
+        texts: &'a [String],
+        dir: Direction,
+        markup: Markup,
+    ) -> BoxFuture<'a, ManyResult> {
+        Box::pin(async move {
+            let key = cred(creds, "key")?;
+            let code = |t: Target| match t {
+                Target::Chinese => "zh-CN",
+                Target::English => "en",
+            };
+            let format = if markup == Markup::Html { "html" } else { "text" };
+            let mut body = json!({ "q": texts, "target": code(dir.target), "format": format });
+            if let Some(s) = dir.source {
+                body["source"] = json!(code(s));
+            }
+            let req = net
+                .client()
+                .post(net.url("google", "/language/translate/v2"))
+                .header("X-goog-api-key", key)
+                .json(&body);
+            let (status, body) = net.send(req).await?;
+            parse_google_many(status, &body)
+        })
+    }
+}
+
+/// 多段:`{"data":{"translations":[{"translatedText":"…"}, …]}}`
+pub fn parse_google_many(status: u16, body: &str) -> ManyResult {
+    if status != 200 {
+        return parse_google(status, body).map(|t| vec![t]);
+    }
+    let v = json_body(body)?;
+    let items = v["data"]["translations"].as_array().ok_or_else(|| Error::Parse("响应里没有译文".into()))?;
+    Ok(items.iter().map(|i| i["translatedText"].as_str().unwrap_or("").to_string()).collect())
 }
 
 /// 成功:`{"data":{"translations":[{"translatedText":"…"}]}}`;
@@ -259,7 +570,7 @@ impl Translator for Youdao {
         net: &'a Net,
         creds: &'a Credentials,
         text: &'a str,
-        target: Target,
+        dir: Direction,
     ) -> BoxFuture<'a, TranslateResult> {
         Box::pin(async move {
             let app_id = cred(creds, "app_id")?;
@@ -268,14 +579,14 @@ impl Translator for Youdao {
             let curtime = now.as_secs().to_string();
             let salt = format!("{:x}", now.as_nanos());
             let sign = youdao_sign(app_id, text, &salt, &curtime, secret);
-            let to = match target {
+            let code = |t: Target| match t {
                 Target::Chinese => "zh-CHS",
                 Target::English => "en",
             };
             let req = net.client().post(net.url("youdao", "/api")).form(&[
                 ("q", text),
-                ("from", "auto"),
-                ("to", to),
+                ("from", dir.source.map(code).unwrap_or("auto")),
+                ("to", code(dir.target)),
                 ("appKey", app_id),
                 ("salt", &salt),
                 ("sign", &sign),
@@ -284,6 +595,27 @@ impl Translator for Youdao {
             ]);
             let (status, body) = net.send(req).await?;
             parse_youdao(status, &body)
+        })
+    }
+    fn markup(&self) -> Markup {
+        Markup::Placeholder
+    }
+    /// 各段用换行连成一个 `q`(X5:有道的接口一次一段),所以按一段算字数
+    fn limits(&self) -> Limits {
+        Limits { max_items: 1000, max_chars: 4500 }
+    }
+    fn translate_many<'a>(
+        &'a self,
+        net: &'a Net,
+        creds: &'a Credentials,
+        texts: &'a [String],
+        dir: Direction,
+        _markup: Markup,
+    ) -> BoxFuture<'a, ManyResult> {
+        Box::pin(async move {
+            let joined = texts.join("\n");
+            let one = self.translate(net, creds, &joined, dir).await?;
+            Ok(one.lines().map(str::to_string).collect())
         })
     }
 }
@@ -352,23 +684,77 @@ impl Translator for DeepL {
         net: &'a Net,
         creds: &'a Credentials,
         text: &'a str,
-        target: Target,
+        dir: Direction,
     ) -> BoxFuture<'a, TranslateResult> {
         Box::pin(async move {
             let key = cred(creds, "key")?;
-            let to = match target {
+            let to = match dir.target {
                 Target::Chinese => "ZH",
                 Target::English => "EN-US",
             };
+            let mut body = json!({ "text": [text], "target_lang": to });
+            // 源语言只能写 EN、ZH(不带地区)
+            if let Some(s) = dir.source {
+                body["source_lang"] = json!(match s {
+                    Target::Chinese => "ZH",
+                    Target::English => "EN",
+                });
+            }
             let req = net
                 .client()
                 .post(net.url(deepl_service(key), "/v2/translate"))
                 .header("Authorization", format!("DeepL-Auth-Key {key}"))
-                .json(&json!({ "text": [text], "target_lang": to }));
+                .json(&body);
             let (status, body) = net.send(req).await?;
             parse_deepl(status, &body)
         })
     }
+    fn limits(&self) -> Limits {
+        Limits { max_items: 50, max_chars: 30_000 }
+    }
+    fn translate_many<'a>(
+        &'a self,
+        net: &'a Net,
+        creds: &'a Credentials,
+        texts: &'a [String],
+        dir: Direction,
+        markup: Markup,
+    ) -> BoxFuture<'a, ManyResult> {
+        Box::pin(async move {
+            let key = cred(creds, "key")?;
+            let to = match dir.target {
+                Target::Chinese => "ZH",
+                Target::English => "EN-US",
+            };
+            let mut body = json!({ "text": texts, "target_lang": to });
+            if markup == Markup::Html {
+                body["tag_handling"] = json!("html");
+            }
+            if let Some(s) = dir.source {
+                body["source_lang"] = json!(match s {
+                    Target::Chinese => "ZH",
+                    Target::English => "EN",
+                });
+            }
+            let req = net
+                .client()
+                .post(net.url(deepl_service(key), "/v2/translate"))
+                .header("Authorization", format!("DeepL-Auth-Key {key}"))
+                .json(&body);
+            let (status, body) = net.send(req).await?;
+            parse_deepl_many(status, &body)
+        })
+    }
+}
+
+/// 多段:`{"translations":[{"text":"…"}, …]}`
+pub fn parse_deepl_many(status: u16, body: &str) -> ManyResult {
+    if status != 200 {
+        return parse_deepl(status, body).map(|t| vec![t]);
+    }
+    let v = json_body(body)?;
+    let items = v["translations"].as_array().ok_or_else(|| Error::Parse("响应里没有译文".into()))?;
+    Ok(items.iter().map(|i| i["text"].as_str().unwrap_or("").to_string()).collect())
 }
 
 /// DeepL 免费档的密钥以 `:fx` 结尾,要发到另一个域名。
@@ -391,13 +777,72 @@ pub fn parse_deepl(status: u16, body: &str) -> TranslateResult {
 mod tests {
     use super::*;
 
+    /// 第 12 阶段 A-08:技术要点 2b 的用例表(分数是表里的 10 倍)
     #[test]
-    fn direction() {
-        assert_eq!(Target::for_text("The quick brown fox"), Target::Chinese);
-        assert_eq!(Target::for_text("这是一句中文"), Target::English);
-        assert_eq!(Target::for_text("我喜欢 Rust 语言"), Target::English);
-        assert_eq!(Target::for_text("Tokyo 东京 is the capital of Japan"), Target::Chinese);
-        assert_eq!(Target::for_text("123"), Target::Chinese);
+    fn detect_cases() {
+        let mine = "I also moved the dropdown arrow after the language name, added unit tests for the \"去翻译\" page and its message, and updated the architecture, feature and design docs.";
+        let cases: [(&str, u32, u32, Target); 22] = [
+            (mine, 3, 380, Target::English),
+            (&mine.replace('"', "\\\""), 3, 380, Target::English),
+            ("hello world", 0, 20, Target::English),
+            ("你好世界", 40, 0, Target::Chinese),
+            ("我用 Rust 写程序", 50, 10, Target::Chinese),
+            ("我昨天用 Visual Studio Code 写了一个 Rust 程序", 100, 40, Target::Chinese),
+            ("Tokyo 东京 is the capital of Japan", 20, 90, Target::English),
+            ("点\"去翻译\"按钮", 33, 0, Target::Chinese),
+            ("123", 0, 0, Target::English),
+            ("", 0, 0, Target::English),
+            ("他在信的最后写道：“I will always remember the summer we spent together.”读到这里，我忍不住哭了。", 210, 13, Target::Chinese),
+            ("The shop sign said \"欢迎光临\" in big red letters, which means welcome.", 4, 140, Target::English),
+            ("The word 不好意思 means sorry", 40, 50, Target::English),
+            ("我们用 React Native、TypeScript 和 GraphQL 构建了 cross-platform 的 mobile app。", 100, 70, Target::Chinese),
+            ("请打开 https://github.com/foo/bar 看看", 50, 0, Target::Chinese),
+            ("调用 Target::for_text 和 detect_lang 函数", 50, 0, Target::Chinese),
+            ("他说：\"I will always remember the summer we spent together in Paris.\"", 30, 16, Target::Chinese),
+            ("The sign said \"欢迎光临本店，请随意参观，有问题随时问我们的店员\"", 24, 40, Target::English),
+            ("我在读《The Great Gatsby》这本书", 60, 4, Target::Chinese),
+            ("I love 北京 in autumn", 20, 60, Target::English),
+            ("apple 苹果", 20, 10, Target::Chinese),
+            ("好 OK", 10, 10, Target::English),
+        ];
+        for (i, (text, zh, en, lang)) in cases.iter().enumerate() {
+            let s = score(text);
+            assert_eq!((s.zh, s.en, s.lang()), (*zh, *en, *lang), "第 {} 条:{text}", i + 1);
+            assert_eq!(detect(text), *lang);
+        }
+        // A-16 用的是 has_cjk
+        assert!(has_cjk("running 跑"));
+        assert_eq!(detect("running 跑"), Target::English);
+        assert!(!has_cjk("running"));
+        // 取词框的方向:目标语言是识别结果的另一种
+        assert_eq!(Direction::auto(mine), Direction { source: None, target: Target::Chinese });
+        assert_eq!(Direction::auto("这是一句中文").target, Target::English);
+        assert_eq!(Target::English.other(), Target::Chinese);
+    }
+
+    #[test]
+    fn function_words_sorted() {
+        assert!(FUNCTION_WORDS.windows(2).all(|w| w[0] < w[1]));
+    }
+
+    /// 第 12 阶段 A-18:5000 个字符(中英文混排、带引号和括号)少于 2 毫秒(调试构建,20 次的中位数)
+    #[test]
+    fn score_speed() {
+        let unit = "他说：“I don’t know (maybe) the answer.” 我们用 React 写了《书》，see https://a.b/c 和 foo_bar。";
+        let mut text = String::new();
+        while text.chars().count() < 5000 {
+            text.push_str(unit);
+        }
+        let text: String = text.chars().take(5000).collect();
+        let mut ms: Vec<f64> = (0..20)
+            .map(|_| {
+                let t = std::time::Instant::now();
+                std::hint::black_box(score(std::hint::black_box(&text)));
+                t.elapsed().as_secs_f64() * 1000.
+            })
+            .collect();
+        ms.sort_by(f64::total_cmp);
+        assert!(ms[10] < 2., "中位数 {} 毫秒", ms[10]);
     }
 
     #[test]

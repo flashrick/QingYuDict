@@ -33,10 +33,14 @@ pub(crate) trait ResultHost: Sized + 'static {
     fn result_webview(&self) -> &Entity<WebView>;
     /// 重新加载当前页面(整页换成"没有找到"时用)
     fn reload(&mut self, cx: &mut Context<Self>);
+    /// 查不到一句话时给不给"去翻译"(只有主窗口,第 12 阶段 D18)
+    fn offers_translate(&self) -> bool {
+        false
+    }
     /// 本地和在线词典都没有结果。默认显示"没有找到"加拼写建议;
     /// 取词框在有可用的翻译引擎时改为翻译(功能文档 2.3)。
     fn nothing_found(&mut self, query: u64, word: &str, cx: &mut Context<Self>) {
-        self.store().put_not_found_page(query, word);
+        self.store().put_not_found_page(query, word, self.offers_translate());
         self.reload(cx);
     }
 }

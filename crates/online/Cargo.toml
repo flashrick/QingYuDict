@@ -15,6 +15,8 @@ tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 scraper = "0.23"
 async-channel = "2"
 thiserror.workspace = true
+# 翻译页的 Markdown(第 13 阶段);组件库已经依赖它,不下载新包
+markdown = "1.0.0"
 
 [dev-dependencies]
 # 测试里在本机起的假服务器(第 7 阶段 D2)

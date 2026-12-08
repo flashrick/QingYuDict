@@ -150,6 +150,12 @@
       qy.send(s.dataset.settings ? { t: 'settings', tab: s.dataset.settings } : { t: 'settings' });
       return;
     }
+    // 查不到一句话时的"去翻译"(第 12 阶段 D18)
+    if (e.target.closest('[data-translate]')) {
+      e.preventDefault();
+      qy.send({ t: 'translate' });
+      return;
+    }
     // 翻译出错的"重试"(第 7 阶段 D7)
     if (e.target.closest('[data-retry]')) {
       e.preventDefault();

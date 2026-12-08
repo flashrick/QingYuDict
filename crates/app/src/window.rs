@@ -36,6 +36,8 @@ fn no_drag(el: impl IntoElement) -> Div {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum View {
     Lookup,
+    /// 翻译页(第 12 阶段)
+    Translate,
     Settings(SettingsTab),
     /// 生词本页(第 10 阶段 D8)
     Vocab,
@@ -172,6 +174,15 @@ pub struct MainWindow {
     pub(crate) strip: crate::tab_strip::TabStrip,
 
     pub(crate) status: SharedString,
+    /// 第 12 阶段:翻译页(见 translate_page.rs);最近显示的查词页或翻译页(D19)
+    pub(crate) translate: crate::translate_page::TranslateUi,
+    pub(crate) main_mode: View,
+    /// 上一帧的窗口宽度和缩放(翻译页"查询"按钮的位置、取词框的位置)
+    pub(crate) window_width: Pixels,
+    pub(crate) scale_factor: f32,
+    /// 主窗口自己的焦点:设置页、生词本页上没有输入框获得焦点时用它,
+    /// 让按键经过根元素的捕获阶段(快捷键)
+    focus: FocusHandle,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -233,6 +244,7 @@ impl MainWindow {
         .detach();
 
         input.update(cx, |s, cx| s.focus(window, cx));
+        let translate = crate::translate_page::TranslateUi::new(window, cx);
 
         let mut this = Self {
             store,
@@ -319,8 +331,15 @@ impl MainWindow {
             active_tab: None,
             strip: Default::default(),
             status: SharedString::default(),
+            translate,
+            main_mode: View::Lookup,
+            window_width: window.viewport_size().width,
+            scale_factor: window.scale_factor(),
+            focus: cx.focus_handle(),
             _subscriptions: vec![sub],
         };
+        let sub = this.subscribe_translate(window, cx);
+        this._subscriptions.push(sub);
         this.init_shortcuts();
         this.load_user_styles();
         this.refresh_custom_card();
@@ -360,15 +379,34 @@ impl MainWindow {
         }
     }
 
-    /// 进入或离开设置页。设置页是 gpui 原生界面,期间把 WebView 藏起来。
+    /// 切换整页:查词页、翻译页、设置页、生词本页。除查词页外都是 gpui 原生界面,
+    /// 期间把 WebView 藏起来(不重新加载,第 12 阶段 D4)。
     pub(crate) fn set_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
+        let from = self.view;
         self.view = view;
+        if matches!(view, View::Lookup | View::Translate) {
+            self.main_mode = view;
+        }
+        self.translate.lookup = None;
         let lookup = view == View::Lookup;
         self.webview.update(cx, |w, _| if lookup { w.show() } else { w.hide() });
         if lookup {
             self.input.update(cx, |s, cx| s.focus(window, cx));
+        } else if view == View::Translate {
+            if from != View::Translate {
+                self.focus_translate(window, cx);
+            }
+        } else if from != view {
+            // 设置页、生词本页:焦点不能留在不再显示的搜索框、翻译框上,否则按键
+            // 只到窗口的根节点,经过不了下面的捕获阶段,快捷键全部失效
+            window.focus(&self.focus, cx);
         }
         cx.notify();
+    }
+
+    /// 设置页、生词本页的返回箭头:回到进入之前的查词页或翻译页(D19)
+    pub(crate) fn leave_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.set_view(self.main_mode, window, cx);
     }
 
     /// 主题变化后重新加载当前页面,让 `/theme.css` 生效。
@@ -464,7 +502,7 @@ impl MainWindow {
         crate::debug::recorder::query_started(id, &word, record);
 
         let store = self.store.clone();
-        let task = cx.background_spawn(async move { store.run_query(id, &word, &cancel) });
+        let task = cx.background_spawn(async move { store.run_query_with(id, &word, &cancel, true) });
         cx.spawn_in(window, async move |this, cx| {
             let outcome = task.await;
             let _ = this.update(cx, |this, cx| {
@@ -558,6 +596,12 @@ impl MainWindow {
             }
             // 焦点在词条区时按的快捷键,页面按当前的快捷键表转发(K-09)
             PageMessage::Key(k) => self.on_page_key(&k, window, cx),
+            // "没有找到"页上的"去翻译"(D18):把这次查的文字带到翻译页
+            PageMessage::Translate => {
+                if let Some(text) = self.nav.current().map(str::to_string) {
+                    self.translate_text(&text, window, cx);
+                }
+            }
             PageMessage::Copy | PageMessage::Close | PageMessage::Retry(None) => {}
         }
     }
@@ -587,7 +631,9 @@ impl MainWindow {
 
     fn render_title_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let look = &self.look;
-        if self.view != View::Lookup {
+        // 翻译页上后退、前进不可用,留在原位(D12)
+        let on_translate = self.view == View::Translate;
+        if !matches!(self.view, View::Lookup | View::Translate) {
             let title = if self.view == View::Vocab { "生词本" } else { "设置" };
             return TitleBar::new().bg(look.shell_bg).border_color(look.shell_bg).child(
                 h_flex()
@@ -598,7 +644,7 @@ impl MainWindow {
                             .ghost()
                             .small()
                             .icon(IconName::ArrowLeft)
-                            .on_click(cx.listener(|this, _, window, cx| this.set_view(View::Lookup, window, cx))),
+                            .on_click(cx.listener(|this, _, window, cx| this.leave_page(window, cx))),
                     ))
                     .child(
                         h_flex()
@@ -628,7 +674,7 @@ impl MainWindow {
                         .ghost()
                         .small()
                         .icon(IconName::ChevronLeft)
-                        .disabled(!self.can_go(-1))
+                        .disabled(on_translate || !self.can_go(-1))
                         .on_click(cx.listener(|this, _, window, cx| this.go(-1, window, cx))),
                 ))
                 .child(no_drag(
@@ -636,7 +682,7 @@ impl MainWindow {
                         .ghost()
                         .small()
                         .icon(IconName::ChevronRight)
-                        .disabled(!self.can_go(1))
+                        .disabled(on_translate || !self.can_go(1))
                         .on_click(cx.listener(|this, _, window, cx| this.go(1, window, cx))),
                 ))
                 .child(
@@ -781,17 +827,22 @@ impl UpdateMain for WeakEntity<MainWindow> {
 }
 
 impl crate::tab_strip::TabHost for MainWindow {
+    // 翻译页有自己的一条引擎标签栏(第 12 阶段 X2 的退路:按当前页面取哪一条)
     fn strip(&self) -> &crate::tab_strip::TabStrip {
-        &self.strip
+        if self.view == View::Translate { &self.translate.strip } else { &self.strip }
     }
     fn strip_tabs(&self) -> &[Tab] {
-        &self.tabs
+        if self.view == View::Translate { &self.translate.tabs } else { &self.tabs }
     }
     fn strip_mut(&mut self) -> &mut crate::tab_strip::TabStrip {
-        &mut self.strip
+        if self.view == View::Translate { &mut self.translate.strip } else { &mut self.strip }
     }
     fn pick_tab(&mut self, key: usize, cx: &mut Context<Self>) {
-        self.scroll_to_dict(key, cx);
+        if self.view == View::Translate {
+            self.translate_pick(key, cx);
+        } else {
+            self.scroll_to_dict(key, cx);
+        }
     }
 }
 
@@ -820,10 +871,15 @@ impl crate::flow::ResultHost for MainWindow {
     fn reload(&mut self, cx: &mut Context<Self>) {
         self.show_page(self.current, cx);
     }
+    fn offers_translate(&self) -> bool {
+        true
+    }
 }
 
 impl Render for MainWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // 查词页 ↔ 翻译页、翻译框里打字的耗时(第 12 阶段 T-01、T-02)
+        self.translate.timing.on_render(window);
         // 切换侧栏视图的耗时:到下一帧画完(T-06)
         if let Some(t) = self.sidebar.switch_started.take() {
             let cell = self.sidebar.switch_ms.clone();
@@ -831,6 +887,8 @@ impl Render for MainWindow {
         }
         self.strip.sync(self.current, &self.tabs, self.active_tab);
         self.sync_hand_cursor(cx);
+        self.window_width = window.viewport_size().width;
+        self.scale_factor = window.scale_factor();
         if self.view == View::Vocab {
             // 内容区宽度:窄的时候不显示"最近查询"一列(A-39)
             self.vocab_page.content_width = f32::from(window.viewport_size().width) - SIDEBAR_WIDTH;
@@ -843,6 +901,7 @@ impl Render for MainWindow {
             .text_color(look.shell_text)
             .font_family(look.font.clone())
             // 快捷键:捕获阶段按快捷键表派发,在搜索框之前(第 10 阶段 D5)
+            .track_focus(&self.focus)
             .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| this.on_key_capture(e, window, cx)))
             .child(self.render_title_bar(cx))
             .when(look.theme.shape.titlebar_rule > 0., |el| {
@@ -854,7 +913,7 @@ impl Render for MainWindow {
                     .min_h_0()
                     .items_start()
                     .map(|el| match self.view {
-                        View::Lookup => el.child(self.render_sidebar(cx)).child(
+                        View::Lookup => el.child(self.render_mode_rail(cx)).child(self.render_sidebar(cx)).child(
                             v_flex()
                                 .flex_1()
                                 .h_full()
@@ -866,6 +925,7 @@ impl Render for MainWindow {
                             .child(self.render_settings_nav(tab, cx))
                             .child(self.render_settings_content(tab, cx)),
                         View::Vocab => el.child(self.render_vocab_nav(cx)).child(self.render_vocab_content(window, cx)),
+                        View::Translate => el.child(self.render_mode_rail(cx)).child(self.render_translate_page(window, cx)),
                     }),
             )
     }

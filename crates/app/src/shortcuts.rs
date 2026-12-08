@@ -132,6 +132,7 @@ impl Combo {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub(crate) enum Act {
     FocusSearch,
+    ToggleTranslate,
     GoBack,
     GoForward,
     ShowCandidates,
@@ -152,13 +153,21 @@ pub(crate) struct ActionInfo {
     pub global: bool,
 }
 
-pub(crate) const ACTIONS: [ActionInfo; 9] = [
+pub(crate) const ACTIONS: [ActionInfo; 10] = [
     ActionInfo {
         act: Act::FocusSearch,
         id: "focus_search",
         name: "聚焦搜索框",
         desc: "把光标放进左上角的搜索框,直接打字查词",
         defaults: [Some("ctrl-k"), Some("ctrl-l")],
+        global: false,
+    },
+    ActionInfo {
+        act: Act::ToggleTranslate,
+        id: "toggle_translate",
+        name: "查词 / 翻译",
+        desc: "在查词页和翻译页之间切换;在设置页、生词本页里按它进入翻译页",
+        defaults: [Some("ctrl-t"), None],
         global: false,
     },
     ActionInfo {
@@ -226,6 +235,9 @@ pub(crate) const ACTIONS: [ActionInfo; 9] = [
         global: true,
     },
 ];
+
+/// 第 10 阶段之后新加的动作(A-11)
+const NEWER_ACTIONS: [Act; 1] = [Act::ToggleTranslate];
 
 impl Act {
     pub fn info(self) -> &'static ActionInfo {
@@ -355,6 +367,19 @@ impl Shortcuts {
                 Err(_) => bad.push(info.name),
             }
         }
+        // 后来新加的动作(文件里没写)用的是默认值;默认值已被文件里写明的动作占用时让给对方,
+        // 不算有误(第 12 阶段 A-11:升级时新动作的默认值不抢用户自己设的组合)
+        for (i, info) in ACTIONS.iter().enumerate() {
+            if map.contains_key(info.id) || !NEWER_ACTIONS.contains(&info.act) {
+                continue;
+            }
+            for slot in 0..2 {
+                let Some(c) = me.slots[i][slot].clone() else { continue };
+                if me.owner_excluding(&c, i, slot).is_some_and(|(j, _)| map.contains_key(ACTIONS[j].id)) {
+                    me.slots[i][slot] = None;
+                }
+            }
+        }
         // 文件里两个动作用了同一个组合:后面的那个用默认值(默认值也冲突就清空)
         for (i, info) in ACTIONS.iter().enumerate() {
             for slot in 0..2 {
@@ -468,6 +493,31 @@ pub(crate) fn notice(bad: &[&str]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stage12_a10_toggle_translate() {
+        let info = Act::ToggleTranslate.info();
+        assert_eq!((info.id, info.name), ("toggle_translate", "查词 / 翻译"));
+        assert_eq!(info.defaults, [Some("ctrl-t"), None]);
+        assert_eq!(ACTIONS[1].act, Act::ToggleTranslate, "排在聚焦搜索框之后");
+        for (i, a) in ACTIONS.iter().enumerate() {
+            assert_eq!(a.act as usize, i);
+        }
+        let s = Shortcuts::default();
+        assert!(s.page_keys().contains(&"ctrl-t".to_string()));
+        assert_eq!(s.app_action(&Combo::parse("ctrl-t").unwrap()), Some(Act::ToggleTranslate));
+        assert!(s.to_settings().is_empty());
+    }
+
+    #[test]
+    fn stage12_a11_file_wins_over_new_default() {
+        let map: BTreeMap<String, Vec<String>> = [("toggle_star".to_string(), vec!["ctrl-t".to_string()])].into();
+        let (s, bad) = Shortcuts::from_settings(&map);
+        assert!(bad.is_empty(), "{bad:?}");
+        assert_eq!(s.get(Act::ToggleStar)[0], Some(Combo::parse("ctrl-t").unwrap()));
+        assert_eq!(s.get(Act::ToggleTranslate), &[None, None]);
+        assert_eq!(s.to_settings().get("toggle_translate"), Some(&vec![]));
+    }
 
     fn c(s: &str) -> Combo {
         Combo::parse(s).unwrap()
@@ -609,7 +659,7 @@ mod tests {
 
         // 页面要转发的键:程序内的全部
         let keys = Shortcuts::default().page_keys();
-        assert_eq!(keys, ["ctrl-k", "ctrl-l", "alt-left", "alt-right", "ctrl-1", "ctrl-2", "ctrl-3", "ctrl-4", "ctrl-d"]);
+        assert_eq!(keys, ["ctrl-k", "ctrl-l", "ctrl-t", "alt-left", "alt-right", "ctrl-1", "ctrl-2", "ctrl-3", "ctrl-4", "ctrl-d"]);
     }
 
     #[test]

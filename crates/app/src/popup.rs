@@ -125,6 +125,8 @@ pub(crate) enum Origin {
     Double,
     Drag,
     Hotkey,
+    /// 主窗口翻译页里选中英文词点"查询"(第 12 阶段 D24)
+    Translate,
 }
 
 impl Origin {
@@ -134,6 +136,7 @@ impl Origin {
             Self::Double => "double",
             Self::Drag => "drag",
             Self::Hotkey => "hotkey",
+            Self::Translate => "translate",
         }
     }
 
@@ -607,6 +610,8 @@ impl Popup {
                 }
             }
             // 焦点在页面里时按的 Ctrl+D(B-04)
+            // "去翻译"只在主窗口里有(第 12 阶段 D18)
+            PageMessage::Translate => {}
             PageMessage::Key(k) => {
                 if crate::shortcuts::Combo::parse(&k).is_ok_and(|c| crate::shortcut_page::is_toggle_star(&c)) {
                     self.toggle_star_key(window, cx);
@@ -1016,7 +1021,7 @@ impl crate::flow::ResultHost for Popup {
     }
     fn nothing_found(&mut self, query: u64, word: &str, cx: &mut Context<Self>) {
         if self.store.translator_tabs().is_empty() {
-            self.store.put_not_found_page(query, word);
+            self.store.put_not_found_page(query, word, false);
             self.reload(cx);
         } else {
             self.start_translation(query, cx);

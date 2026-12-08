@@ -116,6 +116,42 @@ fn youdao_request() {
     }
 }
 
+/// 第 12 阶段 A-08c:指定源语言时四家各自的参数;不指定时与原来相同。
+#[test]
+fn source_language_params() {
+    use online::translate::{Direction, Target};
+    let m = Mock::start();
+    let o = Online::for_test(m.endpoints()).unwrap();
+    let en_zh = Some(Direction { source: Some(Target::English), target: Target::Chinese });
+    let zh_en = Some(Direction { source: Some(Target::Chinese), target: Target::English });
+    let auto_en = Some(Direction { source: None, target: Target::English });
+    let azure = engine(&o, "azure");
+    wait(o.translate_dir(azure, creds(&[("key", "ok-a")]), "hello", "main:translate", en_zh)).unwrap();
+    wait(o.translate_dir(azure, creds(&[("key", "ok-a")]), "hello", "main:translate", auto_en)).unwrap();
+    let google = engine(&o, "google");
+    wait(o.translate_dir(google, creds(&[("key", "ok-g")]), "你好", "main:translate", zh_en)).unwrap();
+    wait(o.translate_dir(google, creds(&[("key", "ok-g")]), "hello", "main:translate", auto_en)).unwrap();
+    let youdao = engine(&o, "youdao");
+    let yc = creds(&[("app_id", "ok-app"), ("secret", "ok-app-secret")]);
+    wait(o.translate_dir(youdao, yc.clone(), "hello", "main:translate", en_zh)).unwrap();
+    wait(o.translate_dir(youdao, yc, "hello", "main:translate", auto_en)).unwrap();
+    let deepl = engine(&o, "deepl");
+    wait(o.translate_dir(deepl, creds(&[("key", "ok-d")]), "你好", "main:translate", zh_en)).unwrap();
+    wait(o.translate_dir(deepl, creds(&[("key", "ok-d")]), "hello", "main:translate", auto_en)).unwrap();
+    let r = m.requests();
+    assert_eq!(r.len(), 8);
+    assert_eq!((r[0].q("from"), r[0].q("to")), (Some("en"), Some("zh-Hans")));
+    assert_eq!((r[1].q("from"), r[1].q("to")), (None, Some("en")));
+    let body = |i: usize| serde_json::from_str::<serde_json::Value>(&r[i].body).unwrap();
+    assert_eq!((body(2)["source"].as_str(), body(2)["target"].as_str()), (Some("zh-CN"), Some("en")));
+    assert!(body(3).get("source").is_none());
+    assert_eq!((r[4].form("from").as_deref(), r[4].form("to").as_deref()), (Some("en"), Some("zh-CHS")));
+    assert_eq!((r[5].form("from").as_deref(), r[5].form("to").as_deref()), (Some("auto"), Some("en")));
+    assert_eq!((body(6)["source_lang"].as_str(), body(6)["target_lang"].as_str()), (Some("ZH"), Some("EN-US")));
+    assert!(body(7).get("source_lang").is_none());
+    assert!(o.requests_since(0).iter().all(|l| l.window == "main:translate"));
+}
+
 #[test]
 fn deepl_request() {
     let m = Mock::start();

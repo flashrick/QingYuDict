@@ -1,0 +1,3 @@
+The library opens at nine in the morning and closes at six in the evening.
+
+On Sundays it is closed, except during the exam period in June, when it stays open until midnight.

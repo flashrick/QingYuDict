@@ -204,6 +204,32 @@ impl Store {
         Some(self.online.as_ref()?.translate(index, creds, text, origin))
     }
 
+    /// 同 [`Self::translate`],指定方向(主窗口翻译页,第 12 阶段 D8)。
+    pub fn translate_dir(
+        &self,
+        key: usize,
+        text: &str,
+        origin: &str,
+        dir: online::translate::Direction,
+    ) -> Option<async_channel::Receiver<online::translate::TranslateResult>> {
+        let index = key.checked_sub(TRANSLATOR_KEY_BASE)?;
+        let creds = self.translators.read().unwrap().iter().find(|t| t.index == index)?.creds.clone();
+        Some(self.online.as_ref()?.translate_dir(index, creds, text, origin, Some(dir)))
+    }
+
+    /// 按 Markdown 翻译(第 13 阶段):通道里先是进度,最后是结果。
+    pub fn translate_markdown(
+        &self,
+        key: usize,
+        text: &str,
+        origin: &str,
+        dir: online::translate::Direction,
+    ) -> Option<async_channel::Receiver<online::MdEvent>> {
+        let index = key.checked_sub(TRANSLATOR_KEY_BASE)?;
+        let creds = self.translators.read().unwrap().iter().find(|t| t.index == index)?.creds.clone();
+        Some(self.online.as_ref()?.translate_markdown(index, creds, text, origin, Some(dir)))
+    }
+
     /// 用任意一组凭据试一次翻译(设置页的"测试密钥")。
     pub fn translate_with(
         &self,
@@ -245,9 +271,11 @@ impl Store {
     }
 
     /// 本地和在线都没有结果:把这次查询的页面换成"没有找到"加拼写建议。
-    pub fn put_not_found_page(&self, query: u64, word: &str) {
-        let sugg = self.library().spelling(word, 12);
-        self.insert(query, page::not_found_page(word, &sugg), HashMap::new());
+    /// `offer_translate`:主窗口里查一句话时给"去翻译"(第 12 阶段 D18)。
+    pub fn put_not_found_page(&self, query: u64, word: &str, offer_translate: bool) {
+        let translate = offer_translate && crate::selection::needs_translation(word);
+        let sugg = if translate { Vec::new() } else { self.library().spelling(word, 12) };
+        self.insert(query, page::not_found_page_with(word, &sugg, translate), HashMap::new());
     }
 
     /// 设置可用的词典。`order` 是启用的词典编号,按显示顺序;
@@ -300,6 +328,17 @@ impl Store {
 
     /// 查询一个词并生成页面(在后台线程调用)。取消时返回 `None`。
     pub fn run_query(&self, id: u64, word: &str, cancel: &CancelToken) -> Option<QueryOutcome> {
+        self.run_query_with(id, word, cancel, false)
+    }
+
+    /// 同 [`Self::run_query`];`offer_translate` 见 [`Self::put_not_found_page`]。
+    pub fn run_query_with(
+        &self,
+        id: u64,
+        word: &str,
+        cancel: &CancelToken,
+        offer_translate: bool,
+    ) -> Option<QueryOutcome> {
         let lib = self.library();
         let results = lib.query_all(word, cancel);
         if cancel.is_cancelled() {
@@ -344,8 +383,9 @@ impl Store {
         }
 
         let shell = if tabs.is_empty() {
-            let sugg = lib.spelling(word, 12);
-            page::not_found_page(word, &sugg)
+            let translate = offer_translate && crate::selection::needs_translation(word);
+            let sugg = if translate { Vec::new() } else { lib.spelling(word, 12) };
+            page::not_found_page_with(word, &sugg, translate)
         } else {
             let sections: Vec<Section> = tabs
                 .iter()
