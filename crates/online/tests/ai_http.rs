@@ -185,3 +185,81 @@ fn lesson_request() {
     assert!(log.iter().any(|r| r.service == "ai/openai/analyze" && r.outcome == "ok"), "{log:?}");
     assert_local_only(&o);
 }
+
+/// 第 16 阶段 A-14:阅读页的文章请求
+#[test]
+fn stage16_a14_article_request() {
+    use online::article::{Request, MAX_TOKENS};
+    let m = Mock::start();
+    let o = Online::for_test(m.endpoints()).unwrap();
+    let req = Request {
+        genre: "romance".into(),
+        length: 300,
+        vocab: 4000,
+        cefr: "B2".into(),
+        targets: vec!["serene".into(), "give up".into()],
+        reps: 2,
+        percent: 2,
+        with_zh: true,
+        ..Default::default()
+    };
+    for p in ["openai", "deepseek", "anthropic"] {
+        let a = wait(o.ai_article(cfg(p, "ok-1"), req.clone(), None, "main")).unwrap();
+        assert_eq!(a.title, "A Story of 300 Words");
+        assert_eq!(a.paragraphs.len(), 3);
+        assert!(a.paragraphs[2].contains(mock::AI_HARD));
+        assert_eq!(a.glossary.len(), 2);
+        assert_eq!(a.zh.len(), 3);
+        let b = json(&m.requests().last().unwrap().body);
+        match p {
+            "anthropic" => {
+                assert_eq!(b["max_tokens"], MAX_TOKENS);
+                assert!(b["messages"][0]["content"].as_str().unwrap().starts_with("Target words: serene, give up"));
+            }
+            "openai" => assert_eq!(b["max_completion_tokens"], MAX_TOKENS),
+            _ => assert_eq!(b["max_tokens"], MAX_TOKENS),
+        }
+        // 换简单词:目标词留着,超纲词没了
+        let s = wait(o.ai_article(cfg(p, "ok-1"), req.clone(), Some((a.clone(), vec![mock::AI_HARD.into()])), "main")).unwrap();
+        assert_eq!(s.paragraphs.len(), 3);
+        assert!(!s.paragraphs[2].contains(mock::AI_HARD) && s.paragraphs[0].contains("serene"));
+        let b = json(&m.requests().last().unwrap().body);
+        let user = if p == "anthropic" { &b["messages"][0]["content"] } else { &b["messages"][1]["content"] };
+        let u = json(user.as_str().unwrap());
+        assert_eq!(u["too_difficult"], serde_json::json!([mock::AI_HARD]));
+    }
+    // 关思考:地址是 OpenRouter 的带 reasoning.effort = none;DeepSeek 官方的带 thinking
+    let router = |key: &str, model: &str| AiConfig {
+        provider: "custom".into(),
+        key: key.into(),
+        model: model.into(),
+        base_url: format!("{}/custom/openrouter.ai/api/v1", m.base),
+    };
+    assert!(wait(o.ai_article(router("ok-7", "deepseek/x"), req.clone(), None, "main")).is_ok());
+    let b = json(&m.requests().last().unwrap().body);
+    assert_eq!(b["reasoning"], serde_json::json!({"effort": "none"}));
+    assert!(b.get("thinking").is_none());
+    assert!(wait(o.ai_correct(cfg("deepseek", "ok-8"), "hi", Style::Normal, "ai")).is_ok());
+    assert_eq!(json(&m.requests().last().unwrap().body)["thinking"], serde_json::json!({"type": "disabled"}));
+    assert!(wait(o.ai_correct(cfg("openai", "ok-9"), "hi", Style::Normal, "ai")).is_ok());
+    let b = json(&m.requests().last().unwrap().body);
+    assert!(b.get("reasoning").is_none() && b.get("thinking").is_none(), "别的接口不加");
+    // 不许关思考:400 后去掉再发;思考用完了 8192 → 放宽到 32768 再发一次,成功
+    let n = m.requests().len();
+    let a = wait(o.ai_article(router("think-1", "noff-r1"), req.clone(), None, "main")).unwrap();
+    assert_eq!(a.title, "A Story of 300 Words");
+    let sent: Vec<_> = m.requests()[n..].iter().map(|r| json(&r.body)).collect();
+    // 每一轮都是:带关思考被拒 → 去掉再发;第一轮 8192 被思考用完,第二轮 32768 成功
+    assert_eq!(sent.len(), 4, "{sent:?}");
+    let off: Vec<bool> = sent.iter().map(|b| b.get("reasoning").is_some()).collect();
+    assert_eq!(off, [true, false, true, false]);
+    let max: Vec<_> = sent.iter().map(|b| b["max_tokens"].as_u64().unwrap_or(0)).collect();
+    assert_eq!(max, [8192, 8192, 32768, 32768]);
+    // 截断、不是 JSON
+    assert_eq!(wait(o.ai_article(cfg("openai", "length-1"), req.clone(), None, "main")), Err(Error::Incomplete));
+    assert!(matches!(wait(o.ai_article(cfg("openai", "junk-1"), req.clone(), None, "main")), Err(Error::Parse(_))));
+    let log = o.requests_since(0);
+    assert!(log.iter().any(|r| r.service == "ai/openai/article" && r.outcome == "ok"), "{log:?}");
+    assert!(log.iter().any(|r| r.service == "ai/anthropic/simplify" && r.outcome == "ok"), "{log:?}");
+    assert_local_only(&o);
+}

@@ -631,7 +631,7 @@ fn stage14_analyze_page() {
     // ---------- P-01 模式栏第三项,进入分析页 ----------
     let s = app.state().unwrap_or_default();
     let items: Vec<String> = s["rail"]["items"].as_array().into_iter().flatten().map(|i| i["item"].as_str().unwrap_or("").to_string()).collect();
-    r.check("P-01", items == ["lookup", "translate", "analyze"], format!("模式栏:{items:?}"));
+    r.check("P-01", items == ["lookup", "translate", "analyze", "reading"], format!("模式栏:{items:?}"));
     r.ok("P-01", app.action("rail", json!({"item": "analyze"})));
     let s = app.wait_state(Duration::from_secs(3), |s| s["view"] == "analyze").unwrap_or_default();
     r.check(

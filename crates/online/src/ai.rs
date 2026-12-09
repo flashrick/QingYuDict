@@ -416,6 +416,31 @@ pub async fn lesson(
 
 /// 发一次对话:系统提示 + 一条用户消息,回复的文字
 async fn chat(net: &Net, config: &AiConfig, system: &str, text: &str) -> CorrectResult {
+    chat_with(net, config, system, text, MAX_TOKENS, AI_TIMEOUT).await
+}
+
+/// 关掉思考(推理)用的请求参数。只对认得的接口加:DeepSeek 官方用 `thinking`,
+/// OpenRouter 用 `reasoning`(`effort: none`);别的兼容接口不认识这些参数,不加
+fn no_thinking(provider: &str, base: &str) -> Option<(&'static str, Value)> {
+    let base = base.to_ascii_lowercase();
+    if provider == "deepseek" || base.contains("api.deepseek.com") {
+        Some(("thinking", json!({"type": "disabled"})))
+    } else if base.contains("openrouter.ai") {
+        Some(("reasoning", json!({"effort": "none"})))
+    } else {
+        None
+    }
+}
+
+/// 同 [`chat`],另给回复的词元上限(Anthropic 必填)和单个请求的超时(阅读页的文章用)
+pub(crate) async fn chat_with(
+    net: &Net,
+    config: &AiConfig,
+    system: &str,
+    text: &str,
+    max_tokens: u32,
+    timeout: std::time::Duration,
+) -> CorrectResult {
     let Some(p) = provider(&config.provider) else {
         return Err(Error::NotConfigured);
     };
@@ -448,30 +473,47 @@ async fn chat(net: &Net, config: &AiConfig, system: &str, text: &str) -> Correct
                     { "role": "user", "content": text },
                 ],
             });
-            // DeepSeek 默认开着思考模式,改句要等很久(可能超过 45 秒):关掉
-            if p.id == "deepseek" {
-                body["thinking"] = json!({"type": "disabled"});
+            // 长回复(阅读页的文章)才写上限:有的兼容接口默认只给 4096 个词元。
+            // OpenAI 自家的新模型只认 max_completion_tokens
+            if max_tokens > MAX_TOKENS {
+                let name = if p.id == "openai" { "max_completion_tokens" } else { "max_tokens" };
+                body[name] = json!(max_tokens);
             }
-            let req = net
-                .client()
-                .post(format!("{base}/chat/completions"))
-                .timeout(net.request_timeout(AI_TIMEOUT))
-                .bearer_auth(key)
-                .json(&body);
-            let (status, body) = net.send(req).await?;
-            parse_openai(status, &body)
+            // 关掉思考:思考既慢(改句可能超过 45 秒),又和正文共用回复的长度上限(文章会写不完)
+            let off = no_thinking(p.id, &base);
+            if let Some((name, value)) = &off {
+                body[*name] = value.clone();
+            }
+            let send = |body: &Value| {
+                net.client()
+                    .post(format!("{base}/chat/completions"))
+                    .timeout(net.request_timeout(timeout))
+                    .bearer_auth(key)
+                    .json(body)
+            };
+            let (mut status, mut reply) = net.send(send(&body)).await?;
+            // 有的模型不许关思考,会拒绝这一项:去掉再发一次
+            if let Some((name, _)) = off
+                && status == 400
+            {
+                if let Some(o) = body.as_object_mut() {
+                    o.remove(name);
+                }
+                (status, reply) = net.send(send(&body)).await?;
+            }
+            parse_openai(status, &reply)
         }
         Api::Anthropic => {
             let body = json!({
                 "model": model,
-                "max_tokens": MAX_TOKENS,
+                "max_tokens": max_tokens,
                 "system": system,
                 "messages": [ { "role": "user", "content": text } ],
             });
             let req = net
                 .client()
                 .post(format!("{base}/messages"))
-                .timeout(net.request_timeout(AI_TIMEOUT))
+                .timeout(net.request_timeout(timeout))
                 .header("x-api-key", key)
                 .header("anthropic-version", "2023-06-01")
                 .json(&body);
@@ -550,7 +592,7 @@ pub fn parse_openai(status: u16, body: &str) -> CorrectResult {
     let v: Value = serde_json::from_str(body).map_err(|e| Error::Parse(e.to_string()))?;
     // 达到长度上限:半截的句子不能拿去替换
     if v["choices"][0]["finish_reason"] == "length" {
-        return Err(Error::Incomplete);
+        return Err(if used_thinking(&v) { Error::Thinking } else { Error::Incomplete });
     }
     let content = &v["choices"][0]["message"]["content"];
     let text = match content {
@@ -568,6 +610,19 @@ pub fn parse_openai(status: u16, body: &str) -> CorrectResult {
     } else {
         Ok(text)
     }
+}
+
+/// 被截断的回复是不是大半用在了思考上:看用量里的 `reasoning_tokens`(至少占一半),
+/// 没有用量时看回复里有没有思考的文字(`reasoning` / `reasoning_content`)
+fn used_thinking(v: &Value) -> bool {
+    let usage = &v["usage"];
+    if let (Some(think), Some(all)) =
+        (usage["completion_tokens_details"]["reasoning_tokens"].as_u64(), usage["completion_tokens"].as_u64())
+    {
+        return think > 0 && think * 2 >= all;
+    }
+    let msg = &v["choices"][0]["message"];
+    ["reasoning", "reasoning_content"].iter().any(|k| msg[*k].as_str().is_some_and(|s| !s.trim().is_empty()))
 }
 
 /// Anthropic Messages 的响应:`content` 里各个 `type = "text"` 的段
@@ -638,6 +693,25 @@ mod tests {
         assert!(matches!(parse_openai(200, "<html>"), Err(Error::Parse(_))));
         let cut = r#"{"choices":[{"finish_reason":"length","message":{"content":"I went to"}}]}"#;
         assert_eq!(parse_openai(200, cut), Err(Error::Incomplete));
+        // 截断而且大半用在思考上:用量里的 reasoning_tokens,或回复里的思考文字
+        let think = r#"{"choices":[{"finish_reason":"length","message":{"content":""}}],
+            "usage":{"completion_tokens":8192,"completion_tokens_details":{"reasoning_tokens":8000}}}"#;
+        assert_eq!(parse_openai(200, think), Err(Error::Thinking));
+        let little = r#"{"choices":[{"finish_reason":"length","message":{"content":"I went"}}],
+            "usage":{"completion_tokens":8192,"completion_tokens_details":{"reasoning_tokens":100}}}"#;
+        assert_eq!(parse_openai(200, little), Err(Error::Incomplete));
+        let text = r#"{"choices":[{"finish_reason":"length","message":{"content":"","reasoning":"Let me think"}}]}"#;
+        assert_eq!(parse_openai(200, text), Err(Error::Thinking));
+    }
+
+    #[test]
+    fn no_thinking_params() {
+        assert_eq!(no_thinking("deepseek", "").map(|t| t.0), Some("thinking"));
+        assert_eq!(no_thinking("custom", "https://api.deepseek.com/v1").map(|t| t.0), Some("thinking"));
+        let (name, v) = no_thinking("custom", "https://OpenRouter.ai/api/v1").unwrap();
+        assert_eq!((name, v), ("reasoning", json!({"effort": "none"})));
+        assert_eq!(no_thinking("custom", "https://example.com/v1"), None);
+        assert_eq!(no_thinking("openai", "https://api.openai.com/v1"), None);
     }
 
     #[test]

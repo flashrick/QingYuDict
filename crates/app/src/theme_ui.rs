@@ -141,6 +141,25 @@ pub fn rule(look: &Look) -> Div {
     if look.theme.shape.line_dashed { d.border_dashed() } else { d }
 }
 
+/// 下拉菜单的一项。组件库的菜单项用普通文字色(`foreground`),但浮层底色是反色的(见 `apply` 里的
+/// `popover`,为了鼠标停留的提示看得清):照常用会是深底深字,什么都看不见。这里自己画文字和勾,
+/// 用浮层的文字色。
+pub fn menu_item(label: impl Into<SharedString>, checked: bool) -> gpui_kit::component::menu::PopupMenuItem {
+    let label: SharedString = label.into();
+    gpui_kit::component::menu::PopupMenuItem::element(move |_, cx| {
+        let fg = KitTheme::global(cx).popover_foreground;
+        h_flex_row()
+            .gap_2()
+            .text_color(fg)
+            .child(div().w(px(12.)).flex_shrink_0().child(if checked { "✓" } else { "" }))
+            .child(label.clone())
+    })
+}
+
+fn h_flex_row() -> Div {
+    div().flex().flex_row().items_center()
+}
+
 /// 把主题应用到组件库的全局主题上。
 pub fn apply(theme: &Theme, cx: &mut App) {
     let look = Look::new(theme);

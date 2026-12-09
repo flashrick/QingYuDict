@@ -33,4 +33,5 @@ Chrome 扩展(可选)
 升级不会改动它们;删除程序文件夹也不会删除它们。词典文件留在原来的位置,程序不复制、不修改。
 
 项目主页:https://github.com/flashrick/QingYuDict
-许可:MIT(见 LICENSE.txt);第三方组件的许可见 THIRD-PARTY-NOTICES.txt、OFL-*.txt。
+许可:MIT(见 LICENSE.txt);第三方组件的许可见 THIRD-PARTY-NOTICES.txt、OFL-*.txt
+(阅读页的词频表改编自 wordfreq,按 CC BY-SA 4.0 发布,也在其中说明)。

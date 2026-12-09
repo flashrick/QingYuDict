@@ -25,6 +25,8 @@ mod mcp_host;
 mod nav;
 mod notices;
 mod open_error;
+mod reading_history;
+mod reading_page;
 mod popup;
 mod select;
 mod select_flow;

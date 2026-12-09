@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/update", "crates/mdx", "crates/index", "crates/lemma", "crates/dict-core", "crates/render", "crates/settings", "crates/platform", "crates/online", "crates/mcp", "crates/sync", "crates/app", "crates/realdict", "poc/capture-spike", "tools/qy-cli"]
+members = ["crates/update", "crates/mdx", "crates/index", "crates/lemma", "crates/dict-core", "crates/render", "crates/settings", "crates/platform", "crates/online", "crates/mcp", "crates/sync", "crates/reading", "crates/app", "crates/realdict", "poc/capture-spike", "tools/qy-cli"]
 
 [workspace.package]
 edition = "2024"
-version = "0.5.0"
+version = "0.6.0"
 publish = false
 license = "MIT"
 
@@ -29,6 +29,7 @@ fst = { version = "0.4.7", features = ["levenshtein"] }
 thiserror = "2"
 update = { path = "crates/update" }
 sync = { path = "crates/sync" }
+reading = { path = "crates/reading" }
 
 [profile.release]
 debug = 1

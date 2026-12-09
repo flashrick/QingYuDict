@@ -66,6 +66,11 @@ pub(crate) fn failure(provider: &str, e: &online::Error) -> (String, bool, bool)
             false,
             true,
         ),
+        Error::Thinking => (
+            format!("{provider} 的回复不完整:模型先\"思考\"用掉了大部分回复长度,正文没写完。可以重试,或在设置里换一个不带思考的模型"),
+            true,
+            true,
+        ),
     }
 }
 

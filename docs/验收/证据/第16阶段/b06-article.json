@@ -1,0 +1,1364 @@
+{
+  "api": 1,
+  "pid": 8088,
+  "test_mode": true,
+  "data_dirs": {
+    "config": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\config",
+    "cache": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\cache",
+    "index": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\cache\\index",
+    "webview": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\cache\\webview"
+  },
+  "devtools": {
+    "port": 49672
+  },
+  "window": {
+    "hwnd": 66162,
+    "outer": {
+      "x": 177,
+      "y": 29,
+      "width": 1672,
+      "height": 1091
+    },
+    "content": {
+      "x": 125.33333587646484,
+      "y": 19.33333396911621,
+      "width": 1100.0,
+      "height": 720.0
+    },
+    "scale": 1.5,
+    "client": {
+      "x": 188,
+      "y": 29
+    },
+    "star_bounds": {
+      "x": 1065.3333740234375,
+      "y": 38.0,
+      "width": 28.0,
+      "height": 28.0
+    },
+    "grip_bounds": null,
+    "hand_cursor": null,
+    "visible": true,
+    "minimized": false,
+    "maximized": false,
+    "active": true
+  },
+  "view": "reading",
+  "status": "",
+  "search": {
+    "text": "harbor"
+  },
+  "candidates": {
+    "count": 9,
+    "selected": 0,
+    "items": [
+      "harbor",
+      "harbor due",
+      "harbor master",
+      "harbor seal",
+      "harborage",
+      "harborer",
+      "harborful",
+      "harborless",
+      "harbormaster"
+    ]
+  },
+  "current": {
+    "word": "harbor",
+    "query": 8,
+    "page_url": "http://dict.localhost/page/8",
+    "page_ready": true,
+    "tabs": [
+      {
+        "key": 0,
+        "title": "LDOCE5++ En-Cn V2.15",
+        "loading": false
+      },
+      {
+        "key": 2,
+        "title": "21世纪英汉汉英双向词典",
+        "loading": false
+      }
+    ],
+    "active_tab": 0,
+    "tab_strip": {
+      "offset": 0.0,
+      "max_offset": 0.0,
+      "overflow": false,
+      "fade_left": false,
+      "fade_right": false,
+      "list_button": false,
+      "list_open": false,
+      "dragging": false,
+      "frames": 14,
+      "visible": [
+        0,
+        2
+      ]
+    },
+    "lookup_count": 1,
+    "count_text": null
+  },
+  "history": {
+    "items": [
+      "abandon",
+      "glimpse",
+      "serene",
+      "meticulous",
+      "wander",
+      "reluctant",
+      "vivid",
+      "harbor"
+    ],
+    "index": 7,
+    "can_back": true,
+    "can_forward": false
+  },
+  "dicts": [
+    {
+      "slot": 1,
+      "key": 0,
+      "style_id": "LDOCE5V215-c5d175c9",
+      "has_style": false,
+      "name": "LDOCE5++ En-Cn V2.15",
+      "path": "D:\\Program Files\\pack_en\\content\\LDOCE 5++ V2.15/LDOCE5++ V 2-15.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": true,
+      "state": "ready",
+      "description": "28.3 万词条 · 含资源文件",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 2173.2641999999996,
+      "ready_ms": 2361.6254999999996,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 283110,
+      "has_mdd": true
+    },
+    {
+      "slot": 2,
+      "key": 1,
+      "style_id": "牛津高阶英汉双解词典第9版汉英同义词例句反查-1e3eb9f3",
+      "has_style": false,
+      "name": "牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）",
+      "path": "D:\\Program Files\\pack_en\\content\\牛津高阶反向词典（第9版反查 汉英 同义词 例句）/牛津高阶英汉双解词典（第9版 汉英+同义词+例句反查）.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": true,
+      "state": "ready",
+      "description": "27.0 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 2174.4876999999997,
+      "ready_ms": 2361.8913999999995,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 269808,
+      "has_mdd": false
+    },
+    {
+      "slot": 3,
+      "key": 2,
+      "style_id": "21世纪英汉汉英双向词典-2a4448e9",
+      "has_style": false,
+      "name": "21世纪英汉汉英双向词典",
+      "path": "D:\\Program Files\\pack_en\\content\\21世纪英汉汉英双向词典.mdx",
+      "kind": "local",
+      "enabled": true,
+      "can_enable": true,
+      "invert_dark": true,
+      "state": "ready",
+      "description": "20.6 万词条",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": 2174.5185,
+      "ready_ms": 2362.0433,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": 206182,
+      "has_mdd": false
+    },
+    {
+      "slot": 4,
+      "key": null,
+      "style_id": "online-bing",
+      "has_style": false,
+      "name": "Bing 词典",
+      "path": null,
+      "kind": "online",
+      "enabled": false,
+      "can_enable": true,
+      "invert_dark": false,
+      "state": "ready",
+      "description": "依赖网页结构,可能失效 · 开启后,查的词会发送给这个网站",
+      "progress": null,
+      "progress_updates": 0,
+      "started_ms": null,
+      "ready_ms": null,
+      "error": null,
+      "error_kind": null,
+      "error_detail": null,
+      "entries": null,
+      "has_mdd": false
+    }
+  ],
+  "theme": {
+    "number": 9,
+    "name": "09 晴空蓝",
+    "custom": false,
+    "dark": false,
+    "base": 9,
+    "style": "linear",
+    "file": false,
+    "ui_font": "Inter"
+  },
+  "fonts": {
+    "bundled": [
+      "Inter",
+      "Nunito"
+    ]
+  },
+  "styles": {
+    "files": [],
+    "rejected": []
+  },
+  "settings": {
+    "path": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\config\\settings.toml",
+    "persist": true,
+    "load_error": null,
+    "notice": null,
+    "saves": 11,
+    "last_save_error": null
+  },
+  "block_cache": {
+    "limit_bytes": 268435456,
+    "used_bytes": 1635096
+  },
+  "capture": {
+    "enabled": false,
+    "interval_ms": 500,
+    "hook": false,
+    "foreground_hook": true,
+    "events": null,
+    "triggers": null,
+    "ignored": 0,
+    "deduped": 0,
+    "last_trigger": null,
+    "hotkey": {
+      "keys": null,
+      "registered": false,
+      "error": null
+    }
+  },
+  "ai": {
+    "alt_cc": true,
+    "cache": {
+      "correct": 0,
+      "zh": 0
+    },
+    "alt_cc_hook": true,
+    "alt_cc_triggers": 0,
+    "keys": null,
+    "registered": false,
+    "hotkey_error": null,
+    "style": "normal",
+    "active": "openai",
+    "providers": [
+      {
+        "id": "openai",
+        "has_key": true,
+        "usable": true,
+        "test": "idle"
+      },
+      {
+        "id": "anthropic",
+        "has_key": false,
+        "usable": false,
+        "test": "idle"
+      },
+      {
+        "id": "deepseek",
+        "has_key": false,
+        "usable": false,
+        "test": "idle"
+      },
+      {
+        "id": "gemini",
+        "has_key": false,
+        "usable": false,
+        "test": "idle"
+      },
+      {
+        "id": "custom",
+        "has_key": false,
+        "usable": false,
+        "test": "idle"
+      }
+    ],
+    "popups": [],
+    "applied": 0,
+    "last_apply": null,
+    "last": null
+  },
+  "busy": {
+    "dicts_loading": 0,
+    "suggest_pending": false,
+    "query_pending": false,
+    "page_loading": false,
+    "online_pending": 0,
+    "protocol_inflight": 0,
+    "folder_scan": false,
+    "history_loading": false,
+    "vocab_loading": false,
+    "wordlog_writing": false
+  },
+  "idle": true,
+  "popups": [],
+  "spare": {
+    "id": 1,
+    "hwnd": 262844,
+    "ready": true
+  },
+  "tray": {
+    "present": true,
+    "hwnd": 66224,
+    "uid": 1,
+    "tooltip": "轻语词典(测试模式) · 取词已关闭",
+    "icon": "light",
+    "added": 1,
+    "menu": [
+      {
+        "id": 1,
+        "label": "显示主窗口",
+        "checked": null,
+        "default": true
+      },
+      {
+        "id": 2,
+        "label": "Ctrl+C+C 取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 4,
+        "label": "双击取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 5,
+        "label": "划词取词",
+        "checked": false,
+        "default": false
+      },
+      {
+        "id": 7,
+        "label": "Alt+C+C 改句",
+        "checked": true,
+        "default": false
+      },
+      {
+        "id": 3,
+        "label": "退出",
+        "checked": null,
+        "default": false
+      }
+    ],
+    "hint": {
+      "count": 0,
+      "displayed": false
+    },
+    "error": null
+  },
+  "instance": {
+    "key": "1d1417edc8c0ef3e",
+    "activations": 0,
+    "last_args": []
+  },
+  "online": {
+    "available": true,
+    "overridden": true,
+    "endpoints": {
+      "bing": "https://www.bing.com",
+      "azure": "https://api.cognitive.microsofttranslator.com",
+      "google": "https://translation.googleapis.com",
+      "youdao": "https://openapi.youdao.com",
+      "deepl": "https://api.deepl.com",
+      "deepl_free": "https://api-free.deepl.com",
+      "openai": "http://127.0.0.1:49671/openai",
+      "anthropic": "http://127.0.0.1:49671/anthropic",
+      "deepseek": "http://127.0.0.1:49671/deepseek",
+      "gemini": "http://127.0.0.1:49671/gemini"
+    },
+    "block_external": true,
+    "timeout_ms": 20000,
+    "inflight": 0,
+    "requests": 3,
+    "cache_entries": 0
+  },
+  "translators": [
+    {
+      "id": "azure",
+      "name": "微软翻译(Azure)",
+      "position": 0,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://azure.microsoft.com/products/ai-services/ai-translator",
+      "fields": [
+        {
+          "id": "key",
+          "label": "密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        },
+        {
+          "id": "region",
+          "label": "区域(如 eastasia;全球资源可不填)",
+          "required": false,
+          "secret": false,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "position": 1,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://cloud.google.com/translate",
+      "fields": [
+        {
+          "id": "key",
+          "label": "API 密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "youdao",
+      "name": "有道",
+      "position": 2,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://ai.youdao.com/",
+      "fields": [
+        {
+          "id": "app_id",
+          "label": "应用 ID",
+          "required": true,
+          "secret": false,
+          "filled": false
+        },
+        {
+          "id": "secret",
+          "label": "应用密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "position": 3,
+      "enabled": false,
+      "configured": false,
+      "can_enable": false,
+      "key_url": "https://www.deepl.com/pro-api",
+      "fields": [
+        {
+          "id": "key",
+          "label": "认证密钥",
+          "required": true,
+          "secret": true,
+          "filled": false
+        }
+      ],
+      "test": {
+        "state": "idle",
+        "message": null
+      }
+    }
+  ],
+  "clipboard": {
+    "mode": "memory",
+    "writes": 0,
+    "last": null
+  },
+  "external_links": [],
+  "external_link_windows": [],
+  "options": {
+    "open_external": false,
+    "activate_popups": false
+  },
+  "timings": {
+    "startup": {
+      "main_ms": 39.0,
+      "window_ms": 2215.0,
+      "dicts_ready_ms": 2362.4,
+      "welcome_ready_ms": 2538.0
+    },
+    "queries": [
+      {
+        "query": 1,
+        "word": "abandon",
+        "record": true,
+        "started_ms": 5310.4,
+        "result_ms": 5336.1,
+        "ready_ms": 5627.8,
+        "cancelled": false
+      },
+      {
+        "query": 2,
+        "word": "glimpse",
+        "record": true,
+        "started_ms": 5764.7,
+        "result_ms": 5770.3,
+        "ready_ms": 5872.2,
+        "cancelled": false
+      },
+      {
+        "query": 3,
+        "word": "serene",
+        "record": true,
+        "started_ms": 6051.6,
+        "result_ms": 6057.2,
+        "ready_ms": 6150.2,
+        "cancelled": false
+      },
+      {
+        "query": 4,
+        "word": "meticulous",
+        "record": true,
+        "started_ms": 6332.7,
+        "result_ms": 6338.4,
+        "ready_ms": 6416.2,
+        "cancelled": false
+      },
+      {
+        "query": 5,
+        "word": "wander",
+        "record": true,
+        "started_ms": 6611.3,
+        "result_ms": 6618.0,
+        "ready_ms": 6724.3,
+        "cancelled": false
+      },
+      {
+        "query": 6,
+        "word": "reluctant",
+        "record": true,
+        "started_ms": 6891.7,
+        "result_ms": 6898.0,
+        "ready_ms": 6967.9,
+        "cancelled": false
+      },
+      {
+        "query": 7,
+        "word": "vivid",
+        "record": true,
+        "started_ms": 7144.4,
+        "result_ms": 7151.6,
+        "ready_ms": 7244.9,
+        "cancelled": false
+      },
+      {
+        "query": 8,
+        "word": "harbor",
+        "record": true,
+        "started_ms": 7410.7,
+        "result_ms": 7426.9,
+        "ready_ms": 7581.9,
+        "cancelled": false
+      }
+    ],
+    "suggests": [],
+    "sidebar": {
+      "switch_ms": null
+    },
+    "history_record_us": 87.89999999999999,
+    "vocab_star_us": 39.8,
+    "db_write_ms": 0.26899999999999996
+  },
+  "sidebar": {
+    "view": "candidates",
+    "header": null,
+    "empty_text": null,
+    "selected": 0,
+    "rendered_rows": 0,
+    "picker_open": false
+  },
+  "folder_scan": {
+    "running": false,
+    "last": null
+  },
+  "memory": {
+    "working_set": 142270464,
+    "private_bytes": 113377280
+  },
+  "mcp": {
+    "running": false,
+    "url": null,
+    "port": null,
+    "token": null,
+    "error": null,
+    "calls": 0,
+    "last": null,
+    "recent": []
+  },
+  "words_db": {
+    "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\config\\words.db",
+    "loaded": true,
+    "load_ms": 22.8154,
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "pending": 0,
+    "writes": 16,
+    "write_ms": 0.26899999999999996,
+    "migration": {
+      "done": false,
+      "history": 0,
+      "books": 0,
+      "words": 0,
+      "bad_lines": 0,
+      "skipped": [],
+      "backup_dir": null,
+      "error": null
+    },
+    "counts": 8
+  },
+  "sync": {
+    "configured": true,
+    "state": {
+      "kind": "disconnected"
+    },
+    "auth": null,
+    "account": null,
+    "device_name": "6CB66E4C-2291-4",
+    "auto": true,
+    "round": 0,
+    "running": false,
+    "last": null,
+    "next_at_ms": null,
+    "merge": null,
+    "notice": null,
+    "clock_skew_ms": null,
+    "token_stored": false,
+    "requests": {},
+    "devices": [],
+    "info": {
+      "device": "",
+      "seq": 0,
+      "hlc": 0,
+      "epoch": 0,
+      "pending": 0,
+      "parked": 0,
+      "account": null
+    },
+    "started": true,
+    "pending": 0,
+    "device": {
+      "id": "",
+      "name": "6CB66E4C-2291-4"
+    },
+    "confirm": null,
+    "title_warning": null
+  },
+  "select": {
+    "double": false,
+    "drag": false,
+    "sensitivity": "low",
+    "copy_fallback": true,
+    "excluded": [],
+    "mouse_hook": false,
+    "hook_error": null,
+    "uia_error": null,
+    "hook_events": null,
+    "hook_keys": null,
+    "not_ibeam": null,
+    "hook_us": null,
+    "gestures": 0,
+    "hook_gestures": null,
+    "ignored": {},
+    "last": null,
+    "pending": false,
+    "icon": {
+      "visible": false,
+      "rect": null,
+      "text": null,
+      "window_visible": false
+    },
+    "injected_keys": 0,
+    "skip_uia": false,
+    "uia_probe": null,
+    "last_uia": null
+  },
+  "browser": {
+    "enabled": false,
+    "running": false,
+    "port": null,
+    "token": null,
+    "error": null,
+    "calls": 0,
+    "by_op": {},
+    "snapshots": 0,
+    "last": null,
+    "rev": 11,
+    "extension_dir": "\\\\?\\C:\\qy-map\\E\\workspace\\www\\QingYuDict\\.claude\\worktrees\\dictionary-vocab-article-gen-c0f0a1\\chrome-extension"
+  },
+  "vocab_page": {
+    "book": 0,
+    "total": 0,
+    "page": 1,
+    "pages": 1,
+    "page_size": 50,
+    "sort": {
+      "key": "added",
+      "desc": true
+    },
+    "rows": [],
+    "selected_count": 0,
+    "all_selected": false,
+    "confirming": null,
+    "loading": false,
+    "empty_text": "这个生词本还是空的",
+    "error": null,
+    "show_last_column": true,
+    "content_width": 1000.0
+  },
+  "shortcuts": [
+    {
+      "action": "focus_search",
+      "name": "聚焦搜索框",
+      "desc": "把光标放进左上角的搜索框,直接打字查词",
+      "keys": [
+        "ctrl-k",
+        "ctrl-l"
+      ],
+      "display": [
+        "Ctrl+K",
+        "Ctrl+L"
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "toggle_translate",
+      "name": "查词 / 翻译",
+      "desc": "在查词页和翻译页之间切换;在设置页、生词本页里按它进入翻译页",
+      "keys": [
+        "ctrl-t",
+        null
+      ],
+      "display": [
+        "Ctrl+T",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "go_back",
+      "name": "后退",
+      "desc": "回到上一个查过的词",
+      "keys": [
+        "alt-left",
+        null
+      ],
+      "display": [
+        "Alt+←",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "go_forward",
+      "name": "前进",
+      "desc": "后退之后,再往前走一个",
+      "keys": [
+        "alt-right",
+        null
+      ],
+      "display": [
+        "Alt+→",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "show_candidates",
+      "name": "侧栏:候选词",
+      "desc": "左边列表显示和输入相近的词",
+      "keys": [
+        "ctrl-1",
+        null
+      ],
+      "display": [
+        "Ctrl+1",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "show_history",
+      "name": "侧栏:查词历史",
+      "desc": "左边列表显示查过的词",
+      "keys": [
+        "ctrl-2",
+        null
+      ],
+      "display": [
+        "Ctrl+2",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "show_vocab",
+      "name": "侧栏:生词本",
+      "desc": "左边列表显示当前生词本里的词",
+      "keys": [
+        "ctrl-3",
+        null
+      ],
+      "display": [
+        "Ctrl+3",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "open_vocab_page",
+      "name": "打开生词本页",
+      "desc": "打开整页的生词本,可以翻页、排序、批量删除",
+      "keys": [
+        "ctrl-4",
+        null
+      ],
+      "display": [
+        "Ctrl+4",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "toggle_star",
+      "name": "加入 / 移出生词本",
+      "desc": "把正在看的词加入当前生词本;已加入的再按一次移出(和星标按钮一样)",
+      "keys": [
+        "ctrl-d",
+        null
+      ],
+      "display": [
+        "Ctrl+D",
+        null
+      ],
+      "default": true,
+      "global": false,
+      "error": null
+    },
+    {
+      "action": "capture_hotkey",
+      "name": "取词组合键",
+      "desc": "在任何程序里选中文字后按它,弹出取词框查这段文字",
+      "keys": [
+        null
+      ],
+      "display": [
+        null,
+        null
+      ],
+      "default": true,
+      "global": true,
+      "error": null
+    },
+    {
+      "action": "ai_correct",
+      "name": "AI 改句(组合键)",
+      "desc": "除了 Alt+C+C 之外,另设一个触发 AI 改句的组合键(可选)",
+      "keys": [
+        null
+      ],
+      "display": [
+        null,
+        null
+      ],
+      "default": true,
+      "global": true,
+      "error": null
+    }
+  ],
+  "shortcuts_confirming": false,
+  "shortcut_page": {
+    "notice": null,
+    "conflict": null,
+    "recording": null,
+    "page_keys": [
+      "ctrl-k",
+      "ctrl-l",
+      "ctrl-t",
+      "alt-left",
+      "alt-right",
+      "ctrl-1",
+      "ctrl-2",
+      "ctrl-3",
+      "ctrl-4",
+      "ctrl-d"
+    ],
+    "rebind_us": 1570.1999999999998
+  },
+  "main_mode": "reading",
+  "rail": {
+    "visible": true,
+    "active": "reading",
+    "items": [
+      {
+        "item": "lookup",
+        "bounds": {
+          "x": 4.0,
+          "y": 40.66666793823242,
+          "w": 48.0,
+          "h": 52.0
+        }
+      },
+      {
+        "item": "translate",
+        "bounds": {
+          "x": 4.0,
+          "y": 96.0,
+          "w": 48.0,
+          "h": 52.0
+        }
+      },
+      {
+        "item": "analyze",
+        "bounds": {
+          "x": 4.0,
+          "y": 151.3333282470703,
+          "w": 48.0,
+          "h": 52.0
+        }
+      },
+      {
+        "item": "reading",
+        "bounds": {
+          "x": 4.0,
+          "y": 206.6666717529297,
+          "w": 48.0,
+          "h": 52.0
+        }
+      }
+    ]
+  },
+  "titlebar": {
+    "back_enabled": false,
+    "forward_enabled": false
+  },
+  "translate": {
+    "text": "",
+    "chars": 0,
+    "over_limit": false,
+    "source": "auto",
+    "target": "auto",
+    "direction": {
+      "from": null,
+      "to": null,
+      "sends_source": null
+    },
+    "hint": "自动识别",
+    "submitted": null,
+    "stale": null,
+    "tabs": [],
+    "active_tab": null,
+    "state": "no_engine",
+    "result": null,
+    "message": null,
+    "button": null,
+    "results": {},
+    "requests": 0,
+    "timing": {
+      "switch_ms": 62.0795,
+      "type_ms": null
+    },
+    "can_translate": false,
+    "can_clear": false,
+    "can_copy": false,
+    "button_loading": false,
+    "button_enabled": false,
+    "button_note": "",
+    "count_text": "0 / 5000",
+    "detect": {
+      "zh": 0,
+      "en": 0
+    },
+    "content_bounds": null,
+    "lang_row_bounds": null,
+    "input_bounds": null,
+    "submit_bounds": null,
+    "clear_bounds": null,
+    "focused": false,
+    "selection": {
+      "start": 0,
+      "end": 0
+    },
+    "copied": null,
+    "lookup_button": null,
+    "strip": {
+      "offset": 0.0,
+      "max_offset": 0.0,
+      "overflow": false,
+      "fade_left": false,
+      "fade_right": false,
+      "list_button": false,
+      "list_open": false,
+      "dragging": false,
+      "frames": 0,
+      "visible": []
+    },
+    "markdown": {
+      "input": false,
+      "evidence": {
+        "strong": [],
+        "weak": []
+      },
+      "highlights": {},
+      "pending": false,
+      "input_font": "Inter",
+      "submitted": null,
+      "segments": null,
+      "progress": null,
+      "last": null,
+      "view": null,
+      "result_widget": "textarea",
+      "result_highlights": {},
+      "prose_detect": null
+    }
+  },
+  "analyze": {
+    "settings_button": false,
+    "retry_button": false,
+    "copied": false,
+    "marks": null,
+    "depth": "full",
+    "style": "normal",
+    "chars": 0,
+    "state": "idle",
+    "result": null,
+    "provider": null,
+    "cached": false,
+    "zh": null,
+    "changes": null,
+    "input": "",
+    "stale": false,
+    "note": "",
+    "markdown": null,
+    "selected": "",
+    "lookup": null,
+    "layout": {
+      "input": null,
+      "submit": null,
+      "result": null
+    }
+  },
+  "reading": {
+    "phase": "read",
+    "vocab": {
+      "size": 4000,
+      "cefr": "B2",
+      "tested": 1796775357098,
+      "fake_ticked": 0,
+      "fake_total": 4
+    },
+    "quiz": null,
+    "estimate": {
+      "size": 4000,
+      "doubtful": false,
+      "fake_ticked": 0,
+      "fake_total": 4
+    },
+    "book": 1,
+    "book_words": 8,
+    "picked": [
+      "abandon",
+      "harbor",
+      "wander"
+    ],
+    "plan": {
+      "recommended": 3,
+      "reps": 2,
+      "expected_pct": 2.0,
+      "too_many": null
+    },
+    "percent": 2,
+    "length": 300,
+    "genre": "adventure",
+    "with_zh": false,
+    "topic": "",
+    "state": "idle",
+    "busy": null,
+    "message": null,
+    "settings_button": false,
+    "retry_button": false,
+    "article": {
+      "id": 1796775371550,
+      "title": "A Story of 300 Words",
+      "paragraphs": [
+        "The old man saw the abandon near the river. He told his friend about the abandon at night.",
+        "The old man saw the harbor near the river. He told his friend about the harbor at night.",
+        "The old man saw the wander near the river. He told his friend about the wander at night.",
+        "It was a ubiquitous problem in the town."
+      ],
+      "glossary": 3,
+      "zh": 0,
+      "targets": [
+        "abandon",
+        "harbor",
+        "wander"
+      ],
+      "percent": 2,
+      "genre": "adventure",
+      "length": 300,
+      "vocab": 4000
+    },
+    "stats": {
+      "total": 62,
+      "unknown_pct": 11.290322303771973,
+      "target_hits": [
+        2,
+        2,
+        2
+      ],
+      "targets_used": 3,
+      "off": [
+        [
+          "ubiquitous",
+          1
+        ]
+      ]
+    },
+    "copied": false,
+    "sort": {
+      "key": "rank",
+      "desc": false
+    },
+    "anchor": null,
+    "rows": [
+      {
+        "word": "abandon",
+        "rank": 2180,
+        "used": 1
+      },
+      {
+        "word": "harbor",
+        "rank": 3898,
+        "used": 1
+      },
+      {
+        "word": "wander",
+        "rank": 3943,
+        "used": 1
+      },
+      {
+        "word": "glimpse",
+        "rank": 5640,
+        "used": 0
+      },
+      {
+        "word": "reluctant",
+        "rank": 6501,
+        "used": 0
+      },
+      {
+        "word": "vivid",
+        "rank": 6978,
+        "used": 0
+      },
+      {
+        "word": "serene",
+        "rank": 11721,
+        "used": 0
+      },
+      {
+        "word": "meticulous",
+        "rank": 12077,
+        "used": 0
+      }
+    ],
+    "history": [
+      {
+        "id": 1796775371550,
+        "title": "A Story of 300 Words"
+      }
+    ],
+    "markdown": "## A Story of 300 Words\n\nThe old man saw the <mark style=\"background-color: #E8A31766\">abandon</mark> near the river. He told his friend about the <mark style=\"background-color: #E8A31766\">abandon</mark> at night.\n\nThe old man saw the <mark style=\"background-color: #E8A31766\">harbor</mark> near the river. He told his friend about the <mark style=\"background-color: #E8A31766\">harbor</mark> at night.\n\nThe old man saw the <mark style=\"background-color: #E8A31766\">wander</mark> near the river. He told his friend about the <mark style=\"background-color: #E8A31766\">wander</mark> at night.\n\nIt was a <mark style=\"background-color: #D83A2E2E\">ubiquitous</mark> problem in the town.\n\n### 生词表\n\n| 生词 | 文中出现 | 意思 | 用法 |\n|---|---|---|---|\n| **abandon** | 2 次 | 中文:abandon | 常用 |\n| **harbor** | 2 次 | 中文:harbor | 常用 |\n| **wander** | 2 次 | 中文:wander | 常用 |\n\n### 超纲词\n\nubiquitous",
+    "selected": "",
+    "lookup": null,
+    "layout": {
+      "result": {
+        "x": 318.6666564941406,
+        "y": 76.66666412353516,
+        "w": 774.6666870117188,
+        "h": 636.6666870117188
+      },
+      "generate": {
+        "x": 62.0,
+        "y": 628.0,
+        "w": 326.6666564941406,
+        "h": 44.66666793823242
+      },
+      "book": {
+        "x": 441.3333435058594,
+        "y": 51.33333206176758,
+        "w": 90.66666412353516,
+        "h": 20.66666603088379
+      }
+    }
+  },
+  "webview_visible": false,
+  "search_history": {
+    "loaded": true,
+    "count": 8,
+    "items": [
+      {
+        "word": "harbor",
+        "at_ms": 1796775360090
+      },
+      {
+        "word": "vivid",
+        "at_ms": 1796775359824
+      },
+      {
+        "word": "reluctant",
+        "at_ms": 1796775359571
+      },
+      {
+        "word": "wander",
+        "at_ms": 1796775359291
+      },
+      {
+        "word": "meticulous",
+        "at_ms": 1796775359012
+      },
+      {
+        "word": "serene",
+        "at_ms": 1796775358731
+      },
+      {
+        "word": "glimpse",
+        "at_ms": 1796775358444
+      },
+      {
+        "word": "abandon",
+        "at_ms": 1796775357990
+      }
+    ],
+    "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\config\\words.db",
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "load_ms": 22.8154,
+    "records": 8,
+    "confirming": false
+  },
+  "vocab": {
+    "loaded": true,
+    "writable": true,
+    "load_error": null,
+    "last_write_error": null,
+    "current": 1,
+    "file": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\qingyu-tests\\7876-stage16-reading\\config\\words.db",
+    "load_ms": 22.8154,
+    "books": [
+      {
+        "id": 1,
+        "name": "默认生词本",
+        "count": 8,
+        "current": true,
+        "can_delete": false
+      }
+    ],
+    "items": [
+      {
+        "word": "harbor",
+        "at_ms": 1796775360352
+      },
+      {
+        "word": "vivid",
+        "at_ms": 1796775360088
+      },
+      {
+        "word": "reluctant",
+        "at_ms": 1796775359822
+      },
+      {
+        "word": "wander",
+        "at_ms": 1796775359569
+      },
+      {
+        "word": "meticulous",
+        "at_ms": 1796775359289
+      },
+      {
+        "word": "serene",
+        "at_ms": 1796775359010
+      },
+      {
+        "word": "glimpse",
+        "at_ms": 1796775358729
+      },
+      {
+        "word": "abandon",
+        "at_ms": 1796775358442
+      }
+    ],
+    "star": {
+      "word": "harbor",
+      "visible": true,
+      "enabled": true,
+      "on": true
+    },
+    "confirming": null,
+    "export": null
+  }
+}

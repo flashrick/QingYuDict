@@ -1,0 +1,9 @@
+[package]
+name = "reading"
+description = "阅读页(第 16 阶段):词频表、词汇量测试、文章的生词核对"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+lemma.workspace = true

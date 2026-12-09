@@ -14,6 +14,9 @@
 //! qy-cli suggest <前缀> <词典>...    多词典联想归并
 //! qy-cli spell   <词> <词典>...      拼写建议
 //! qy-cli qbench  <词典>...           多词典查询耗时
+//!
+//! 阅读页的词频表(crates/reading/data/words.txt,见 crates/reading/data/README.md):
+//! qy-cli wordlist <wordfreq.tsv> <朗文 MDX> <输出文件> [词数]
 //! ```
 //! 索引缓存目录:环境变量 QY_INDEX_DIR,默认 %LOCALAPPDATA%\QingYuDict\index。
 
@@ -147,6 +150,7 @@ fn run(args: &[String]) -> R<()> {
             Ok(())
         }
         "qbench" => qbench(&library(&args[1..])?),
+        "wordlist" => wordlist(arg(1)?, arg(2)?, arg(3)?, args.get(4).and_then(|s| s.parse().ok()).unwrap_or(30000)),
         _ => {
             eprintln!("用法: qy-cli info|lookup|prefix|wild|fuzzy|bench|check <词典> [参数]");
             Ok(())
@@ -194,8 +198,10 @@ fn lookup(path: &str, word: &str) -> R<()> {
                 println!("→ 跳转到 {}", target.trim());
                 next = Some(target.trim().to_string());
             } else {
-                let shown: String = text.chars().take(600).collect();
-                println!("{shown}{}", if text.chars().count() > 600 { " …" } else { "" });
+                // QY_FULL=1 时打印整个词条
+                let max = if std::env::var_os("QY_FULL").is_some() { usize::MAX } else { 600 };
+                let shown: String = text.chars().take(max).collect();
+                println!("{shown}{}", if text.chars().count() > max { " …" } else { "" });
             }
         }
         match next {
@@ -375,5 +381,120 @@ fn qbench(lib: &Library) -> R<()> {
             .collect();
         println!("  {w:<14} {}", line.join("  "));
     }
+    Ok(())
+}
+
+/// 词频表:wordfreq 的词形和频率(每行"词 Tab 频率",按频率从高到低) → 按原形合并、按合并后的
+/// 频率排序的原形表。只留朗文里有小写词头的词(去掉人名、地名、缩写和网络用语)。
+/// 变形(`went`、`studies`)并到原形上;朗文里自己有完整词条的变形(`left`、`building`,
+/// 词条超过 15000 字节)单独算一个词。
+fn wordlist(tsv: &str, dict: &str, out: &str, limit: usize) -> R<()> {
+    use std::collections::{HashMap, HashSet};
+    const KEEP: [&str; 4] = ["a", "i", "ok", "okay"];
+    let (mdx, ix) = open(dict)?;
+    let text = std::fs::read_to_string(tsv)?;
+    let forms: Vec<(String, f64)> = text
+        .lines()
+        .filter_map(|l| {
+            let (w, f) = l.split_once('\t')?;
+            Some((w.to_string(), f.parse().ok()?))
+        })
+        .filter(|(w, _)| w.bytes().all(|b| b.is_ascii_lowercase()) && (w.len() > 1 || w == "a" || w == "i"))
+        .collect();
+    let known: HashSet<&str> = forms.iter().map(|(w, _)| w.as_str()).collect();
+    // 词条是不是小写词 w 的:页面标题(`<h1 class="pagetitle" …>home town</h1>`)小写开头,或者
+    // 词条里的词头(`<span class="HWD">hel<span class="HYP">…·…</span>lo</span>` → `hello`)有原样的 w。
+    // 朗文个别普通词的键和标题是大写的:`sun` 的是 `Sun, The`(和报纸放在一页),`cheer` 的是 `Cheer`,
+    // 这时看词头(`NBA, the` 的词头也是大写的,不算);词组的词头里夹着重音记号,这时看标题
+    let has_head = |text: &str, w: &str| {
+        let title = text
+            .split_once("class=\"pagetitle\"")
+            .and_then(|(_, rest)| rest.split_once('>'))
+            .is_some_and(|(_, t)| t.starts_with(|c: char| c.is_ascii_lowercase()));
+        title || text.split("class=\"HWD\">").skip(1).any(|rest| {
+            let rest = rest.replace("<span class=\"HYP\"><span class=\"HYP\">·</span></span>", "");
+            rest.split('<').next() == Some(w)
+        })
+    };
+    // 跳转(最多跟 3 次)最后到的词条里有没有小写词头。跳到的(逗号、感叹号前的部分)要么是一个单词,
+    // 要么去掉空格、连字符后以 w 开头:`cheered` → `Cheer`、`sun` → `Sun, The`、`cafe` → `café`、
+    // `centralised` → `centralise` → `centralize`、`riverbed` → `river bed`、`grizzly` → `grizzly bear` 算;
+    // `nba` → `NBA, the`、`cd` → `compact disc` 不算
+    let link_ok = |w: &str, first: &str| -> bool {
+        let mut target = first.trim().to_string();
+        for _ in 0..3 {
+            let head = target.split(',').next().unwrap_or("").trim().trim_end_matches('!').to_lowercase();
+            let single = !head.is_empty() && head.chars().all(char::is_alphabetic);
+            if !single && !head.replace(['-', ' '], "").starts_with(w) {
+                return false;
+            }
+            let mut next = None;
+            for t in ix.exact(&target).unwrap_or_default().iter().filter(|t| t.key == target) {
+                let text = mdx.read_text_at(t.block, t.offset, t.len).unwrap_or_default();
+                match text.trim().strip_prefix("@@@LINK=") {
+                    Some(n) => next = Some(n.trim().to_string()),
+                    None if has_head(&text, &head) => return true,
+                    None => {}
+                }
+            }
+            match next {
+                Some(n) => target = n,
+                None => return false,
+            }
+        }
+        false
+    };
+    // 朗文里有没有这个词的小写词头,自己的词条有多长(多个同名词条取最长;只是跳转的记 0)
+    let entry_len = |w: &str| -> Option<u32> {
+        let mut best: Option<u32> = None;
+        for e in ix.exact(w)?.iter().filter(|e| e.key.eq_ignore_ascii_case(w)) {
+            let text = mdx.read_text_at(e.block, e.offset, e.len).unwrap_or_default();
+            let (ok, len) = match text.trim().strip_prefix("@@@LINK=") {
+                Some(target) => (link_ok(w, target), 0),
+                None => (has_head(&text, w), e.len),
+            };
+            if ok {
+                best = Some(best.map_or(len, |b| b.max(len)));
+            }
+        }
+        best
+    };
+    let mut sums: HashMap<String, f64> = HashMap::new();
+    let mut order: Vec<String> = Vec::new();
+    let mut add = |lemma: &str, f: f64| {
+        if !sums.contains_key(lemma) {
+            order.push(lemma.to_string());
+        }
+        *sums.entry(lemma.to_string()).or_default() += f;
+    };
+    let mut dropped = 0usize;
+    for (w, f) in &forms {
+        // 朗文里 a、I、OK 的词头不是小写的原样,单独留下
+        let own = if KEEP.contains(&w.as_str()) { Some(u32::MAX) } else { entry_len(w) };
+        let big = own.is_some_and(|n| n > 15000);
+        let base = if big {
+            None
+        } else {
+            lemma::candidates(w)
+                .into_iter()
+                .find(|c| known.contains(c.word.as_str()) && entry_len(&c.word).is_some())
+                .map(|c| c.word)
+        };
+        match (base, own) {
+            (Some(b), _) => add(&b, *f),
+            (None, Some(_)) => add(w, *f),
+            (None, None) => dropped += 1,
+        }
+    }
+    let mut lemmas: Vec<(String, f64)> = order.into_iter().map(|w| { let f = sums[&w]; (w, f) }).collect();
+    lemmas.sort_by(|a, b| b.1.total_cmp(&a.1));
+    lemmas.truncate(limit);
+    let mut body = String::new();
+    for (w, _) in &lemmas {
+        body.push_str(w);
+        body.push('\n');
+    }
+    std::fs::write(out, body)?;
+    eprintln!("[{} 个词形,丢掉 {dropped} 个,写出 {} 个原形]", forms.len(), lemmas.len());
     Ok(())
 }

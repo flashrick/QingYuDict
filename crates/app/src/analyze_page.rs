@@ -91,7 +91,7 @@ fn usable(raw: &str) -> Result<String, String> {
 // ---------------- 结果的 Markdown ----------------
 
 /// 正文里的文字:去掉换行,转义 Markdown 和 HTML 的特殊字符
-fn esc(s: &str) -> String {
+pub(crate) fn esc(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for ch in s.chars() {
         match ch {

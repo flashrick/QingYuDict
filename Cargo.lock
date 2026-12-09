@@ -195,7 +195,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "async-channel",
  "dict-core",
@@ -212,6 +212,7 @@ dependencies = [
  "platform",
  "png 0.17.16",
  "raw-window-handle",
+ "reading",
  "realdict",
  "render",
  "rusqlite",
@@ -1534,7 +1535,7 @@ dependencies = [
 
 [[package]]
 name = "dict-core"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "fst",
  "index",
@@ -3886,7 +3887,7 @@ checksum = "6e44b0a4eaa4c82f441d50a963f2d5f05a787240aeee097597033e72accfd22f"
 
 [[package]]
 name = "index"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "fst",
  "mdx",
@@ -4246,7 +4247,7 @@ checksum = "7a79a3332a6609480d7d0c9eab957bca6b455b91bb84e66d19f5ff66294b85b8"
 
 [[package]]
 name = "lemma"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "libc"
@@ -4567,7 +4568,7 @@ dependencies = [
 
 [[package]]
 name = "mcp"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde_json",
  "tiny_http",
@@ -4585,7 +4586,7 @@ dependencies = [
 
 [[package]]
 name = "mdx"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "encoding_rs",
  "flate2",
@@ -5448,7 +5449,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "online"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "async-channel",
  "markdown",
@@ -5909,7 +5910,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "platform"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "resvg 0.46.0",
  "windows 0.62.2",
@@ -6206,10 +6207,11 @@ dependencies = [
 
 [[package]]
 name = "qy-cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "dict-core",
  "index",
+ "lemma",
  "mdx",
 ]
 
@@ -6484,8 +6486,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "reading"
+version = "0.6.0"
+dependencies = [
+ "lemma",
+]
+
+[[package]]
 name = "realdict"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "criterion",
  "dict-core",
@@ -6579,7 +6588,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "render"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -7275,7 +7284,7 @@ dependencies = [
 
 [[package]]
 name = "settings"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -7668,7 +7677,7 @@ dependencies = [
 
 [[package]]
 name = "sync"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "async-channel",
  "flate2",
@@ -8414,7 +8423,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "update"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "reqwest",
  "serde",

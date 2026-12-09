@@ -34,6 +34,10 @@ fn is_true(b: &bool) -> bool {
     *b
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 fn is_empty_path(p: &Path) -> bool {
     p.as_os_str().is_empty()
 }
@@ -130,6 +134,66 @@ pub struct Settings {
     /// AI 改句:用哪一家、各家的模型和地址、默认风格。密钥不在这里,在系统的凭据管理器里。
     #[serde(default, skip_serializing_if = "AiSettings::is_default")]
     pub ai: AiSettings,
+    /// 阅读页(第 16 阶段):词汇量测试的结果和生成文章的设置。
+    /// 存在同目录的 `reading.toml`(见 [`Settings::save`]),不写进 settings.toml:
+    /// 还不认识阅读页的旧版本存设置时会把这一节丢掉。读的时候仍认 settings.toml 里早先写的 `[reading]`
+    #[serde(default, skip_serializing)]
+    pub reading: ReadingSettings,
+    /// 这个版本不认识的项(别的版本加的):原样读进来、原样写回去,存设置时不丢
+    #[serde(flatten, default)]
+    pub extra: toml::Table,
+}
+
+/// 阅读页的设置(`[reading]`)。0 和空串表示用默认值,不写进文件
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ReadingSettings {
+    /// 生词百分比(1 ~ 10)
+    #[serde(default, skip_serializing_if = "is_zero_u8")]
+    pub percent: u8,
+    /// 字数
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub length: u32,
+    /// 文章风格(`online::article::Genre::id`)
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub genre: String,
+    /// 附中文翻译
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub with_zh: bool,
+    /// 生词表按哪一列排(`rank`、`used`、`added`、`word`;空为 `rank`)和是否倒序
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sort: String,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub desc: bool,
+    /// 词汇量测试的结果;没测过为 `None`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vocab: Option<VocabRecord>,
+}
+
+/// 词汇量测试的结果(`[reading.vocab]`)
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct VocabRecord {
+    pub size: u32,
+    /// 测试时间(毫秒时间戳)
+    #[serde(default)]
+    pub tested: i64,
+    #[serde(default)]
+    pub fake_ticked: u32,
+    #[serde(default)]
+    pub fake_total: u32,
+}
+
+impl ReadingSettings {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+fn is_zero_u8(v: &u8) -> bool {
+    *v == 0
+}
+
+fn is_zero_u32(v: &u32) -> bool {
+    *v == 0
 }
 
 /// AI 改句的设置(`[ai]`)
@@ -250,6 +314,8 @@ impl Default for Settings {
             translators: Vec::new(),
             shortcuts: Default::default(),
             ai: AiSettings::default(),
+            reading: ReadingSettings::default(),
+            extra: toml::Table::new(),
         }
     }
 }
@@ -388,10 +454,38 @@ pub fn settings_path() -> PathBuf {
     dirs().settings_path()
 }
 
+/// 阅读页的设置文件:和 `settings` 同目录的 `reading.toml`
+pub fn reading_path(settings: &Path) -> PathBuf {
+    settings.with_file_name("reading.toml")
+}
+
+/// 读 `reading.toml`;没有这个文件时为 `None`;读坏了当作没有(下次保存时重写)
+fn load_reading(settings: &Path) -> Option<ReadingSettings> {
+    let text = fs::read_to_string(reading_path(settings)).ok()?;
+    toml::from_str(&text).ok()
+}
+
+/// 先写临时文件再改名
+fn write_atomic(path: &Path, text: &str) -> Result<()> {
+    let tmp = path.with_extension("toml.tmp");
+    fs::write(&tmp, text)?;
+    fs::rename(&tmp, path)?;
+    Ok(())
+}
+
 impl Settings {
     /// 读取配置。文件不存在时返回默认配置;同目录下有早期的 `dicts.txt`
     /// (每行一个词典路径)时把它当作初始词典列表。
     pub fn load(path: &Path) -> Result<Self> {
+        let mut s = Self::load_main(path)?;
+        // 阅读页的设置以 reading.toml 为准;没有时用 settings.toml 里早先的 `[reading]`(下次保存时搬过去)
+        if let Some(r) = load_reading(path) {
+            s.reading = r;
+        }
+        Ok(s)
+    }
+
+    fn load_main(path: &Path) -> Result<Self> {
         match fs::read_to_string(path) {
             Ok(text) => Ok(toml::from_str(&text)?),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -450,14 +544,21 @@ impl Settings {
     }
 
     /// 保存配置:先写临时文件再改名,避免中途退出留下半截文件。
+    /// 阅读页的设置另存 `reading.toml`(全是默认值时删掉这个文件)。
     pub fn save(&self, path: &Path) -> Result<()> {
         if let Some(dir) = path.parent() {
             fs::create_dir_all(dir)?;
         }
-        let text = toml::to_string_pretty(self)?;
-        let tmp = path.with_extension("toml.tmp");
-        fs::write(&tmp, text)?;
-        fs::rename(&tmp, path)?;
+        write_atomic(path, &toml::to_string_pretty(self)?)?;
+        let reading = reading_path(path);
+        if self.reading.is_default() {
+            match fs::remove_file(&reading) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+                _ => {}
+            }
+        } else {
+            write_atomic(&reading, &toml::to_string_pretty(&self.reading)?)?;
+        }
         Ok(())
     }
 }
@@ -493,6 +594,95 @@ mod tests {
         assert!(!back.ai.alt_cc);
         let back: Settings = toml::from_str("").unwrap();
         assert!(back.ai.alt_cc);
+    }
+
+    fn reading_sample() -> ReadingSettings {
+        ReadingSettings {
+            percent: 3,
+            genre: "xianxia".into(),
+            sort: "used".into(),
+            desc: true,
+            vocab: Some(VocabRecord { size: 4250, tested: 1_700_000_000_000, fake_ticked: 1, fake_total: 14 }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn stage16_a11_reading_section() {
+        let s = Settings::default();
+        assert!(s.reading.is_default() && s.reading.vocab.is_none());
+        let s = Settings { reading: reading_sample(), ..Settings::default() };
+        // 不写进 settings.toml(D30)
+        let text = toml::to_string_pretty(&s).unwrap();
+        assert!(!text.contains("reading") && !text.contains("vocab"), "{text}");
+        // reading.toml 的内容:默认值不写
+        let text = toml::to_string_pretty(&s.reading).unwrap();
+        assert!(text.contains("percent = 3") && text.contains("[vocab]") && text.contains("size = 4250"), "{text}");
+        assert!(text.contains("sort = \"used\"") && text.contains("desc = true"), "{text}");
+        assert!(!text.contains("length") && !text.contains("with_zh"), "默认值不写:{text}");
+        let back: ReadingSettings = toml::from_str(&text).unwrap();
+        assert_eq!(back, s.reading);
+        // 早先写在 settings.toml 里的 `[reading]` 照样认
+        let back: Settings = toml::from_str("[reading]
+with_zh = true
+").unwrap();
+        assert!(back.reading.with_zh && back.reading.vocab.is_none() && back.extra.is_empty());
+    }
+
+    /// D30:阅读页的设置单独存 reading.toml;不认识阅读页的旧版本重写 settings.toml 后还在;
+    /// settings.toml 里早先的 `[reading]` 搬到 reading.toml
+    #[test]
+    fn stage16_a19_reading_file() {
+        let dir = temp("reading");
+        let path = dir.join("settings.toml");
+        let rpath = reading_path(&path);
+        assert_eq!(rpath, dir.join("reading.toml"));
+        let s = Settings { theme: 4, reading: reading_sample(), ..Settings::default() };
+        s.save(&path).unwrap();
+        assert!(!fs::read_to_string(&path).unwrap().contains("reading"));
+        assert!(fs::read_to_string(&rpath).unwrap().contains("size = 4250"));
+        // 旧版本:读进来不认识阅读页,写回去的 settings.toml 里没有它
+        fs::write(&path, "theme = 5\n").unwrap();
+        let back = Settings::load(&path).unwrap();
+        assert_eq!((back.theme, back.reading.clone()), (5, reading_sample()));
+        // 搬家:只有 settings.toml 里的 `[reading]`
+        fs::remove_file(&rpath).unwrap();
+        fs::write(&path, "theme = 6\n[reading]\npercent = 5\n[reading.vocab]\nsize = 3000\n").unwrap();
+        let back = Settings::load(&path).unwrap();
+        assert_eq!((back.reading.percent, back.reading.vocab.as_ref().map(|v| v.size)), (5, Some(3000)));
+        back.save(&path).unwrap();
+        assert!(!fs::read_to_string(&path).unwrap().contains("reading"));
+        assert!(fs::read_to_string(&rpath).unwrap().contains("size = 3000"));
+        // 两边都有时以 reading.toml 为准
+        fs::write(&path, "[reading]\npercent = 1\n").unwrap();
+        assert_eq!(Settings::load(&path).unwrap().reading.percent, 5);
+        // reading.toml 坏了:当作没有,用 settings.toml 里的
+        fs::write(&rpath, "percent = [").unwrap();
+        assert_eq!(Settings::load(&path).unwrap().reading.percent, 1);
+        // 全是默认值:删掉 reading.toml
+        Settings::default().save(&path).unwrap();
+        assert!(!rpath.exists());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// D30:这个版本不认识的项原样写回去
+    #[test]
+    fn stage16_a20_unknown_kept() {
+        let dir = temp("unknown");
+        let path = dir.join("settings.toml");
+        fs::write(&path, "theme = 3\nfuture_flag = true\n[[dict]]\npath = 'C:\\x.mdx'\n[future]\nlevel = 2\nnames = [\"a\", \"b\"]\n")
+            .unwrap();
+        let mut s = Settings::load(&path).unwrap();
+        assert_eq!((s.theme, s.dicts.len()), (3, 1));
+        assert_eq!(s.extra.get("future_flag").and_then(|v| v.as_bool()), Some(true));
+        s.theme = 7;
+        s.save(&path).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
+        assert!(text.contains("theme = 7") && text.contains("future_flag = true") && text.contains("[future]"), "{text}");
+        let back = Settings::load(&path).unwrap();
+        assert_eq!(back, s);
+        assert_eq!(back.extra["future"]["level"].as_integer(), Some(2));
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]
@@ -537,6 +727,16 @@ mod tests {
                 models: [("openai".to_string(), "gpt-x".to_string())].into_iter().collect(),
                 base_urls: [("custom".to_string(), "https://example.com/v1".to_string())].into_iter().collect(),
             },
+            reading: ReadingSettings {
+                percent: 5,
+                length: 800,
+                genre: "news".into(),
+                with_zh: true,
+                sort: "added".into(),
+                desc: true,
+                vocab: Some(VocabRecord { size: 3000, tested: 1, fake_ticked: 0, fake_total: 14 }),
+            },
+            extra: [("future".to_string(), toml::Value::Boolean(true))].into_iter().collect(),
         };
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path).unwrap(), s);

@@ -23,6 +23,11 @@
 //!   系统提示要 JSON 的(弹框、分析页)回带改句和讲解的 JSON(见 `ai_lesson`);`bad-` 401;`quota-` 额度用完
 //!   (Anthropic 为 400 credit balance);`rate-` 429;`reject-` 404 模型不存在;`down-` 503;`busy-` 529;
 //!   `hang-` 不回复;`empty-` 空内容;`quoted-` 结果外面包引号;`length-` 截断标记;
+//!   阅读页(第 16 阶段):系统提示要 `"paragraphs"` 的回一篇假文章(见 `ai_article`):每个目标词用两次,
+//!   另有一个超纲词 `ubiquitous`;换简单词的请求回同一篇、去掉超纲词;
+//!   `junk-` 回一段不是 JSON 的文字;
+//!   思考:OpenAI 类接口里,模型名 `noff-` 开头时请求带 `reasoning`/`thinking`(关思考)回 400;
+//!   密钥 `think-` 在没关思考、`max_tokens` < 32768 时回"思考用完了长度"的截断,否则同 `ok-`;
 //! - 可以按词(Bing)或按家设"规则":晚多少毫秒回、回什么状态和正文、不回复。
 
 #![allow(dead_code)]
@@ -344,6 +349,18 @@ fn respond(service: &str, rec: &Rec) -> (u16, String) {
             let v: serde_json::Value = serde_json::from_str(&rec.body).unwrap_or_default();
             let system = v["messages"][0]["content"].as_str().unwrap_or("").to_string();
             let user = v["messages"][1]["content"].as_str().unwrap_or("").to_string();
+            let off = v.get("reasoning").is_some() || v.get("thinking").is_some();
+            if v["model"].as_str().is_some_and(|m| m.starts_with("noff-")) && off {
+                // 不许关思考的模型
+                return (400, r#"{"error":{"message":"Reasoning is mandatory for this endpoint and cannot be disabled."}}"#.into());
+            }
+            if key.starts_with("think-") && !off && v["max_tokens"].as_u64().unwrap_or(0) < 32768 {
+                // 关不掉思考、上限不够:思考用完了回复长度
+                let usage = serde_json::json!({"completion_tokens": 8192, "completion_tokens_details": {"reasoning_tokens": 8150}});
+                let msg = serde_json::json!({"role": "assistant", "content": "", "reasoning": "Let me plan the story..."});
+                return (200, serde_json::json!({"choices": [{"index": 0, "message": msg, "finish_reason": "length"}], "usage": usage}).to_string());
+            }
+            let key = key.strip_prefix("think-").map(|k| format!("ok-{k}")).unwrap_or(key);
             ai_reply(&key, &system, &user, false)
         }
         "anthropic" => {
@@ -375,6 +392,55 @@ fn ai_lesson(corrected: &str, full: bool) -> String {
     .to_string()
 }
 
+/// 假文章里的超纲词
+pub const AI_HARD: &str = "ubiquitous";
+
+/// 阅读页的假文章:标题里写上要的字数;每个目标词出现两次;写文章时多一个超纲词,换简单词时没有
+fn ai_article(system: &str, user: &str) -> String {
+    let simplify = system.contains("too-difficult word");
+    let targets: Vec<String> = if simplify {
+        serde_json::from_str::<serde_json::Value>(user)
+            .ok()
+            .and_then(|v| v["target_words"].as_array().map(|a| a.iter().filter_map(|t| t.as_str().map(str::to_string)).collect()))
+            .unwrap_or_default()
+    } else {
+        user.lines()
+            .next()
+            .and_then(|l| l.strip_prefix("Target words: "))
+            .map(|l| l.split(", ").map(str::to_string).collect())
+            .unwrap_or_default()
+    };
+    let length = system
+        .split("Length: about ")
+        .nth(1)
+        .and_then(|r| r.split(' ').next())
+        .and_then(|n| n.parse::<u32>().ok())
+        .unwrap_or(0);
+    let mut paragraphs: Vec<String> = targets
+        .iter()
+        .map(|t| format!("The old man saw the {t} near the river. He told his friend about the {t} at night."))
+        .collect();
+    paragraphs.push(if simplify {
+        "It was a common problem in the town.".to_string()
+    } else {
+        format!("It was a {AI_HARD} problem in the town.")
+    });
+    let glossary: Vec<serde_json::Value> =
+        targets.iter().map(|t| serde_json::json!({"word": t, "zh": format!("中文:{t}"), "note": "常用"})).collect();
+    // 换简单词时标题不变
+    let title = if simplify {
+        serde_json::from_str::<serde_json::Value>(user).ok().and_then(|v| v["title"].as_str().map(str::to_string)).unwrap_or_default()
+    } else {
+        format!("A Story of {length} Words")
+    };
+    let mut v = serde_json::json!({"title": title, "paragraphs": paragraphs, "glossary": glossary});
+    if system.contains("\"zh\":[") {
+        let n = v["paragraphs"].as_array().map_or(0, Vec::len);
+        v["zh"] = serde_json::json!((1..=n).map(|i| format!("第 {i} 段")).collect::<Vec<_>>());
+    }
+    v.to_string()
+}
+
 /// 从系统提示里认出风格
 fn ai_style(system: &str) -> &'static str {
     if system.contains("conversational") {
@@ -404,12 +470,19 @@ fn ai_reply(key: &str, system: &str, user: &str, anthropic: bool) -> (u16, Strin
         }
     };
     let corrected = format!("[{}] {}", ai_style(system), user);
-    let answer = if lesson { ai_lesson(&corrected, full) } else { corrected };
+    let answer = if system.contains("\"paragraphs\"") {
+        ai_article(system, user)
+    } else if lesson {
+        ai_lesson(&corrected, full)
+    } else {
+        corrected
+    };
     match prefix {
         "ok" => ok(&answer, false),
         "quoted" => ok(&format!("\"{answer}\""), false),
         "empty" => ok("", false),
         "length" => ok(&answer, true),
+        "junk" => ok("I cannot write that.", false),
         "bad" if anthropic => (401, r#"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#.into()),
         "bad" => (401, r#"{"error":{"message":"Incorrect API key provided","code":"invalid_api_key"}}"#.into()),
         "quota" if anthropic => {

@@ -8,3 +8,5 @@ publish.workspace = true
 mdx.workspace = true
 index.workspace = true
 dict-core.workspace = true
+# wordlist:生成阅读页的词频表(crates/reading/data)
+lemma.workspace = true

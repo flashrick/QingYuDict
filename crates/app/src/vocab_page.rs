@@ -490,7 +490,7 @@ impl MainWindow {
             )
     }
 
-    fn checkbox(&self, id: impl Into<ElementId>, checked: bool, partial: bool) -> Stateful<Div> {
+    pub(crate) fn checkbox(&self, id: impl Into<ElementId>, checked: bool, partial: bool) -> Stateful<Div> {
         let look = &self.look;
         let on = checked || partial;
         div()

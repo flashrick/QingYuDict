@@ -40,6 +40,8 @@ pub(crate) enum View {
     Translate,
     /// 分析页:AI 改句并讲解(第 14 阶段)
     Analyze,
+    /// 阅读页:用生词让 AI 写文章(第 16 阶段)
+    Reading,
     Settings(SettingsTab),
     /// 生词本页(第 10 阶段 D8)
     Vocab,
@@ -187,6 +189,8 @@ pub struct MainWindow {
     pub(crate) translate: crate::translate_page::TranslateUi,
     /// 第 14 阶段:分析页(见 analyze_page.rs)
     pub(crate) analyze: crate::analyze_page::AnalyzeUi,
+    /// 第 16 阶段:阅读页(见 reading_page.rs)
+    pub(crate) reading: crate::reading_page::ReadingUi,
     pub(crate) main_mode: View,
     /// 上一帧的窗口宽度和缩放(翻译页"查询"按钮的位置、取词框的位置)
     pub(crate) window_width: Pixels,
@@ -257,6 +261,7 @@ impl MainWindow {
         input.update(cx, |s, cx| s.focus(window, cx));
         let translate = crate::translate_page::TranslateUi::new(window, cx);
         let analyze = crate::analyze_page::AnalyzeUi::new(store.clone(), online::ai::Style::Normal, window, cx);
+        let reading = crate::reading_page::ReadingUi::new(boot.settings.reading.vocab.is_some(), window, cx);
 
         let mut this = Self {
             store,
@@ -348,6 +353,7 @@ impl MainWindow {
             status: SharedString::default(),
             translate,
             analyze,
+            reading,
             main_mode: View::Lookup,
             window_width: window.viewport_size().width,
             scale_factor: window.scale_factor(),
@@ -404,7 +410,7 @@ impl MainWindow {
     pub(crate) fn set_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
         let from = self.view;
         self.view = view;
-        if matches!(view, View::Lookup | View::Translate | View::Analyze) {
+        if matches!(view, View::Lookup | View::Translate | View::Analyze | View::Reading) {
             self.main_mode = view;
         }
         self.translate.lookup = None;
@@ -660,8 +666,8 @@ impl MainWindow {
     fn render_title_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let look = &self.look;
         // 翻译页、分析页上后退、前进不可用,留在原位(D12)
-        let on_translate = matches!(self.view, View::Translate | View::Analyze);
-        if !matches!(self.view, View::Lookup | View::Translate | View::Analyze) {
+        let on_translate = matches!(self.view, View::Translate | View::Analyze | View::Reading);
+        if !matches!(self.view, View::Lookup | View::Translate | View::Analyze | View::Reading) {
             let title = if self.view == View::Vocab { "生词本" } else { "设置" };
             return TitleBar::new().bg(look.shell_bg).border_color(look.shell_bg).child(
                 h_flex()
@@ -955,6 +961,7 @@ impl Render for MainWindow {
                         View::Vocab => el.child(self.render_vocab_nav(cx)).child(self.render_vocab_content(window, cx)),
                         View::Translate => el.child(self.render_mode_rail(cx)).child(self.render_translate_page(window, cx)),
                         View::Analyze => el.child(self.render_mode_rail(cx)).child(self.render_analyze_page(window, cx)),
+                        View::Reading => el.child(self.render_mode_rail(cx)).child(self.render_reading_page(cx)),
                     }),
             )
     }

@@ -112,6 +112,7 @@ impl MainWindow {
             View::Lookup => "lookup".to_string(),
             View::Translate => "translate".to_string(),
             View::Analyze => "analyze".to_string(),
+            View::Reading => "reading".to_string(),
             View::Settings(tab) => format!("settings/{}", tab.slug()),
             View::Vocab => "vocab".to_string(),
         };
@@ -317,11 +318,12 @@ impl MainWindow {
         let mode = |v: View| match v {
             View::Translate => "translate",
             View::Analyze => "analyze",
+            View::Reading => "reading",
             _ => "lookup",
         };
         v["main_mode"] = json!(mode(self.main_mode));
-        let on_main = matches!(self.view, View::Lookup | View::Translate | View::Analyze);
-        let on_translate = matches!(self.view, View::Translate | View::Analyze);
+        let on_main = matches!(self.view, View::Lookup | View::Translate | View::Analyze | View::Reading);
+        let on_translate = matches!(self.view, View::Translate | View::Analyze | View::Reading);
         // 第二轮:切换在模式栏里,标题栏没有了 mode
         v["rail"] = json!({
             "visible": on_main,
@@ -330,6 +332,7 @@ impl MainWindow {
                 {"item": "lookup", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[0])},
                 {"item": "translate", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[1])},
                 {"item": "analyze", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[2])},
+                {"item": "reading", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[3])},
             ],
         });
         v["titlebar"] = json!({
@@ -338,6 +341,7 @@ impl MainWindow {
         });
         v["translate"] = self.translate_state(window, cx);
         v["analyze"] = self.analyze_state(cx);
+        v["reading"] = self.reading_state(cx);
         v["webview_visible"] = json!(self.view == View::Lookup);
         v
     }

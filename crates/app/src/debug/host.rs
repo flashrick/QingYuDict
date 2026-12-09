@@ -193,6 +193,8 @@ impl MainWindow {
     fn debug_call(&mut self, op: Op, window: &mut Window, cx: &mut Context<Self>) -> CallResult {
         match op {
             Op::State { candidates, history, vocab } => {
+                // 生词表的行在绘制时才算;刚切到阅读页、还没绘制时先算好,免得读到旧的
+                self.rd_refresh_rows();
                 let mut v = self.debug_state(candidates, window, cx);
                 v["search_history"] = self.history_debug(history);
                 v["vocab"] = self.vocab_debug(vocab);
@@ -317,6 +319,7 @@ impl MainWindow {
             Action::SetView(v) => self.set_view(v, window, cx),
             Action::Translate(op) => self.translate_op(op, window, cx).map_err(ApiError::bad_request)?,
             Action::Analyze(op) => self.analyze_op(op, window, cx).map_err(ApiError::bad_request)?,
+            Action::Reading(op) => self.reading_op(op, window, cx).map_err(ApiError::bad_request)?,
             Action::Rail(view) => self.rail_click(view, window, cx),
             Action::ScrollToDict(key) => {
                 if !self.tabs.iter().any(|t| t.key == key) {
@@ -877,6 +880,7 @@ async fn wait(this: &WeakEntity<MainWindow>, w: Wait, cx: &mut AsyncWindowContex
         let state: Option<Value> = this
             .update_main(cx, |this, window, cx| {
                 (js_ok || this.wait_satisfied(&w.until, w.quiet, cx)).then(|| {
+                    this.rd_refresh_rows();
                     let mut v = this.debug_state(WAIT_STATE_CANDIDATES, window, cx);
                     v["search_history"] = this.history_debug(WAIT_STATE_CANDIDATES);
                     v["vocab"] = this.vocab_debug(WAIT_STATE_CANDIDATES);

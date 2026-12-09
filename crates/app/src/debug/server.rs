@@ -196,6 +196,8 @@ pub(crate) enum Action {
     Translate(crate::translate_page::TranslateOp),
     /// 分析页的操作(第 14 阶段)
     Analyze(crate::analyze_page::AnalyzeOp),
+    /// 第 16 阶段:阅读页
+    Reading(crate::reading_page::ReadingOp),
     /// 点模式栏的一项(第 12 阶段第二轮)
     Rail(crate::window::View),
     ScrollToDict(usize),
@@ -735,6 +737,56 @@ fn analyze_op(v: &Value) -> Result<crate::analyze_page::AnalyzeOp, ApiError> {
     })
 }
 
+/// 第 16 阶段:阅读页的操作
+fn reading_op(v: &Value) -> Result<crate::reading_page::ReadingOp, ApiError> {
+    use crate::reading_page::ReadingOp as O;
+    let need = |name: &str| -> Result<u64, ApiError> {
+        uint_arg(v, name)?.ok_or_else(|| ApiError::bad_request(format!("缺少参数 {name}")))
+    };
+    Ok(match str_arg(v, "op")?.as_str() {
+        "start_test" => O::StartTest,
+        "toggle" => O::Toggle(str_arg(v, "word")?),
+        "next" => O::Next,
+        "prev" => O::Prev,
+        "exit_test" => O::ExitTest,
+        "answer_until" => O::AnswerUntil(need("rank")? as u32),
+        "continue" => O::Continue,
+        "retest" => O::Retest,
+        "pick" => O::Pick(str_arg(v, "word")?, bool_arg(v, "on", true)?),
+        "auto_pick" => O::AutoPick,
+        "clear_picks" => O::ClearPicks,
+        "book" => O::Book(need("id")?),
+        "percent" => O::Percent(u8::try_from(need("value")?).map_err(|_| ApiError::bad_request("value 太大"))?),
+        "length" => O::Length(u32::try_from(need("value")?).map_err(|_| ApiError::bad_request("value 太大"))?),
+        "genre" => O::Genre(str_arg(v, "genre")?),
+        "topic" => O::Topic(str_arg(v, "text")?),
+        "with_zh" => O::WithZh(required_bool(v, "on")?),
+        "generate" => O::Generate,
+        "simplify" => O::Simplify,
+        "retry" => O::Retry,
+        "copy" => O::Copy,
+        "open" => O::Open(v.get("id").and_then(Value::as_i64).ok_or_else(|| ApiError::bad_request("缺少参数 id"))?),
+        "open_settings" => O::OpenSettings,
+        "select_all" => O::SelectAll,
+        "select_word" => O::SelectWord(str_arg(v, "word")?),
+        "lookup" => O::Lookup,
+        "goto" => O::Goto(match str_arg(v, "page")?.as_str() {
+            "setup" => crate::reading_page::Phase::Setup,
+            "read" => crate::reading_page::Phase::Read,
+            _ => return Err(ApiError::bad_request("page 应为 setup 或 read")),
+        }),
+        "sort" => {
+            let key = str_arg(v, "key")?;
+            let key = crate::reading_page::SortKey::from_slug(&key)
+                .ok_or_else(|| ApiError::bad_request("key 应为 rank、used、added 或 word"))?;
+            let desc = v.get("desc").and_then(Value::as_bool);
+            O::Sort(key, desc)
+        }
+        "click" => O::Click { index: need("index")? as usize, ctrl: bool_arg(v, "ctrl", false)?, shift: bool_arg(v, "shift", false)? },
+        other => return Err(ApiError::bad_request(format!("没有这个阅读页操作: {other}"))),
+    })
+}
+
 fn translate_op(v: &Value) -> Result<crate::translate_page::TranslateOp, ApiError> {
     use crate::translate_page::{TextBox, TranslateOp};
     use crate::translate_session::{Lang, ResultView, Side};
@@ -783,6 +835,7 @@ fn parse_view(s: &str) -> Option<crate::window::View> {
         "lookup" => Some(View::Lookup),
         "translate" => Some(View::Translate),
         "analyze" => Some(View::Analyze),
+        "reading" => Some(View::Reading),
         "vocab" => Some(View::Vocab),
         _ => s.strip_prefix("settings/").and_then(crate::settings_page::SettingsTab::from_slug).map(View::Settings),
     }
@@ -856,11 +909,13 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
         "popup" => Action::Popup { text: str_arg(v, "text")?, at: point_arg(v)? },
         "translate" => Action::Translate(translate_op(v)?),
         "analyze" => Action::Analyze(analyze_op(v)?),
+        "reading" => Action::Reading(reading_op(v)?),
         "rail" => Action::Rail(match str_arg(v, "item")?.as_str() {
             "lookup" => crate::window::View::Lookup,
             "translate" => crate::window::View::Translate,
             "analyze" => crate::window::View::Analyze,
-            other => return Err(ApiError::bad_request(format!("item 应为 lookup、translate 或 analyze,而不是 {other}"))),
+            "reading" => crate::window::View::Reading,
+            other => return Err(ApiError::bad_request(format!("item 应为 lookup、translate、analyze 或 reading,而不是 {other}"))),
         }),
         "capture_trigger" => Action::CaptureTrigger {
             text: match v.get("text") {
@@ -1394,6 +1449,39 @@ mod tests {
         assert!(t(json!({"op": "style", "style": "loud"})).is_err());
         assert_eq!(action("set_view", json!({"view": "analyze"})), Ok(Action::SetView(crate::window::View::Analyze)));
         assert_eq!(action("rail", json!({"item": "analyze"})), Ok(Action::Rail(crate::window::View::Analyze)));
+    }
+
+    /// 第 16 阶段:阅读页的操作
+    #[test]
+    fn stage16_reading_actions() {
+        use crate::reading_page::ReadingOp as O;
+        let t = |v| action("reading", v);
+        assert_eq!(t(json!({"op": "toggle", "word": "go"})), Ok(Action::Reading(O::Toggle("go".into()))));
+        assert_eq!(t(json!({"op": "answer_until", "rank": 4000})), Ok(Action::Reading(O::AnswerUntil(4000))));
+        assert_eq!(t(json!({"op": "pick", "word": "serene"})), Ok(Action::Reading(O::Pick("serene".into(), true))));
+        assert_eq!(t(json!({"op": "pick", "word": "x", "on": false})), Ok(Action::Reading(O::Pick("x".into(), false))));
+        assert_eq!(t(json!({"op": "percent", "value": 3})), Ok(Action::Reading(O::Percent(3))));
+        assert_eq!(t(json!({"op": "length", "value": 500})), Ok(Action::Reading(O::Length(500))));
+        assert_eq!(t(json!({"op": "genre", "genre": "xianxia"})), Ok(Action::Reading(O::Genre("xianxia".into()))));
+        assert_eq!(t(json!({"op": "with_zh", "on": true})), Ok(Action::Reading(O::WithZh(true))));
+        assert_eq!(t(json!({"op": "open", "id": 12})), Ok(Action::Reading(O::Open(12))));
+        assert_eq!(t(json!({"op": "book", "id": 2})), Ok(Action::Reading(O::Book(2))));
+        for (op, o) in [("start_test", O::StartTest), ("next", O::Next), ("generate", O::Generate), ("simplify", O::Simplify), ("lookup", O::Lookup)] {
+            assert_eq!(t(json!({"op": op})), Ok(Action::Reading(o)));
+        }
+        assert!(t(json!({"op": "percent", "value": 300})).is_err());
+        assert!(t(json!({"op": "with_zh"})).is_err());
+        assert!(t(json!({"op": "nope"})).is_err());
+        use crate::reading_page::{Phase, SortKey};
+        assert_eq!(t(json!({"op": "goto", "page": "read"})), Ok(Action::Reading(O::Goto(Phase::Read))));
+        assert!(t(json!({"op": "goto", "page": "intro"})).is_err());
+        assert_eq!(t(json!({"op": "sort", "key": "used"})), Ok(Action::Reading(O::Sort(SortKey::Used, None))));
+        assert_eq!(t(json!({"op": "sort", "key": "added", "desc": false})), Ok(Action::Reading(O::Sort(SortKey::Added, Some(false)))));
+        assert!(t(json!({"op": "sort", "key": "coca"})).is_err());
+        assert_eq!(t(json!({"op": "click", "index": 3, "shift": true})), Ok(Action::Reading(O::Click { index: 3, ctrl: false, shift: true })));
+        assert_eq!(t(json!({"op": "click", "index": 0, "ctrl": true})), Ok(Action::Reading(O::Click { index: 0, ctrl: true, shift: false })));
+        assert_eq!(action("set_view", json!({"view": "reading"})), Ok(Action::SetView(crate::window::View::Reading)));
+        assert_eq!(action("rail", json!({"item": "reading"})), Ok(Action::Rail(crate::window::View::Reading)));
     }
 
     #[test]

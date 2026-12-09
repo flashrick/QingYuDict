@@ -27,6 +27,8 @@ gpui-webview = "0.9.1"
 # gpui-webview 内部用的是 lb-wry(wry 的分支),必须用同一个包才能共用类型。
 wry = { package = "lb-wry", version = "0.53.3" }
 sync.workspace = true
+# 阅读页(第 16 阶段):词频表、词汇量测试、生词核对
+reading.workspace = true
 async-channel = "2"
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }

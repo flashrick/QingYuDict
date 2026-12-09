@@ -14,7 +14,7 @@ use gpui_kit::component::input::{
     Editor, EditorState, Enter, InputEvent, InputModeKind, Textarea, TextareaState, TextDecorationCollection,
 };
 use gpui_kit::component::native_menu::NativeMenu;
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::assets::IconName as Lucide;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{Disableable as _, Icon, Sizable as _, h_flex, v_flex};
@@ -253,7 +253,7 @@ pub(crate) type BoundsCell = std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>
 /// 上一帧画出的位置,逻辑像素(W-20)
 #[derive(Default)]
 pub(crate) struct Layout {
-    pub rail: [BoundsCell; 3],
+    pub rail: [BoundsCell; 4],
     pub content: BoundsCell,
     pub lang_row: BoundsCell,
     pub input: BoundsCell,
@@ -748,7 +748,7 @@ impl MainWindow {
         let item = |i: usize, view: View, icon: Lucide, label: &'static str, id: &'static str| {
             let on = view == current;
             // 快捷键"查词 / 翻译"只在这两页之间切换,"分析"不提示它
-            let tip = rail_tooltip(label, if view == View::Analyze { None } else { keys.as_deref() });
+            let tip = rail_tooltip(label, if matches!(view, View::Analyze | View::Reading) { None } else { keys.as_deref() });
             v_flex()
                 .id(id)
                 .relative()
@@ -784,6 +784,7 @@ impl MainWindow {
             .child(item(0, View::Lookup, Lucide::BookOpen, "查词", "rail-lookup"))
             .child(item(1, View::Translate, Lucide::Languages, "翻译", "rail-translate"))
             .child(item(2, View::Analyze, Lucide::SpellCheck, "分析", "rail-analyze"))
+            .child(item(3, View::Reading, Lucide::BookOpenText, "阅读", "rail-reading"))
     }
 
     /// 点模式栏的一项;点当前页的那一项没有作用
@@ -919,7 +920,7 @@ impl MainWindow {
             move |mut menu, _, _| {
                 for lang in Lang::ALL {
                     let this = this.clone();
-                    menu = menu.item(PopupMenuItem::new(lang.label()).checked(lang == current).on_click(
+                    menu = menu.item(crate::theme_ui::menu_item(lang.label(), lang == current).on_click(
                         move |_, _, cx| {
                             let _ = this.update(cx, |m, cx| m.translate_set_lang(side, lang, cx));
                         },

@@ -255,6 +255,16 @@ impl Store {
         Some(self.online.as_ref()?.ai_lesson(config, text, style, depth, origin))
     }
 
+    /// 阅读页(第 16 阶段):写文章,或把 `base` 里的超纲词换简单
+    pub fn ai_article(
+        &self,
+        config: online::ai::AiConfig,
+        req: online::article::Request,
+        base: Option<(online::article::Article, Vec<String>)>,
+    ) -> Option<async_channel::Receiver<online::article::ArticleResult>> {
+        Some(self.online.as_ref()?.ai_article(config, req, base, "main"))
+    }
+
     /// 设置页的"测试密钥"
     pub fn ai_test(
         &self,

@@ -114,8 +114,8 @@ impl MainWindow {
             }
             Act::ToggleTranslate => self.toggle_translate(window, cx),
             // 翻译页上:后退、前进、星标没有作用;侧栏的三个视图回查词页再切过去(第 12 阶段 D12、D16)
-            Act::GoBack | Act::GoForward | Act::ToggleStar if matches!(self.view, View::Translate | View::Analyze) => {}
-            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if matches!(self.view, View::Translate | View::Analyze) => {
+            Act::GoBack | Act::GoForward | Act::ToggleStar if matches!(self.view, View::Translate | View::Analyze | View::Reading) => {}
+            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if matches!(self.view, View::Translate | View::Analyze | View::Reading) => {
                 self.set_view(View::Lookup, window, cx);
                 let side = match act {
                     Act::ShowCandidates => SideView::Candidates,

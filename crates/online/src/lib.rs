@@ -13,6 +13,7 @@
 //! 翻译引擎(Azure、Google、有道智云、DeepL)在 [`translate`] 里,用另一个接口。
 
 pub mod ai;
+pub mod article;
 mod bing;
 pub mod bing_rules;
 mod net;
@@ -93,6 +94,9 @@ pub enum Error {
     /// 回复达到长度上限,被截断了(AI 改句)
     #[error("回复不完整")]
     Incomplete,
+    /// 回复达到长度上限,而且大部分用在了模型的"思考"(推理)上,正文没写完
+    #[error("回复长度被思考过程用完了")]
+    Thinking,
 }
 
 impl Error {
@@ -108,6 +112,7 @@ impl Error {
             Error::TooManySegments => "too_many_segments",
             Error::Rejected(_) => "rejected",
             Error::Incomplete => "incomplete",
+            Error::Thinking => "thinking",
         }
     }
 
@@ -368,6 +373,31 @@ impl Online {
                 call,
                 result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()),
             );
+            let _ = tx.send(result).await;
+        });
+        rx
+    }
+
+    /// 阅读页(第 16 阶段):写一篇文章(`hard` 为空)或把 `hard` 里的词换简单(`base` 是原来的文章)。
+    /// 请求记录名 `ai/<服务>/article`、`ai/<服务>/simplify`。
+    pub fn ai_article(
+        &self,
+        config: ai::AiConfig,
+        req: article::Request,
+        base: Option<(article::Article, Vec<String>)>,
+        origin: &str,
+    ) -> async_channel::Receiver<article::ArticleResult> {
+        let (tx, rx) = async_channel::bounded(1);
+        let what = if base.is_some() { "simplify" } else { "article" };
+        let call = self.log.begin(&format!("ai/{}/{what}", config.provider), None, origin);
+        let net = self.net().for_call(call);
+        let log = self.log.clone();
+        self.runtime.spawn(async move {
+            let result = match &base {
+                None => article::write(&net, &config, &req).await,
+                Some((a, hard)) => article::simplify(&net, &config, &req, a, hard).await,
+            };
+            log.finish(call, result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()));
             let _ = tx.send(result).await;
         });
         rx

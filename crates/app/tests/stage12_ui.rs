@@ -938,15 +938,15 @@ fn stage12_layout() {
     r.ok("准备", use_mock(&app, &m));
     set_keys(&app, &mut r);
 
-    // ---------- W-20 模式栏(第 14 阶段起三项:查词、翻译、分析) ----------
-    for page in ["lookup", "translate", "analyze"] {
+    // ---------- W-20 模式栏(第 16 阶段起四项:查词、翻译、分析、阅读) ----------
+    for page in ["lookup", "translate", "analyze", "reading"] {
         r.ok("W-20", app.action("set_view", json!({"view": page})));
         let _ = app.action("tab_strip", json!({"op": "frame"}));
         std::thread::sleep(Duration::from_millis(300));
         let s = app.state().unwrap_or_default();
         let items: Vec<_> = s["rail"]["items"].as_array().cloned().unwrap_or_default().iter().map(|i| rect(&i["bounds"])).collect();
         let ok = s["rail"]["visible"] == true
-            && items.len() == 3
+            && items.len() == 4
             && items.iter().all(|b| b.is_some_and(|(_, _, w, h)| (w - 48.).abs() < 1. && (h - 52.).abs() < 1.))
             // 第一项顶边离标题栏底 8:标题栏实际约 32.7 高(组件库的 TitleBar),加风格的分隔线 0 ~ 2
             && items[0].is_some_and(|(_, y, _, _)| (38. ..=46.).contains(&y))
