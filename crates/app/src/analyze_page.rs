@@ -2,11 +2,11 @@
 //!
 //! 样子仿照翻译页:上面是风格和所用的服务,中间是输入框(Ctrl+Enter 分析)和大的"分析"按钮,
 //! 下面是结果。结果固定六节(①改好的句子 ②中文意思 ③为什么改 ④怎么读懂这句话
-//! ⑤换个说法 ⑥值得学的表达),一次 AI 请求拿到(`ai_analysis`,深度 `Full`),和弹框共用
+//! ⑤换个说法 ⑥值得学的表达;①是不带标记的全文,下面有"复制",标出改动的全文放在③的表格前面),一次 AI 请求拿到(`ai_analysis`,深度 `Full`),和弹框共用
 //! 请求、缓存的代码。结果用 Markdown 文字控件显示:可以用鼠标划选、复制;选中一个英文词
 //! 旁边出现"查询",点了弹出取词框。风格按钮只对这一页有效,默认风格在设置里改。
 
-use gpui_kit::base::text::{TextView, TextViewState};
+use gpui_kit::base::text::{MarkdownNode, TextView, TextViewState, markdown_ast};
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Editor, EditorState, Enter, InputEvent};
 use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
@@ -143,6 +143,32 @@ fn del(s: &str) -> String {
     wrap_words(s, &format!("<mark style=\"background-color: #{DEL_RGB:06X}26\"><del>"), "</del></mark>")
 }
 
+/// ①下面放"复制"按钮的占位:这种语言的代码块在结果区画成按钮
+const COPY_BLOCK: &str = "qingyu-copy";
+
+/// 不带标记的全文,保留分段
+fn paragraphs(s: &str) -> String {
+    s.lines().map(str::trim).filter(|l| !l.is_empty()).map(esc).collect::<Vec<_>>().join("\n\n")
+}
+
+/// 标出改动的全文
+fn marked(segs: &[(Op, String)]) -> String {
+    let mut line = String::new();
+    for (i, (op, t)) in segs.iter().enumerate() {
+        match op {
+            Op::Same => line.push_str(&esc(t)),
+            Op::Del => {
+                line.push_str(&del(t));
+                if segs.get(i + 1).is_some_and(|(op, _)| *op == Op::Ins) {
+                    line.push(' ');
+                }
+            }
+            Op::Ins => line.push_str(&ins(t)),
+        }
+    }
+    line
+}
+
 /// 六节的 Markdown。`segs` 是原文和改好的句子的改动(不标时为 `None`)
 pub(crate) fn lesson_markdown(lesson: &Lesson, segs: Option<&[(Op, String)]>) -> String {
     let mut md = String::new();
@@ -152,26 +178,8 @@ pub(crate) fn lesson_markdown(lesson: &Lesson, segs: Option<&[(Op, String)]>) ->
     };
     // ① 改好的句子
     md.push_str("### ① 改好的句子\n\n");
-    match segs {
-        Some(segs) => {
-            let mut line = String::new();
-            for (i, (op, t)) in segs.iter().enumerate() {
-                match op {
-                    Op::Same => line.push_str(&esc(t)),
-                    Op::Del => {
-                        line.push_str(&del(t));
-                        if segs.get(i + 1).is_some_and(|(op, _)| *op == Op::Ins) {
-                            line.push(' ');
-                        }
-                    }
-                    Op::Ins => line.push_str(&ins(t)),
-                }
-            }
-            md.push_str(&line);
-        }
-        None => md.push_str(&esc(&lesson.corrected)),
-    }
-    md.push_str("\n\n");
+    md.push_str(&paragraphs(&lesson.corrected));
+    md.push_str(&format!("\n\n```{COPY_BLOCK}\n```\n\n"));
     // ② 中文意思
     md.push_str("### ② 中文意思\n\n");
     if lesson.zh.is_empty() {
@@ -181,8 +189,14 @@ pub(crate) fn lesson_markdown(lesson: &Lesson, segs: Option<&[(Op, String)]>) ->
     }
     // ③ 为什么改
     md.push_str("### ③ 为什么改\n\n");
+    let segs = segs.filter(|s| crate::ai_diff::changed(s));
+    if let Some(segs) = segs {
+        none(&mut md, &marked(segs));
+    }
     if lesson.changes.is_empty() {
-        none(&mut md, "没有需要改的地方。");
+        if segs.is_none() {
+            none(&mut md, "没有需要改的地方。");
+        }
     } else {
         md.push_str("| 原来 → 改成 | 为什么 |\n|---|---|\n");
         for c in &lesson.changes {
@@ -581,6 +595,29 @@ impl MainWindow {
                         }))
                         .child(
                             TextView::new(&self.analyze.view)
+                                .markdown_block_parser(|node, _| match node {
+                                    markdown_ast::Node::Code(c) if c.lang.as_deref() == Some(COPY_BLOCK) => {
+                                        Some(MarkdownNode::new(COPY_BLOCK, ()))
+                                    }
+                                    _ => None,
+                                })
+                                .markdown_block_renderer(COPY_BLOCK, {
+                                    let (window, copied) = (cx.entity().downgrade(), a.copied);
+                                    move |_, _, _| {
+                                        let window = window.clone();
+                                        h_flex().pb_2().child(
+                                            Button::new("analyze-copy-corrected")
+                                                .outline()
+                                                .small()
+                                                .label(if copied { "已复制" } else { "复制" })
+                                                .on_click(move |_, _, cx| {
+                                                    let _ = window.update(cx, |this, cx| {
+                                                        this.analyze.analysis.copy(cx);
+                                                    });
+                                                }),
+                                        )
+                                    }
+                                })
                                 .selectable(true)
                                 .scrollable(true)
                                 .pr(px(PREVIEW_SCROLLBAR_GAP))
@@ -668,7 +705,11 @@ mod tests {
         // 固定六节,顺序不变
         let heads: Vec<&str> = md.lines().filter(|s| s.starts_with("### ")).collect();
         assert_eq!(heads, ["### ① 改好的句子", "### ② 中文意思", "### ③ 为什么改", "### ④ 怎么读懂这句话", "### ⑤ 换个说法", "### ⑥ 值得学的表达"]);
-        assert!(md.contains("<del>has</del></mark> <mark style=\"background-color: #1F9D5540\">have</mark>"), "{md}");
+        // ① 是不带标记的全文和"复制"的占位;标出改动的全文在③的标题和表格之间
+        assert!(md.starts_with("### ① 改好的句子\n\nI have a \\*big\\* apple.\n\n```qingyu-copy\n```\n\n### ② "), "{md}");
+        let why = md.split("### ③ 为什么改\n\n").nth(1).unwrap();
+        let diff = why.find("<del>has</del></mark> <mark style=\"background-color: #1F9D5540\">have</mark>");
+        assert!(diff.is_some_and(|i| i < why.find("| 原来 → 改成").unwrap()), "{md}");
         // 多个词:每个词单独标,空白在标记外面
         assert_eq!(del("you  will "), "<mark style=\"background-color: #D83A2E26\"><del>you</del></mark>  <mark style=\"background-color: #D83A2E26\"><del>will</del></mark> ");
         // 转义:HTML 和表格里的竖线
@@ -677,10 +718,10 @@ mod tests {
         assert!(md.contains("**听或读的时候**:先听动词"));
         assert!(md.contains("- **说话时**:I've got one.") && !md.contains("写文章时"));
         assert!(md.contains("| **have got** | 有 | 口语 | I've got time. |"));
-        // 不标改动时直接放改好的句子(转义星号);空的几节写说明
-        let empty = Lesson { corrected: "Hi *x*".into(), ..Lesson::default() };
+        // ① 保留分段、转义星号;空的几节写说明
+        let empty = Lesson { corrected: "Hi *x*\r\n\r\n  Bye.".into(), ..Lesson::default() };
         let md = lesson_markdown(&empty, None);
-        assert!(md.contains("Hi \\*x\\*") && md.contains("没有需要改的地方。") && md.contains("这段话里没有特别值得学的表达。"));
+        assert!(md.contains("Hi \\*x\\*\n\nBye.\n\n") && md.contains("没有需要改的地方。") && md.contains("这段话里没有特别值得学的表达。"));
         assert_eq!(md.matches("(没有给出)").count(), 3);
     }
 }
