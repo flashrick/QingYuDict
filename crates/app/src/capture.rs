@@ -139,7 +139,15 @@ pub(crate) struct CaptureStats {
     pub last_trigger: Option<Value>,
     /// 因为和上一个框重复而没有弹的次数(第 15 阶段 D7)
     pub deduped: u64,
+    /// 低级钩子被系统摘掉后重装的次数和最近一次的情况
+    pub hook_reinstalls: u64,
+    pub last_reinstall: Option<Value>,
 }
+
+/// 多久检查一次低级钩子还在不在
+const HOOK_CHECK: Duration = Duration::from_secs(2);
+/// 两次检查之间实际过去的时间比 `HOOK_CHECK` 多出这么多:程序被挂起过(睡眠、现代待机)
+const HOOK_SUSPENDED_MS: u32 = 10_000;
 
 /// 两次弹框算重复的时间(第 15 阶段 D7)
 pub(crate) const DUPLICATE_WINDOW: Duration = Duration::from_millis(1500);
@@ -217,6 +225,22 @@ impl MainWindow {
 
         self.apply_capture_settings(cx);
 
+        // 低级钩子的看门狗:系统睡眠唤醒后、或钩子回调超时被系统悄悄摘掉后,重装钩子
+        cx.spawn(async move |this, cx| {
+            let mut last = ::platform::hook::tick_now();
+            loop {
+                cx.background_executor().timer(HOOK_CHECK).await;
+                let now = ::platform::hook::tick_now();
+                let gap = now.wrapping_sub(last);
+                last = now;
+                let resumed = gap > HOOK_CHECK.as_millis() as u32 + HOOK_SUSPENDED_MS;
+                if this.update(cx, |this, cx| this.check_hooks(resumed, cx)).is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+
         // 界面起来之后再预创建备用框,不拖慢启动
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_millis(800)).await;
@@ -271,6 +295,42 @@ impl MainWindow {
         match watcher {
             Ok(w) => self.watcher = Some(w),
             Err(e) => self.set_status(format!("快捷取词不可用:{e}"), cx),
+        }
+    }
+
+    /// 看门狗:`resumed` 为真(程序刚被挂起过)时全部重装,否则只重装像是被摘掉的。
+    /// Ctrl+C+C、Alt+C+C 的键盘钩子和划词的鼠标钩子都在这里。
+    pub(crate) fn check_hooks(&mut self, resumed: bool, cx: &mut Context<Self>) {
+        let need = |stale: Option<bool>| stale.is_some_and(|s| resumed || s);
+        let ctrl = need(self.watcher.as_ref().map(KeyboardWatcher::stale));
+        let alt = need(self.ai.watcher.as_ref().map(KeyboardWatcher::stale));
+        let mouse = need(self.select.watcher.as_ref().map(::platform::hook::MouseWatcher::stale));
+        if !(ctrl || alt || mouse) {
+            return;
+        }
+        if ctrl {
+            self.watcher = None;
+            self.apply_capture_settings(cx);
+        }
+        if alt {
+            self.ai.watcher = None;
+            self.apply_ai_alt_cc(cx);
+        }
+        if mouse {
+            self.select.watcher = None;
+            self.apply_select_settings(cx);
+        }
+        self.capture_stats.hook_reinstalls += 1;
+        let why = if resumed { "resumed" } else { "stale" };
+        self.capture_stats.last_reinstall = Some(json!({
+            "at_ms": crate::debug::recorder::now_ms(),
+            "why": why,
+            "ctrl_cc": ctrl,
+            "alt_cc": alt,
+            "mouse": mouse,
+        }));
+        if cfg!(debug_assertions) {
+            eprintln!("[钩子] 重装({why}):Ctrl+C+C {ctrl},Alt+C+C {alt},鼠标 {mouse}");
         }
     }
 
@@ -486,6 +546,8 @@ impl MainWindow {
             "ignored": self.capture_stats.ignored,
             "deduped": self.capture_stats.deduped,
             "last_trigger": self.capture_stats.last_trigger,
+            "hook_reinstalls": self.capture_stats.hook_reinstalls,
+            "last_reinstall": self.capture_stats.last_reinstall,
             "hotkey": self.hotkey_state(),
         })
     }

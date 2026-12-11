@@ -47,6 +47,66 @@ struct Shared {
     events: AtomicU64,
     triggers: AtomicU64,
     interval_ms: AtomicU32,
+    life: Liveness,
+}
+
+// ---------------- 钩子是否还活着 ----------------
+//
+// 低级钩子的回调没有按时返回(系统刚从睡眠唤醒、机器很忙时常见),Windows 会把钩子悄悄摘掉,
+// 不通知程序:界面一切正常,Ctrl+C+C 却再也没反应。程序只能自己看出来:系统记下的"最后一次输入"
+// 比钩子最后见到的事件新了一截,说明这段输入钩子没收到。
+
+/// 系统"最后一次输入"比钩子见到的新了多少毫秒,算钩子已经掉了
+const LAG_MS: u32 = 1500;
+/// 装上之后一个事件都没见过的钩子(键盘钩子在只用鼠标时就是这样),至少隔这么久才再判定一次,
+/// 免得只动鼠标时每次检查都重装
+const QUIET_RETRY_MS: u32 = 60_000;
+
+/// 系统开机以来的毫秒数(与钩子事件、`GetLastInputInfo` 同一个时钟,约 49 天回绕;含睡眠的时间)
+pub fn tick_now() -> u32 {
+    // SAFETY: 无参数的查询
+    unsafe { windows::Win32::System::SystemInformation::GetTickCount() }
+}
+
+/// 系统最后一次收到键盘或鼠标输入的时刻(`tick_now` 的时钟)。取不到时为 None。
+pub fn last_input_tick() -> Option<u32> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
+    let mut info = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
+    // SAFETY: 传入初始化好大小的结构体
+    unsafe { GetLastInputInfo(&mut info) }.as_bool().then_some(info.dwTime)
+}
+
+/// 钩子该不该重装。时刻都是 `tick_now` 的时钟,按回绕处理。
+pub(crate) fn hook_stale(last_input: u32, last_seen: u32, installed: u32, now: u32) -> bool {
+    let lag = last_input.wrapping_sub(last_seen) as i32;
+    if lag <= LAG_MS as i32 {
+        return false;
+    }
+    let seen_any = last_seen != installed;
+    seen_any || now.wrapping_sub(installed) >= QUIET_RETRY_MS
+}
+
+/// 钩子装上的时刻和最后见到事件的时刻
+struct Liveness {
+    installed: u32,
+    last_seen: AtomicU32,
+}
+
+impl Liveness {
+    fn new() -> Self {
+        let now = tick_now();
+        Self { installed: now, last_seen: AtomicU32::new(now) }
+    }
+
+    fn saw(&self, time: u32) {
+        self.last_seen.store(time, Ordering::Relaxed);
+    }
+
+    fn stale(&self) -> bool {
+        last_input_tick().is_some_and(|input| {
+            hook_stale(input, self.last_seen.load(Ordering::Relaxed), self.installed, tick_now())
+        })
+    }
 }
 
 struct HookState {
@@ -135,6 +195,7 @@ impl KeyboardWatcher {
             events: AtomicU64::new(0),
             triggers: AtomicU64::new(0),
             interval_ms: AtomicU32::new(interval_ms),
+            life: Liveness::new(),
         });
         let thread_shared = shared.clone();
         let thread = LoopThread::start("qy-keyboard-hook", move || {
@@ -176,6 +237,11 @@ impl KeyboardWatcher {
     /// 修改两次按 C 的最长间隔,立即生效。
     pub fn set_interval(&self, interval_ms: u32) {
         self.shared.interval_ms.store(interval_ms, Ordering::Relaxed);
+    }
+
+    /// 钩子像是被系统摘掉了(有输入它却没收到),应当重装
+    pub fn stale(&self) -> bool {
+        self.shared.life.stale()
     }
 }
 
@@ -266,13 +332,15 @@ unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -
         // 本程序模拟复制时注入的按键:不喂给判定(A-17)
         let injected = info.dwExtraInfo == INJECTED_MARK;
         STATE.with(|s| {
-            if injected {
-                return;
-            }
             // try_borrow:回调重入时(理论上不会发生)直接放过,绝不阻塞
             if let Ok(mut guard) = s.try_borrow_mut()
                 && let Some(state) = guard.as_mut()
             {
+                // 注入的也算"钩子还活着"
+                state.shared.life.saw(info.time);
+                if injected {
+                    return;
+                }
                 let event = KeyEvent {
                     key: classify_for(state.hold, info.vkCode),
                     down,
@@ -328,6 +396,7 @@ pub(crate) struct MouseShared {
     min_drag_logical: AtomicU32,
     hist: [AtomicU64; HIST_LEN],
     max_ns: AtomicU64,
+    life: Liveness,
 }
 
 impl MouseShared {
@@ -405,6 +474,7 @@ impl MouseWatcher {
             min_drag_logical: AtomicU32::new(min_drag_logical),
             hist: std::array::from_fn(|_| AtomicU64::new(0)),
             max_ns: AtomicU64::new(0),
+            life: Liveness::new(),
         });
         let thread_shared = shared.clone();
         let thread = LoopThread::start("qy-mouse-hook", move || {
@@ -474,6 +544,11 @@ impl MouseWatcher {
 
     pub fn keys(&self) -> u64 {
         self.shared.keys.load(Ordering::Relaxed)
+    }
+
+    /// 鼠标或键盘钩子像是被系统摘掉了(有输入它们却没收到),应当重装
+    pub fn stale(&self) -> bool {
+        self.shared.life.stale()
     }
 
     pub fn timing(&self) -> HookTiming {
@@ -549,6 +624,7 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             let Ok(mut guard) = m.try_borrow_mut() else { return };
             let Some(st) = guard.as_mut() else { return };
             st.shared.events.fetch_add(1, Ordering::Relaxed);
+            st.shared.life.saw(info.time);
             let (x, y) = (info.pt.x, info.pt.y);
             let kind = match msg {
                 WM_LBUTTONDOWN => Some(MouseKind::LeftDown),
@@ -601,20 +677,22 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
 
 /// 鼠标钩子线程上的键盘钩子:只报告"按了一个键"
 unsafe extern "system" fn mouse_key_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    if code == HC_ACTION as i32 && matches!(wparam.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN) {
+    if code == HC_ACTION as i32 {
         // SAFETY: code 为 HC_ACTION 时,lparam 指向 KBDLLHOOKSTRUCT
         let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
+        let down = matches!(wparam.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
         let modifier = matches!(classify(info.vkCode), Key::Ctrl | Key::OtherModifier);
-        if info.dwExtraInfo != INJECTED_MARK && !modifier {
-            MOUSE.with(|m| {
-                if let Ok(guard) = m.try_borrow()
-                    && let Some(st) = guard.as_ref()
-                {
+        MOUSE.with(|m| {
+            if let Ok(guard) = m.try_borrow()
+                && let Some(st) = guard.as_ref()
+            {
+                st.shared.life.saw(info.time);
+                if down && info.dwExtraInfo != INJECTED_MARK && !modifier {
                     st.shared.keys.fetch_add(1, Ordering::Relaxed);
                     (st.on_notice)(MouseNotice::Key);
                 }
-            });
-        }
+            }
+        });
     }
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
 }
@@ -636,6 +714,7 @@ mod tests {
             min_drag_logical: AtomicU32::new(20),
             hist: std::array::from_fn(|_| AtomicU64::new(0)),
             max_ns: AtomicU64::new(0),
+            life: super::Liveness::new(),
         };
         assert_eq!(s.percentile_us(0.5), None);
         for _ in 0..98 {
@@ -697,6 +776,27 @@ mod tests {
         assert!(!run(&[(0xA4, true, 0), (0xA0, true, 5), (0x43, true, 10), (0x43, false, 50), (0x43, true, 120)]));
         // 右 Alt 单独按着(不是 AltGr)也算
         assert!(run(&[(0xA5, true, 0), (0x43, true, 10), (0x43, false, 50), (0x43, true, 120)]));
+    }
+
+    /// 钩子被系统摘掉的判定
+    #[test]
+    fn hook_stale_rules() {
+        use super::hook_stale;
+        let t0 = 1_000_000u32;
+        // 钩子见到了最后一次输入,或只落后一点:没事
+        assert!(!hook_stale(t0 + 5000, t0 + 5000, t0, t0 + 6000));
+        assert!(!hook_stale(t0 + 5000, t0 + 4000, t0, t0 + 6000));
+        // 见过事件、之后输入它没收到:重装
+        assert!(hook_stale(t0 + 5000, t0 + 1000, t0, t0 + 6000));
+        // 装上后一个事件都没见过(只动鼠标的键盘钩子):一分钟内不重装,过了才重装
+        assert!(!hook_stale(t0 + 5000, t0, t0, t0 + 6000));
+        assert!(hook_stale(t0 + 61_000, t0, t0, t0 + 61_000));
+        // 钩子见到的比系统记的还新(同一毫秒里先后到达):没事
+        assert!(!hook_stale(t0, t0 + 3, t0, t0 + 10));
+        // 时钟回绕
+        let w = u32::MAX - 500;
+        assert!(hook_stale(w.wrapping_add(3000), w.wrapping_add(10), w, w.wrapping_add(3000)));
+        assert!(!hook_stale(w.wrapping_add(3000), w.wrapping_add(2900), w, w.wrapping_add(3000)));
     }
 
     #[test]
