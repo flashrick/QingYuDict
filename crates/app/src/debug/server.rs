@@ -237,6 +237,8 @@ pub(crate) enum Action {
     SetDictInvert { slot: u64, on: bool },
     /// 快捷取词页的开关和间隔(都可选)
     SetCapture { enabled: Option<bool>, interval_ms: Option<u32> },
+    /// 开机自启动的开关(与点开关走同一条路)
+    AutostartSet(bool),
     // 开发者页与样式(第 8 阶段 D11):都调用与界面相同的函数
     /// 开发者模式开关;关掉时调试接口随之停止(先回复)
     SetDeveloper(bool),
@@ -1035,6 +1037,7 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
             Action::SetCapture { enabled, interval_ms }
         }
         "set_developer" => Action::SetDeveloper(required_bool(v, "on")?),
+        "autostart_set" => Action::AutostartSet(required_bool(v, "on")?),
         "set_mcp" => Action::SetMcp(required_bool(v, "on")?),
         "mcp_regenerate_token" => Action::McpRegenerateToken,
         "set_browser" => Action::SetBrowser(required_bool(v, "on")?),

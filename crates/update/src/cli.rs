@@ -4,6 +4,7 @@
 //! - `--apply-update <stage> <install> --wait-pid <pid> [--restart]`:更新程序(新版本的 exe,从暂存目录启动)
 //! - `--relaunch-after <pid> <install> <updates>`:提权更新时的不提权重启进程(D5)
 //! - `--updated <tag> --wait-pid <pid>` / `--update-failed <tag> --wait-pid <pid>`:更新后重启的正常启动
+//! - `--autostart`:登录 Windows 时由 Run 键启动,只进托盘(开机自启动验收 A-02)
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -15,6 +16,8 @@ pub enum Mode {
         dict_args: Vec<OsString>,
         /// 更新后重启时带的结果:(成功, tag, 更新程序的进程号)
         after_update: Option<AfterUpdate>,
+        /// 带了 `--autostart`:只进托盘,不显示主窗口
+        autostart: bool,
     },
     Apply {
         stage: PathBuf,
@@ -81,6 +84,7 @@ pub fn parse(args: Vec<OsString>) -> Result<Mode, String> {
     let mut dict_args = Vec::new();
     let mut after: Option<(bool, String)> = None;
     let mut wait_pid = None;
+    let mut autostart = false;
     let mut it = args.into_iter().peekable();
     while let Some(a) = it.next() {
         if is(&a, "--updated") || is(&a, "--update-failed") {
@@ -92,12 +96,14 @@ pub fn parse(args: Vec<OsString>) -> Result<Mode, String> {
             if let Some(p) = it.next_if(|t| pid(Some(t)).is_ok()) {
                 wait_pid = pid(Some(&p)).ok();
             }
+        } else if is(&a, "--autostart") {
+            autostart = true;
         } else {
             dict_args.push(a);
         }
     }
     let after_update = after.map(|(ok, tag)| AfterUpdate { ok, tag, wait_pid });
-    Ok(Mode::Normal { dict_args, after_update })
+    Ok(Mode::Normal { dict_args, after_update, autostart })
 }
 
 /// 拼给 `ShellExecuteExW` 的参数串(U-19):按 `CommandLineToArgvW` 的规则加引号
@@ -174,23 +180,47 @@ mod tests {
             parse(os(&["--updated", "v0.1.1", "--wait-pid", "5"])).unwrap(),
             Mode::Normal {
                 dict_args: vec![],
-                after_update: Some(AfterUpdate { ok: true, tag: "v0.1.1".into(), wait_pid: Some(5) })
+                after_update: Some(AfterUpdate { ok: true, tag: "v0.1.1".into(), wait_pid: Some(5) }),
+                autostart: false,
             }
         );
         assert_eq!(
             parse(os(&["--update-failed", "v0.1.1"])).unwrap(),
             Mode::Normal {
                 dict_args: vec![],
-                after_update: Some(AfterUpdate { ok: false, tag: "v0.1.1".into(), wait_pid: None })
+                after_update: Some(AfterUpdate { ok: false, tag: "v0.1.1".into(), wait_pid: None }),
+                autostart: false,
             }
         );
         assert_eq!(
             parse(os(&["a.mdx", r"D:\b.mdx"])).unwrap(),
-            Mode::Normal { dict_args: os(&["a.mdx", r"D:\b.mdx"]), after_update: None }
+            Mode::Normal { dict_args: os(&["a.mdx", r"D:\b.mdx"]), after_update: None, autostart: false }
         );
         // 格式不对时忽略这几个参数,照常启动
-        assert_eq!(parse(os(&["--updated", "a.mdx"])).unwrap(), Mode::Normal { dict_args: os(&["a.mdx"]), after_update: None });
-        assert_eq!(parse(os(&["--wait-pid", "a.mdx"])).unwrap(), Mode::Normal { dict_args: os(&["a.mdx"]), after_update: None });
+        assert_eq!(parse(os(&["--updated", "a.mdx"])).unwrap(), Mode::Normal { dict_args: os(&["a.mdx"]), after_update: None, autostart: false });
+        assert_eq!(parse(os(&["--wait-pid", "a.mdx"])).unwrap(), Mode::Normal { dict_args: os(&["a.mdx"]), after_update: None, autostart: false });
+    }
+
+    /// 开机自启动 A-02:`--autostart` 不进词典路径,也不影响更新模式
+    #[test]
+    fn a02_autostart() {
+        assert_eq!(parse(os(&["--autostart"])).unwrap(), Mode::Normal { dict_args: vec![], after_update: None, autostart: true });
+        assert_eq!(parse(os(&["--AutoStart"])).unwrap(), Mode::Normal { dict_args: vec![], after_update: None, autostart: true });
+        assert_eq!(
+            parse(os(&["--autostart", "a.mdx"])).unwrap(),
+            Mode::Normal { dict_args: os(&["a.mdx"]), after_update: None, autostart: true }
+        );
+        assert_eq!(
+            parse(os(&["--updated", "v0.1.1", "--wait-pid", "5", "--autostart"])).unwrap(),
+            Mode::Normal {
+                dict_args: vec![],
+                after_update: Some(AfterUpdate { ok: true, tag: "v0.1.1".into(), wait_pid: Some(5) }),
+                autostart: true,
+            }
+        );
+        assert_eq!(parse(os(&[])).unwrap(), Mode::Normal { dict_args: vec![], after_update: None, autostart: false });
+        let stage = r"C:\u\updates\stage-v0.2.0";
+        assert!(matches!(parse(os(&["--apply-update", stage, r"D:\a", "--wait-pid", "5", "--autostart"])).unwrap(), Mode::Apply { .. }));
     }
 
     /// U-19:拼出的参数串按 CommandLineToArgvW 的规则拆回来与原值相同

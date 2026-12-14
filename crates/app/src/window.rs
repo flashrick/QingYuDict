@@ -105,6 +105,8 @@ pub struct MainWindow {
     pub(crate) instance: crate::tray::InstanceInfo,
     /// 自动更新(见 update.rs)
     pub(crate) update: crate::self_update::UpdateUi,
+    /// 开机自启动(见 autostart_ui.rs)
+    pub(crate) autostart: crate::autostart_ui::AutostartUi,
 
     // 调试接口(见 debug/)
     pub(crate) debug: Option<crate::debug::server::Service>,
@@ -305,6 +307,7 @@ impl MainWindow {
             hint: Default::default(),
             instance: Default::default(),
             update: Default::default(),
+            autostart: Default::default(),
             debug: None,
             debug_error: None,
             debug_subscriptions: Vec::new(),
@@ -378,6 +381,7 @@ impl MainWindow {
         this.start_debug(window, cx);
         this.start_tray(window, cx);
         this.start_update(window, cx);
+        this.refresh_autostart();
         // 抓手光标(A-04):gpui 在 Windows 上没有抓手光标,自己换
         ::platform::cursor::install(this.own_hwnd);
         crate::debug::recorder::window_shown();
@@ -410,6 +414,9 @@ impl MainWindow {
     pub(crate) fn set_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
         let from = self.view;
         self.view = view;
+        if view == View::Settings(SettingsTab::About) && from != view {
+            self.refresh_autostart();
+        }
         if matches!(view, View::Lookup | View::Translate | View::Analyze | View::Reading) {
             self.main_mode = view;
         }

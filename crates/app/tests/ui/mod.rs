@@ -157,11 +157,16 @@ impl App {
 
     /// 同 [`App::launch`],带命令行参数(如词典路径)
     pub fn launch_args(tmp: &Path, args: &[&std::ffi::OsStr]) -> App {
-        let mut proc = spawn_args(&[("QINGYU_DATA_DIR", tmp)], args, &tmp.join("app.log"));
         let ep_file = tmp.join("cache").join("debug-endpoint.json");
+        Self::launch_env(&[("QINGYU_DATA_DIR", tmp)], args, &ep_file, &tmp.join("app.log"))
+    }
+
+    /// 任意环境变量启动(如正常模式下改 `APPDATA` / `LOCALAPPDATA`),等 `ep_file` 出现
+    pub fn launch_env(env: &[(&str, &Path)], args: &[&std::ffi::OsStr], ep_file: &Path, log: &Path) -> App {
+        let mut proc = spawn_args(env, args, log);
         let mut endpoint = Value::Null;
         let found = system::wait_for(Duration::from_secs(30), || {
-            if let Ok(text) = fs::read_to_string(&ep_file)
+            if let Ok(text) = fs::read_to_string(ep_file)
                 && let Ok(v) = serde_json::from_str::<Value>(&text)
                 && v["pid"].as_u64() == Some(u64::from(proc.pid))
             {
@@ -172,7 +177,7 @@ impl App {
         });
         if !found {
             proc.kill();
-            panic!("30 秒内没有出现 {}(看 {})", ep_file.display(), tmp.join("app.log").display());
+            panic!("30 秒内没有出现 {}(看 {})", ep_file.display(), log.display());
         }
         let url = endpoint["url"].as_str().expect("endpoint 里的 url").to_string();
         let addr = url.trim_start_matches("http://").split('/').next().unwrap_or("").to_string();

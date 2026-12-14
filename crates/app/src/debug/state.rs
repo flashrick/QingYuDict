@@ -286,6 +286,7 @@ impl MainWindow {
             "popups": popups,
             "spare": spare,
             "tray": self.tray_state(),
+            "autostart": self.autostart_state(),
             "instance": {
                 "key": crate::tray::instance_key(),
                 "activations": self.instance.activations,

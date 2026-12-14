@@ -436,6 +436,8 @@ impl MainWindow {
                 el.child(div().pt_2().text_sm().text_color(look.paper_muted).child(t))
             })
             .child(crate::theme_ui::rule(look))
+            .child(self.render_autostart_row(cx))
+            .child(crate::theme_ui::rule(look))
             .child(
                 row()
                     .child(

@@ -404,6 +404,9 @@ impl MainWindow {
                     .ok_or_else(|| ApiError::bad_request(format!("没有编号为 {slot} 的词典")))?;
                 self.reset_style_at(i, cx).map_err(ApiError::invalid_state)?
             }
+            Action::AutostartSet(on) => {
+                self.set_autostart(on, cx);
+            }
             Action::SetCapture { enabled, interval_ms } => {
                 if let Some(ms) = interval_ms {
                     self.set_capture_interval(ms, cx);

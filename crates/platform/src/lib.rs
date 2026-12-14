@@ -3,6 +3,7 @@
 //! 判定逻辑([`detector`])和定位算法([`screen::place_popup`])是纯函数,有单元测试;
 //! 其余是对系统调用的薄封装。
 
+pub mod autostart;
 pub mod clipboard;
 pub mod cursor;
 pub mod dialog;
