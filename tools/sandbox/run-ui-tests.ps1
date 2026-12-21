@@ -17,6 +17,9 @@
 .PARAMETER Filter
     传给测试程序的名称过滤(如 stage9_history_vocab)。只在 Tests 只有一个时有意义。
 
+.PARAMETER Network
+    给沙盒开网络(默认关)。只在需要真实联网时用,比如录 README 的演示动画;普通检查不要开。
+
 .PARAMETER Release
     用 release 编译。默认 debug(与在主机上运行 cargo test 时相同)。
 
@@ -46,6 +49,7 @@ param(
     [switch]$Keep,
     [switch]$ShowWindow,
     [switch]$Gpu,
+    [switch]$Network,
     [switch]$KeepTmp,
     [int]$TimeoutMinutes = 60,
     [int]$MemoryMB = 8192
@@ -185,7 +189,7 @@ $cfg = @"
 <Configuration>
   <MemoryInMB>$MemoryMB</MemoryInMB>
   <vGPU>$(if ($Gpu) { 'Default' } else { 'Disable' })</vGPU>
-  <Networking>Disable</Networking>
+  <Networking>$(if ($Network) { 'Default' } else { 'Disable' })</Networking>
   <ClipboardRedirection>Disable</ClipboardRedirection>
   <AudioInput>Disable</AudioInput>
   <VideoInput>Disable</VideoInput>

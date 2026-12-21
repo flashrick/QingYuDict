@@ -160,6 +160,9 @@ impl ShowOpts {
     pub const CTRL_CC: ShowOpts = ShowOpts { origin: Origin::CtrlCc, activate: true };
 }
 
+/// 用户最后一次点图钉的结果;新弹出的取词框按它决定是否已固定。
+static PIN_MEMORY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 pub(crate) struct Popup {
     pub id: u64,
     pub hwnd: isize,
@@ -344,6 +347,8 @@ impl Popup {
         self.origin = opts.origin;
         self.noactivate = !opts.activate;
         self.clicked = false;
+        // 图钉是记忆的:上一次点图钉的状态带到新弹出的框
+        self.pinned = PIN_MEMORY.load(std::sync::atomic::Ordering::Relaxed);
         let cursor = at.unwrap_or_else(screen::cursor_pos);
         // 大小按鼠标所在显示器的缩放算,不按创建时所在的显示器
         let mon = screen::monitor_at(cursor.0, cursor.1);
@@ -968,6 +973,7 @@ impl Popup {
                     .when_else(self.pinned, |b| b.primary(), |b| b.ghost())
                     .on_click(cx.listener(|this, _, _, cx| {
                         let p = !this.pinned;
+                        PIN_MEMORY.store(p, std::sync::atomic::Ordering::Relaxed);
                         this.set_pinned(p, cx);
                     })),
             )
