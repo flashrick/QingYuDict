@@ -12,8 +12,16 @@ publish.workspace = true
 resvg = { version = "0.46", default-features = false }
 # 与 gpui 使用的 windows 版本保持一致,避免重复编译
 windows = { version = "0.62.2", features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Media_Core",
+    "Media_Playback",
+    "Media_SpeechSynthesis",
+    "Storage_Streams",
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
+    "Win32_Media_Audio",
+    "Win32_Media_Speech",
     "Win32_Graphics_Gdi",
     "Win32_Security",
     "Win32_Security_Credentials",

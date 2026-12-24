@@ -53,6 +53,8 @@ impl Render for DragPreview {
 pub(crate) enum SettingsTab {
     Dicts,
     Translate,
+    /// 英文朗读的口音
+    Speech,
     /// AI 改句:AI 服务的密钥、默认风格、快捷键
     Ai,
     Appearance,
@@ -70,9 +72,10 @@ pub(crate) enum SettingsTab {
 }
 
 impl SettingsTab {
-    const ALL: [SettingsTab; 10] = [
+    const ALL: [SettingsTab; 11] = [
         Self::Dicts,
         Self::Translate,
+        Self::Speech,
         Self::Ai,
         Self::Appearance,
         Self::Capture,
@@ -88,6 +91,7 @@ impl SettingsTab {
         match self {
             Self::Dicts => "dicts",
             Self::Translate => "translate",
+            Self::Speech => "speech",
             Self::Ai => "ai",
             Self::Appearance => "appearance",
             Self::Capture => "shortcuts",
@@ -116,6 +120,7 @@ impl SettingsTab {
         match self {
             Self::Dicts => "词典",
             Self::Translate => "翻译引擎",
+            Self::Speech => "英文朗读",
             Self::Ai => "AI 改句",
             Self::Appearance => "外观",
             Self::Capture => "快捷键与取词",
@@ -173,6 +178,7 @@ impl MainWindow {
             SettingsTab::Dicts => self.render_dicts_page(cx).into_any_element(),
             SettingsTab::Appearance => self.render_appearance_page(cx).into_any_element(),
             SettingsTab::Translate => self.render_translators_page(cx).into_any_element(),
+            SettingsTab::Speech => self.render_speech_page(cx).into_any_element(),
             SettingsTab::Ai => self.render_ai_page(cx).into_any_element(),
             SettingsTab::Capture => self.render_capture_page(cx).into_any_element(),
             SettingsTab::Words => self.render_words_page(cx).into_any_element(),

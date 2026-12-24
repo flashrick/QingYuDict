@@ -37,6 +37,8 @@ mod shortcut_page;
 mod shortcuts;
 mod sidebar;
 mod snapshot;
+mod speak;
+mod speech_ui;
 mod startup;
 mod store;
 mod styling;
@@ -46,6 +48,7 @@ mod theme_ui;
 mod translate_page;
 mod translate_session;
 mod translators;
+mod tts_ui;
 mod tray;
 mod self_update;
 mod update_mode;
@@ -123,6 +126,8 @@ fn main() {
         ::platform::secrets::use_memory_store();
         // 开机自启动的开关也只记在内存里,不碰真实的 Run 键(开机自启动 A-09)
         ::platform::autostart::use_memory_store();
+        // 朗读照常播放,但不出声
+        ::platform::speech::mute();
     }
     let webview_dir = dirs.webview();
     settings::init_dirs(dirs);
@@ -161,6 +166,7 @@ fn main() {
     }
     debug::init(startup);
 
+    ::platform::speech::set_accent(&boot.settings.speech_accent);
     let (theme, theme_error) = styling::load_theme(boot.settings.theme);
     let store = Store::new(theme.clone());
 

@@ -40,6 +40,24 @@
       s.scrollIntoView({ block: 'start' });
     },
   };
+  // 朗读状态(程序调用):part 是正在念的那边(source / result),没有在念时为空;error 是没念成的原因
+  qy.speaking = function (part, error) {
+    var bs = document.querySelectorAll('[data-speak]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].dataset.speak === part;
+      bs[i].classList.toggle('qy-on', on);
+      bs[i].title = on ? '停止' : '朗读';
+    }
+    var old = document.querySelector('.qy-speak-error');
+    if (old) old.remove();
+    var source = document.querySelector('.qy-source');
+    if (error && source) {
+      var d = document.createElement('div');
+      d.className = 'qy-speak-error';
+      d.textContent = error;
+      source.after(d);
+    }
+  };
   window.qy = qy;
 
   // 当前位于顶部的词典,滚动时上报,界面据此切换标签
@@ -160,6 +178,13 @@
     if (e.target.closest('[data-retry]')) {
       e.preventDefault();
       qy.send({ t: 'retry' });
+      return;
+    }
+    // 朗读英文:由程序发声,再点一次停止
+    var speak = e.target.closest('[data-speak]');
+    if (speak) {
+      e.preventDefault();
+      qy.send({ t: 'speak', part: speak.dataset.speak });
       return;
     }
     // 复制译文:由程序写剪贴板(页面自己写需要额外的权限)

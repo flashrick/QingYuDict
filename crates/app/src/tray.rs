@@ -241,6 +241,7 @@ impl MainWindow {
 
     /// 关闭主窗口:有托盘时隐藏并返回真;没有托盘时返回假(照常关闭、退出)。
     pub(crate) fn hide_to_tray(&mut self, cx: &mut Context<Self>) -> bool {
+        crate::speak::stop(self, None, cx);
         let Some(tray) = &self.tray else { return false };
         screen::show_window(self.own_hwnd, false);
         if should_hint(self.settings.tray_hint_shown, self.hint) {

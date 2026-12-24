@@ -25,6 +25,7 @@ use serde_json::{Value, json};
 
 use crate::settings_page::SettingsTab;
 use crate::shortcuts::Act;
+use crate::speak::{self, Part, Speaker, Speaking};
 use crate::store::Tab;
 use crate::translate_session::{
     Lang, PageState, Request, ResultView, Side, Stale, TranslateSession, char_count, direction_hint, loading_text,
@@ -175,6 +176,8 @@ pub(crate) enum TranslateOp {
     Select { from: TextBox, start: usize, end: usize },
     Lookup,
     Copy,
+    /// 朗读英文的原文或译文;正在念时停止
+    Speak(Part),
     Retry,
     Clear,
     OpenSettings,
@@ -237,6 +240,8 @@ pub(crate) struct TranslateUi {
     pub lookup: Option<LookupButton>,
     /// 最近一次复制的译文(调试状态的 `copied`)
     pub copied: Option<String>,
+    /// 英文朗读
+    pub(crate) speaking: Speaking,
     /// 切换页面、打字到下一帧画完的耗时(T-01、T-02)
     pub timing: Timing,
     /// 各部分上一帧画在哪(调试状态,W-20)
@@ -331,6 +336,7 @@ impl TranslateUi {
             copied_until: None,
             lookup: None,
             copied: None,
+            speaking: Speaking::default(),
             timing: Timing::default(),
             layout: Layout::default(),
         }
@@ -340,8 +346,46 @@ impl TranslateUi {
         self.input.read(cx).value().to_string()
     }
 
+    /// 能朗读的原文:英文,Markdown 时只念正文
+    fn speakable_source(&self, text: &str) -> Option<String> {
+        let text = match &self.md.prose {
+            Some(p) if self.md.text == text => p.trim(),
+            _ => text.trim(),
+        };
+        let english = match self.session.source {
+            Lang::Auto => speak::is_english(text),
+            Lang::En => speak::has_letters(text),
+            Lang::Zh => false,
+        };
+        english.then(|| text.to_string())
+    }
+
+    /// 能朗读的译文:译成了英文,Markdown 时只念正文
+    fn speakable_result(&self) -> Option<String> {
+        if self.session.submitted_dir()?.target != online::translate::Target::English {
+            return None;
+        }
+        let text = self.session.active_text()?;
+        let text = if self.session.active_report().is_some() { online::markdown::prose(text) } else { text.to_string() };
+        speak::has_letters(&text).then_some(text)
+    }
+
     fn copied_now(&self) -> bool {
         self.copied_until.is_some_and(|t| Instant::now() < t)
+    }
+}
+
+impl Speaker for MainWindow {
+    fn net(&self) -> std::sync::Arc<crate::store::Store> {
+        self.store.clone()
+    }
+
+    fn speaking(&mut self) -> &mut Speaking {
+        &mut self.translate.speaking
+    }
+
+    fn speaking_changed(&mut self, cx: &mut Context<Self>) {
+        cx.notify();
     }
 }
 
@@ -353,6 +397,7 @@ impl MainWindow {
             if matches!(event, InputEvent::Change) {
                 this.translate.timing.type_started = Some(Instant::now());
                 this.translate.lookup = None;
+                this.translate.speaking.clear_error();
                 this.analyse_input(cx);
                 cx.notify();
             }
@@ -440,6 +485,7 @@ impl MainWindow {
     pub(crate) fn translate_submit(&mut self, cx: &mut Context<Self>) {
         let text = self.translate.text(cx);
         if let Some(req) = self.translate.session.submit(&text) {
+            speak::stop(self, Some(Part::Result), cx);
             self.send_translate(req, cx);
         }
         cx.notify();
@@ -447,6 +493,9 @@ impl MainWindow {
 
     /// 点引擎标签
     pub(crate) fn translate_pick(&mut self, key: usize, cx: &mut Context<Self>) {
+        if self.translate.session.active != Some(key) {
+            speak::stop(self, Some(Part::Result), cx);
+        }
         if let Some(req) = self.translate.session.pick(key) {
             self.send_translate(req, cx);
         }
@@ -461,6 +510,7 @@ impl MainWindow {
     }
 
     pub(crate) fn translate_clear(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        speak::stop(self, None, cx);
         self.translate.session.clear();
         self.translate.input.update(cx, |s, cx| {
             s.set_value("", window, cx);
@@ -474,6 +524,37 @@ impl MainWindow {
     pub(crate) fn translate_set_lang(&mut self, side: Side, lang: Lang, cx: &mut Context<Self>) {
         self.translate.session.set_lang(side, lang);
         cx.notify();
+    }
+
+    /// 朗读按钮:念英文的原文或译文,再点一次停止。没有可念的英文时返回假。
+    pub(crate) fn translate_speak(&mut self, part: Part, cx: &mut Context<Self>) -> bool {
+        let text = match part {
+            Part::Source => self.translate.speakable_source(&self.translate.text(cx)),
+            Part::Result => self.translate.speakable_result(),
+            Part::Sample => None,
+        };
+        let Some(text) = text else { return false };
+        speak::toggle(self, part, &text, cx);
+        true
+    }
+
+    /// 朗读按钮:喇叭;正在念时是停止
+    fn speak_button(&self, part: Part, cx: &mut Context<Self>) -> Button {
+        let on = self.translate.speaking.part() == Some(part);
+        let (id, tip) = match part {
+            Part::Source => ("translate-speak-source", "朗读原文"),
+            Part::Result => ("translate-speak-result", "朗读译文"),
+            Part::Sample => ("speech-sample", "试听"),
+        };
+        Button::new(id)
+            .ghost()
+            .small()
+            .icon(Icon::new(if on { Lucide::CircleStop } else { Lucide::Volume2 }))
+            .when(on, |b| b.text_color(self.look.accent))
+            .tooltip(if on { "停止" } else { tip })
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.translate_speak(part, cx);
+            }))
     }
 
     /// "复制译文"
@@ -670,6 +751,11 @@ impl MainWindow {
             TranslateOp::Copy => {
                 if !self.translate_copy(cx) {
                     return Err("没有可复制的译文".into());
+                }
+            }
+            TranslateOp::Speak(part) => {
+                if !self.translate_speak(part, cx) {
+                    return Err("这一边没有可朗读的英文".into());
                 }
             }
             TranslateOp::Retry => self.translate_retry(cx),
@@ -981,6 +1067,9 @@ impl MainWindow {
         let look = &self.look;
         let s = &self.translate.session;
         let b = s.button(text);
+        // 朗读出错时在左端说明,没有出错时是超长提示
+        let note = self.translate.speaking.error().map_or(SharedString::from(b.note), |e| e.to_string().into());
+        let speak = self.translate.speakable_source(text).is_some() || self.translate.speaking.part() == Some(Part::Source);
         h_flex()
             .h(px(52.))
             .flex_shrink_0()
@@ -991,7 +1080,7 @@ impl MainWindow {
                     .flex_1()
                     .min_w_0()
                     .overflow_hidden()
-                    .child(div().text_xs().text_color(look.shell_muted).text_ellipsis().whitespace_nowrap().child(b.note)),
+                    .child(div().text_xs().text_color(look.shell_muted).text_ellipsis().whitespace_nowrap().child(note)),
             )
             .child(
                 div().relative().flex_shrink_0().child(track(self.translate.layout.submit.clone())).child(
@@ -1020,6 +1109,7 @@ impl MainWindow {
                     .items_center()
                     .justify_end()
                     .child(div().text_xs().text_color(look.shell_muted).whitespace_nowrap().child(b.count))
+                    .when(speak, |el| el.child(self.speak_button(Part::Source, cx)))
                     .child(
                         div().relative().flex_shrink_0().child(track(self.translate.layout.clear.clone())).child(
                             Button::new("translate-clear")
@@ -1068,6 +1158,7 @@ impl MainWindow {
                         .child(seg("translate-view-source", "源码", ResultView::Source)),
                 )
             })
+            .when(self.translate.speakable_result().is_some(), |el| el.child(self.speak_button(Part::Result, cx)))
             .child(copy)
             .into_any_element();
         crate::tab_strip::render_centered(
@@ -1299,7 +1390,9 @@ impl MainWindow {
         let input = t.input.read(cx);
         let sel = input.selected_range();
         let to_chars = |b: usize| text.get(..b).map_or(0, |p| p.chars().count());
-        json!({
+        let mut speaking = t.speaking.debug_state();
+        speaking["can"] = json!({"source": t.speakable_source(&text).is_some(), "result": t.speakable_result().is_some()});
+        let mut out = json!({
             "text": text,
             "chars": char_count(&text),
             "over_limit": over_limit(&text),
@@ -1348,6 +1441,9 @@ impl MainWindow {
             "lookup_button": t.lookup.as_ref().map(|b| json!({"x": b.x, "y": b.y, "word": b.word, "box": b.from.slug()})),
             "strip": t.strip.debug_state(&t.tabs),
             "markdown": self.translate_md_state(),
-        })
+        });
+        // 单独加:json! 里的项太多会超过宏的递归上限
+        out["speaking"] = speaking;
+        out
     }
 }

@@ -112,13 +112,14 @@ pub fn not_found_page_with(query: &str, suggestions: &[String], translate: bool)
 }
 
 /// 需要翻译、但还没有可用的翻译引擎时的页面:原文 + 提示 + "去设置"。
-pub fn no_translator_page(text: &str) -> String {
+pub fn no_translator_page(text: &str, speak: bool) -> String {
     let mut html = head("");
     html.push_str(&format!(
-        "<body><div class=\"qy-source\">{}</div>\
+        "<body><div class=\"qy-source\">{}{}</div>\
          <div class=\"qy-notice\"><div>还没有可用的翻译引擎</div>\
          <a class=\"qy-button\" data-settings>去设置</a></div></body></html>",
-        escape(text)
+        escape(text),
+        speak_button(speak, "source")
     ));
     html
 }
@@ -152,17 +153,40 @@ pub enum Translation<'a> {
     Failed { message: &'a str, button: NoticeButton },
 }
 
-/// 取词框的翻译页:原文(次要文字)→ 译文 → "复制译文"。
+/// 翻译页面里哪边有朗读按钮(是英文的那边)
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Speak {
+    pub source: bool,
+    pub result: bool,
+}
+
+/// 朗读按钮:喇叭;正在念时换成停止(外壳脚本的 `qy.speaking` 切换)。`on` 为假时为空。
+fn speak_button(on: bool, part: &str) -> String {
+    if !on {
+        return String::new();
+    }
+    // 图标取自 Lucide 的 volume-2、circle-stop,与主窗口的按钮相同
+    format!(
+        "<a class=\"qy-speak\" data-speak=\"{part}\" title=\"朗读\">\
+         <svg class=\"qy-play\" viewBox=\"0 0 24 24\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/>\
+         <path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/></svg>\
+         <svg class=\"qy-stop\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/>\
+         <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\"/></svg></a>"
+    )
+}
+
+/// 取词框的翻译页:原文(次要文字)→ 译文 → "复制译文"。英文的那边带朗读按钮。
 /// 引擎标签在页面之外,由取词框自己画。
-pub fn translation_page(text: &str, state: Translation) -> String {
+pub fn translation_page(text: &str, state: Translation, speak: Speak) -> String {
     let mut html = head("");
-    html.push_str(&format!("<body><div class=\"qy-source\">{}</div>", escape(text)));
+    html.push_str(&format!("<body><div class=\"qy-source\">{}{}</div>", escape(text), speak_button(speak.source, "source")));
     match state {
         Translation::Loading => html.push_str("<div class=\"qy-notice\">正在翻译…</div>"),
         Translation::Done(result) => html.push_str(&format!(
             "<div class=\"qy-translation\">{}</div>\
-             <div class=\"qy-actions\"><a class=\"qy-button qy-quiet\" data-copy>复制译文</a></div>",
-            escape(result)
+             <div class=\"qy-actions\"><a class=\"qy-button qy-quiet\" data-copy>复制译文</a>{}</div>",
+            escape(result),
+            speak_button(speak.result, "result")
         )),
         Translation::Failed { message, button } => {
             html.push_str(&format!("<div class=\"qy-notice\"><div>{}</div>{}</div>", escape(message), button.html()));
@@ -255,17 +279,23 @@ mod tests {
         assert!(e.contains("<base href=\"/res/3/\">"));
         assert!(e.contains("<b>x</b><hr class=\"qy-sep\">y"));
         assert!(e.contains("href=\"/style/3/user.css\""));
-        let done = translation_page("hi <b>", Translation::Done("你好 & 再见"));
+        let done = translation_page("hi <b>", Translation::Done("你好 & 再见"), Speak::default());
         assert!(done.contains("hi &lt;b&gt;") && done.contains("你好 &amp; 再见") && done.contains("data-copy"));
-        let failed = translation_page("hi", Translation::Failed { message: "密钥无效", button: NoticeButton::Settings });
+        let failed = translation_page("hi", Translation::Failed { message: "密钥无效", button: NoticeButton::Settings }, Speak::default());
         assert!(failed.contains("密钥无效") && failed.contains("data-settings") && !failed.contains("data-copy"));
-        let retry = translation_page("hi", Translation::Failed { message: "连不上 <x>", button: NoticeButton::Retry });
+        let retry = translation_page("hi", Translation::Failed { message: "连不上 <x>", button: NoticeButton::Retry }, Speak::default());
         assert!(retry.contains("连不上 &lt;x&gt;") && retry.contains("data-retry>重试") && !retry.contains("data-settings"));
-        let none = translation_page("hi", Translation::Failed { message: "额度已用完", button: NoticeButton::None });
+        let none = translation_page("hi", Translation::Failed { message: "额度已用完", button: NoticeButton::None }, Speak::default());
         assert!(!none.contains("qy-button"));
-        assert!(translation_page("hi", Translation::Loading).contains("正在翻译"));
-        let t = no_translator_page("a <long> sentence");
+        assert!(translation_page("hi", Translation::Loading, Speak::default()).contains("正在翻译"));
+        let t = no_translator_page("a <long> sentence", true);
         assert!(t.contains("a &lt;long&gt; sentence") && t.contains("data-settings"));
+        assert!(t.contains("data-speak=\"source\""));
+        // 朗读按钮只在英文的那边
+        assert!(!done.contains("data-speak"));
+        let both = |source, result| translation_page("hi", Translation::Done("你好"), Speak { source, result });
+        assert!(both(true, false).contains("data-speak=\"source\"") && !both(true, false).contains("data-speak=\"result\""));
+        assert!(both(false, true).contains("data-speak=\"result\"") && !both(false, true).contains("data-speak=\"source\""));
         let n = not_found_page("teh", &["the".into()]);
         assert!(n.contains("data-word=\"the\""));
         assert_eq!(not_found_page_with("teh", &["the".into()], false), n);

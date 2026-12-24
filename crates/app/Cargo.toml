@@ -44,6 +44,7 @@ embed-resource = "3"
 # 第 7 阶段的检查(tests/stage7_ui.rs):本机的假服务器(crates/online/tests/mock)
 tiny_http = "0.12"
 sha2 = "0.10"
+base64 = "0.22"
 # 第 2 层检查(tests/stage4_ui.rs)用真实词典
 realdict.workspace = true
 # 第 5 阶段的检查(tests/stage5_ui.rs)现场构造坏词典和合成词典(crates/mdx/tests/builder)

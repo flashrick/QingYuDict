@@ -12,6 +12,7 @@ use render::protocol::{self, Reply};
 use wry::{WebContext, WebViewBuilder};
 use wry::http::{Request, Response, header};
 
+use crate::speak::Part;
 use crate::store::Store;
 
 /// 页面发给程序的消息(JSON)。
@@ -32,6 +33,8 @@ pub enum PageMessage {
     Ready(Option<u64>),
     /// 点击"复制译文"
     Copy,
+    /// 点击朗读按钮(取词框的翻译状态)
+    Speak(Part),
     /// 在页面里按了 Esc(第 6 阶段 D5):取词框关闭,主窗口忽略
     Close,
     /// 点击"重试"(第 7 阶段 D7):在线词典的出错页带词典编号,翻译出错不带
@@ -53,6 +56,7 @@ impl PageMessage {
             "settings" => Some(Self::OpenSettings(v.get("tab").and_then(|t| t.as_str()).map(str::to_string))),
             "ready" => Some(Self::Ready(v.get("q").and_then(serde_json::Value::as_u64))),
             "copy" => Some(Self::Copy),
+            "speak" => Some(Self::Speak(Part::from_slug(v.get("part")?.as_str()?)?)),
             "close" => Some(Self::Close),
             "translate" => Some(Self::Translate),
             "key" => Some(Self::Key(v.get("k")?.as_str()?.to_string())),
@@ -295,6 +299,8 @@ mod tests {
         assert_eq!(PageMessage::parse(r#"{"t":"ready","q":12}"#), Some(PageMessage::Ready(Some(12))));
         assert_eq!(PageMessage::parse(r#"{"t":"ready","q":null}"#), Some(PageMessage::Ready(None)));
         assert_eq!(PageMessage::parse(r#"{"t":"ready"}"#), Some(PageMessage::Ready(None)));
+        assert_eq!(PageMessage::parse(r#"{"t":"speak","part":"source"}"#), Some(PageMessage::Speak(Part::Source)));
+        assert_eq!(PageMessage::parse(r#"{"t":"speak","part":"x"}"#), None);
         assert_eq!(PageMessage::parse(r#"{"t":"close"}"#), Some(PageMessage::Close));
         assert_eq!(PageMessage::parse(r#"{"t":"key","k":"ctrl-d"}"#), Some(PageMessage::Key("ctrl-d".into())));
         assert_eq!(PageMessage::parse(r#"{"t":"key"}"#), None);

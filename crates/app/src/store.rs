@@ -153,7 +153,7 @@ impl Store {
 
     /// 生成"需要翻译但没有可用引擎"的页面(取词框里选中内容超过 3 个词时)。
     pub fn put_no_translator_page(&self, id: u64, text: &str) {
-        self.insert(id, page::no_translator_page(text), HashMap::new());
+        self.insert(id, page::no_translator_page(text, crate::speak::is_english(text)), HashMap::new());
     }
 
     pub fn library(&self) -> Arc<Library> {
@@ -278,9 +278,18 @@ impl Store {
         ))
     }
 
+    /// 在线语音:合成一段
+    pub fn tts(&self, config: online::tts::TtsConfig, text: &str, origin: &str) -> Option<async_channel::Receiver<online::tts::TtsResult>> {
+        Some(self.online.as_ref()?.tts(config, text, origin))
+    }
+
     /// 取词框翻译状态的页面。
     pub fn put_translation_page(&self, id: u64, text: &str, state: page::Translation) {
-        self.insert(id, page::translation_page(text, state), HashMap::new());
+        let speak = page::Speak {
+            source: crate::speak::is_english(text),
+            result: matches!(state, page::Translation::Done(t) if crate::speak::is_english(t)),
+        };
+        self.insert(id, page::translation_page(text, state, speak), HashMap::new());
     }
 
     /// 预设的在线词典:(标识, 名称, 说明)。

@@ -107,6 +107,8 @@ pub struct MainWindow {
     pub(crate) update: crate::self_update::UpdateUi,
     /// 开机自启动(见 autostart_ui.rs)
     pub(crate) autostart: crate::autostart_ui::AutostartUi,
+    /// 这台电脑上有的英语口音(见 speech_ui.rs);`None` 表示还没查完
+    pub(crate) accents: Option<Vec<String>>,
 
     // 调试接口(见 debug/)
     pub(crate) debug: Option<crate::debug::server::Service>,
@@ -152,6 +154,8 @@ pub struct MainWindow {
     pub(crate) select: crate::select_flow::SelectRuntime,
     /// AI 改句:各家的密钥、快捷键、弹框
     pub(crate) ai: crate::ai_correct::AiState,
+    /// 在线语音的各家(见 tts_ui.rs)
+    pub(crate) tts: Vec<crate::tts_ui::TtsSlot>,
     /// 设置页内容的滚动(旧地址 settings/capture 滚到取词一节,W-23)
     pub(crate) settings_scroll: ScrollHandle,
     /// 生词本页(见 vocab_page.rs)
@@ -333,6 +337,7 @@ impl MainWindow {
             name_edit: None,
             select: Default::default(),
             ai: Default::default(),
+            tts: Vec::new(),
             settings_scroll: ScrollHandle::new(),
             vocab_page: Default::default(),
             words_db: None,
@@ -342,6 +347,7 @@ impl MainWindow {
             count_lemma_for: None,
             shortcuts: Default::default(),
             shortcut_ui: Default::default(),
+            accents: None,
             current: WELCOME_PAGE,
             shown_page: WELCOME_PAGE,
             ready_page: None,
@@ -376,6 +382,7 @@ impl MainWindow {
         this.start_capture(window, cx);
         this.start_select(window, cx);
         this.start_ai(window, cx);
+        this.start_tts(window, cx);
         this.start_mcp_bridge(window, cx);
         this.start_browser_bridge(window, cx);
         this.start_debug(window, cx);
@@ -421,6 +428,13 @@ impl MainWindow {
             self.main_mode = view;
         }
         self.translate.lookup = None;
+        // 离开翻译页、设置里的试听都停
+        if view != View::Translate || from != view {
+            crate::speak::stop(self, None, cx);
+        }
+        if view == View::Settings(SettingsTab::Speech) && from != view {
+            self.refresh_accents(cx);
+        }
         let lookup = view == View::Lookup;
         self.webview.update(cx, |w, _| if lookup { w.show() } else { w.hide() });
         if lookup {
@@ -643,7 +657,7 @@ impl MainWindow {
                     self.translate_text(&text, window, cx);
                 }
             }
-            PageMessage::Copy | PageMessage::Close | PageMessage::Retry(None) => {}
+            PageMessage::Copy | PageMessage::Speak(_) | PageMessage::Close | PageMessage::Retry(None) => {}
         }
     }
 

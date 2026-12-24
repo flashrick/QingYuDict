@@ -28,6 +28,8 @@
 //!   `junk-` 回一段不是 JSON 的文字;
 //!   思考:OpenAI 类接口里,模型名 `noff-` 开头时请求带 `reasoning`/`thinking`(关思考)回 400;
 //!   密钥 `think-` 在没关思考、`max_tokens` < 32768 时回"思考用完了长度"的截断,否则同 `ok-`;
+//! - 在线语音:`/google-tts`、`/azure-tts`。`ok-` 回的"音频"是文字 `RIFF:<声音>:<原文>`;
+//!   `bad-` 密钥无效;其余额度用完
 //! - 可以按词(Bing)或按家设"规则":晚多少毫秒回、回什么状态和正文、不回复。
 
 #![allow(dead_code)]
@@ -274,8 +276,39 @@ fn handle(mut req: tiny_http::Request, state: Arc<Mutex<State>>) {
 
 const JUNK: &str = "<html><body>maintenance</body></html>";
 
+/// 在线语音的默认回复;不是语音的请求返回 `None`
+fn respond_tts(service: &str, rec: &Rec) -> Option<(u16, String)> {
+    use base64::Engine as _;
+    use serde_json::json;
+    let (key, ok) = match (service, rec.path.as_str()) {
+        ("google-tts", "/google-tts/v1/text:synthesize") => {
+            let b: serde_json::Value = serde_json::from_str(&rec.body).unwrap_or_default();
+            let sound = format!("RIFF:{}:{}", b["voice"]["name"].as_str().unwrap_or("?"), b["input"]["text"].as_str().unwrap_or("?"));
+            let data = base64::engine::general_purpose::STANDARD.encode(sound);
+            (rec.header("x-goog-api-key"), json!({"audioContent": data}).to_string())
+        }
+        ("azure-tts", "/azure-tts/cognitiveservices/v1") => {
+            let voice = rec.body.split("name='").nth(1).and_then(|s| s.split('\'').next());
+            let text = rec.body.split("'>").last().and_then(|s| s.split('<').next());
+            (rec.header("Ocp-Apim-Subscription-Key"), format!("RIFF:{}:{}", voice.unwrap_or("?"), text.unwrap_or("?")))
+        }
+        _ => return None,
+    };
+    let key = key.unwrap_or("");
+    Some(if key.starts_with("ok-") {
+        (200, ok)
+    } else if key.starts_with("bad-") {
+        (401, r#"{"error":{"message":"Invalid API Key"}}"#.into())
+    } else {
+        (402, r#"{"error":{"message":"Insufficient balance"}}"#.into())
+    })
+}
+
 /// 默认的回复:(状态码, 正文);状态码 0 表示不回复。
 fn respond(service: &str, rec: &Rec) -> (u16, String) {
+    if let Some(r) = respond_tts(service, rec) {
+        return r;
+    }
     match service {
         "bing" => {
             let word = rec.q("q").unwrap_or("");

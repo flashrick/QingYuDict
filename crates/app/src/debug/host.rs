@@ -404,6 +404,11 @@ impl MainWindow {
                     .ok_or_else(|| ApiError::bad_request(format!("没有编号为 {slot} 的词典")))?;
                 self.reset_style_at(i, cx).map_err(ApiError::invalid_state)?
             }
+            Action::SpeechAccent(accent) => self.set_speech_accent(&accent, cx),
+            Action::TtsSet { provider, fields, op } => {
+                self.debug_tts_set(&provider, fields, &op, window, cx).map_err(ApiError::bad_request)?
+            }
+            Action::SpeechSample => self.speech_sample(cx),
             Action::AutostartSet(on) => {
                 self.set_autostart(on, cx);
             }

@@ -307,6 +307,7 @@ impl MainWindow {
         // 第 10 阶段新增的几项:单独放进去(都写在上面一个 `json!` 里,编译器展开宏时会栈溢出)
         v["current"]["lookup_count"] = json!(self.star.as_deref().map(|w| self.counts.get(w)));
         v["current"]["count_text"] = json!(self.count_text());
+        v["speech"] = self.speech_state();
         v["words_db"] = self.words_db_debug();
         v["sync"] = self.sync_debug();
         v["select"] = self.select_state();

@@ -86,7 +86,30 @@ section.qy-dict iframe {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.qy-actions { margin: 12px 16px 16px; display: flex; }
+.qy-actions { margin: 12px 16px 16px; display: flex; align-items: center; gap: 8px; }
+/* 朗读按钮:喇叭,正在念时是停止 */
+.qy-speak {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius);
+  color: var(--paper-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.qy-source .qy-speak { margin-left: 4px; vertical-align: -5px; }
+.qy-speak:hover, .qy-speak.qy-on { color: var(--accent-paper); }
+.qy-speak svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.qy-speak .qy-stop, .qy-speak.qy-on .qy-play { display: none; }
+.qy-speak.qy-on .qy-stop { display: block; }
+.qy-speak-error { margin: 6px 16px 0; color: var(--paper-muted); font-size: 12px; }
 .qy-button.qy-quiet {
   background: transparent;
   color: var(--accent-paper);

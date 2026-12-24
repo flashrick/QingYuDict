@@ -19,6 +19,7 @@ pub mod bing_rules;
 mod net;
 pub mod markdown;
 pub mod translate;
+pub mod tts;
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -397,6 +398,20 @@ impl Online {
                 None => article::write(&net, &config, &req).await,
                 Some((a, hard)) => article::simplify(&net, &config, &req, a, hard).await,
             };
+            log.finish(call, result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()));
+            let _ = tx.send(result).await;
+        });
+        rx
+    }
+
+    /// 在线语音(`tts` 模块):合成一段,送回音频文件的内容(只送一次)。请求记录名 `tts/<服务>`。
+    pub fn tts(&self, config: tts::TtsConfig, text: &str, origin: &str) -> async_channel::Receiver<tts::TtsResult> {
+        let (tx, rx) = async_channel::bounded(1);
+        let call = self.log.begin(&format!("tts/{}", config.provider), None, origin);
+        let net = self.net().for_call(call);
+        let (log, text) = (self.log.clone(), text.trim().to_string());
+        self.runtime.spawn(async move {
+            let result = tts::synthesize(&net, &config, &text).await;
             log.finish(call, result.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()));
             let _ = tx.send(result).await;
         });

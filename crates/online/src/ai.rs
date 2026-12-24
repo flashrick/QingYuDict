@@ -534,8 +534,8 @@ fn error_message(v: &Value) -> String {
     msg.chars().take(200).collect()
 }
 
-/// 两家共用的出错判断
-fn status_to_error(status: u16, body: &str) -> Error {
+/// 各家共用的出错判断(语音合成 `tts` 也用)
+pub(crate) fn status_to_error(status: u16, body: &str) -> Error {
     let v: Value = serde_json::from_str(body).unwrap_or(Value::Null);
     let msg = error_message(&v);
     let lower = format!(

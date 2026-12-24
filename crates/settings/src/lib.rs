@@ -121,6 +121,9 @@ pub struct Settings {
     /// 不取词的程序文件名(小写,如 `code.exe`)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub select_excluded: Vec<String>,
+    /// 朗读英文的口音,如 `en-GB`;空表示自动
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub speech_accent: String,
     /// 本地词典,顺序即显示顺序
     #[serde(default, rename = "dict")]
     pub dicts: Vec<DictEntry>,
@@ -134,6 +137,9 @@ pub struct Settings {
     /// AI 改句:用哪一家、各家的模型和地址、默认风格。密钥不在这里,在系统的凭据管理器里。
     #[serde(default, skip_serializing_if = "AiSettings::is_default")]
     pub ai: AiSettings,
+    /// 在线语音:用哪一家念英文、各家的声音和区域。密钥不在这里,在系统的凭据管理器里。
+    #[serde(default, skip_serializing_if = "TtsSettings::is_default")]
+    pub tts: TtsSettings,
     /// 阅读页(第 16 阶段):词汇量测试的结果和生成文章的设置。
     /// 存在同目录的 `reading.toml`(见 [`Settings::save`]),不写进 settings.toml:
     /// 还不认识阅读页的旧版本存设置时会把这一节丢掉。读的时候仍认 settings.toml 里早先写的 `[reading]`
@@ -194,6 +200,25 @@ fn is_zero_u8(v: &u8) -> bool {
 
 fn is_zero_u32(v: &u32) -> bool {
     *v == 0
+}
+
+/// 在线语音的设置(`[tts]`)。各项没写时用那一家的默认值
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct TtsSettings {
+    /// 用哪一家(如 `azure`);空表示用 Windows 自带的语音
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub provider: String,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub voices: std::collections::BTreeMap<String, String>,
+    /// 语音服务所在的区域(只有 Azure 要填)
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub regions: std::collections::BTreeMap<String, String>,
+}
+
+impl TtsSettings {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// AI 改句的设置(`[ai]`)
@@ -310,10 +335,12 @@ impl Default for Settings {
             select_sensitivity: default_sensitivity(),
             select_copy_fallback: true,
             select_excluded: Vec::new(),
+            speech_accent: String::new(),
             dicts: Vec::new(),
             translators: Vec::new(),
             shortcuts: Default::default(),
             ai: AiSettings::default(),
+            tts: TtsSettings::default(),
             reading: ReadingSettings::default(),
             extra: toml::Table::new(),
         }
@@ -708,6 +735,7 @@ with_zh = true
             select_sensitivity: "high".into(),
             select_copy_fallback: false,
             select_excluded: vec!["code.exe".into(), "excel.exe".into()],
+            speech_accent: "en-GB".into(),
             shortcuts: [("toggle_star".to_string(), vec!["ctrl-b".to_string()]), ("show_vocab".into(), vec![])]
                 .into_iter()
                 .collect(),
@@ -726,6 +754,11 @@ with_zh = true
                 style: "technical".into(),
                 models: [("openai".to_string(), "gpt-x".to_string())].into_iter().collect(),
                 base_urls: [("custom".to_string(), "https://example.com/v1".to_string())].into_iter().collect(),
+            },
+            tts: TtsSettings {
+                provider: "azure".into(),
+                voices: [("google".to_string(), "en-GB-Neural2-A".to_string())].into_iter().collect(),
+                regions: [("azure".to_string(), "eastasia".to_string())].into_iter().collect(),
             },
             reading: ReadingSettings {
                 percent: 5,

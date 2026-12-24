@@ -19,6 +19,7 @@ pub mod process;
 pub mod screen;
 pub mod secrets;
 pub mod select_icon;
+pub mod speech;
 pub mod time;
 pub mod tray;
 pub mod uia;

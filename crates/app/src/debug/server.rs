@@ -239,6 +239,12 @@ pub(crate) enum Action {
     SetCapture { enabled: Option<bool>, interval_ms: Option<u32> },
     /// 开机自启动的开关(与点开关走同一条路)
     AutostartSet(bool),
+    /// 选朗读的口音(空为自动)
+    SpeechAccent(String),
+    /// 在线语音的一张卡片:填密钥、声音、区域,再按 `op`(见 `debug_tts_set`)
+    TtsSet { provider: String, fields: [Option<String>; 3], op: String },
+    /// 点"试听"
+    SpeechSample,
     // 开发者页与样式(第 8 阶段 D11):都调用与界面相同的函数
     /// 开发者模式开关;关掉时调试接口随之停止(先回复)
     SetDeveloper(bool),
@@ -824,6 +830,9 @@ fn translate_op(v: &Value) -> Result<crate::translate_page::TranslateOp, ApiErro
         }),
         "lookup" => TranslateOp::Lookup,
         "copy" => TranslateOp::Copy,
+        "speak" => TranslateOp::Speak(
+            crate::speak::Part::from_slug(&str_arg(v, "part")?).ok_or_else(|| ApiError::bad_request("part 应为 source 或 result"))?,
+        ),
         "retry" => TranslateOp::Retry,
         "clear" => TranslateOp::Clear,
         "open_settings" => TranslateOp::OpenSettings,
@@ -1037,6 +1046,16 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
             Action::SetCapture { enabled, interval_ms }
         }
         "set_developer" => Action::SetDeveloper(required_bool(v, "on")?),
+        "speech_accent" => Action::SpeechAccent(str_arg(v, "accent")?),
+        "tts_set" => {
+            let opt = |name: &str| match v.get(name) {
+                None | Some(Value::Null) => Ok(None),
+                Some(_) => str_arg(v, name).map(Some),
+            };
+            let fields = [opt("key")?, opt("voice")?, opt("region")?];
+            Action::TtsSet { provider: str_arg(v, "provider")?, fields, op: opt("op")?.unwrap_or_else(|| "save".into()) }
+        }
+        "speech_sample" => Action::SpeechSample,
         "autostart_set" => Action::AutostartSet(required_bool(v, "on")?),
         "set_mcp" => Action::SetMcp(required_bool(v, "on")?),
         "mcp_regenerate_token" => Action::McpRegenerateToken,
@@ -1419,6 +1438,7 @@ mod tests {
             t(json!({"op": "select", "box": "result", "start": 1, "end": 4})),
             Ok(Action::Translate(T::Select { from: TextBox::Result, start: 1, end: 4 }))
         );
+        assert_eq!(t(json!({"op": "speak", "part": "result"})), Ok(Action::Translate(T::Speak(crate::speak::Part::Result))));
         for op in ["lookup", "copy", "retry", "clear", "open_settings"] {
             assert!(t(json!({"op": op})).is_ok(), "{op}");
         }
@@ -1431,6 +1451,7 @@ mod tests {
             json!({"op": "lang", "side": "source", "lang": "fr"}),
             json!({"op": "select", "box": "input", "start": 1}),
             json!({"op": "select", "box": "side", "start": 1, "end": 2}),
+            json!({"op": "speak", "part": "x"}),
         ] {
             assert_eq!(t(bad.clone()).unwrap_err().status, 400, "{bad}");
         }

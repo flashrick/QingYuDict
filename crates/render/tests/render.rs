@@ -319,10 +319,10 @@ fn r05_escaping() {
     assert_escaped(&page::not_found_page(NASTY, &[NASTY.to_string()]), "查不到页");
     assert_escaped(&page::message_page(NASTY), "提示页");
     assert_escaped(&page::welcome_page(NASTY, Some(NASTY)), "没有词典的提示页");
-    assert_escaped(&page::no_translator_page(NASTY), "没有翻译引擎页");
-    assert_escaped(&page::translation_page(NASTY, page::Translation::Done(NASTY)), "翻译页");
+    assert_escaped(&page::no_translator_page(NASTY, true), "没有翻译引擎页");
+    assert_escaped(&page::translation_page(NASTY, page::Translation::Done(NASTY), page::Speak { source: true, result: true }), "翻译页");
     assert_escaped(
-        &page::translation_page(NASTY, page::Translation::Failed { message: NASTY, button: page::NoticeButton::Retry }),
+        &page::translation_page(NASTY, page::Translation::Failed { message: NASTY, button: page::NoticeButton::Retry }, page::Speak::default()),
         "翻译出错页",
     );
 

@@ -21,6 +21,7 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use serde_json::{Value, json};
 
 use crate::selection::{Selection, clean_selection, needs_translation};
+use crate::speak::{self, Part, Speaker, Speaking};
 use crate::store::{QueryOutcome, Store, TRANSLATOR_KEY_BASE, Tab, WELCOME_PAGE};
 use crate::theme_ui::Look;
 use crate::webview::{self, PageMessage, ResourcePool};
@@ -191,6 +192,9 @@ pub(crate) struct Popup {
     /// 翻译状态下:各引擎对当前原文的结果(引擎标签编号 → 译文或错误),切换引擎时不重复请求
     translations: std::collections::HashMap<usize, online::translate::TranslateResult>,
 
+    /// 英文朗读
+    speaking: Speaking,
+
     pub pinned: bool,
     /// 已经显示给用户(备用框在用上之前是隐藏的)
     pub shown: bool,
@@ -306,6 +310,7 @@ impl Popup {
             star_info: None,
             count_pending: false,
             translations: Default::default(),
+            speaking: Speaking::default(),
             pinned: false,
             shown: false,
             from_spare: false,
@@ -400,6 +405,7 @@ impl Popup {
         if text.is_empty() {
             return;
         }
+        speak::stop(self, None, cx);
         if record {
             self.history.record(&text);
         }
@@ -478,6 +484,8 @@ impl Popup {
     /// 用某个引擎翻译当前的原文并显示。翻过的直接用记下的结果;
     /// 网络失败的不算翻过,点回这个引擎会重新请求(第 7 阶段 D7)。
     fn translate_with(&mut self, key: usize, cx: &mut Context<Self>) {
+        // 换了引擎:译文不同了
+        speak::stop(self, Some(Part::Result), cx);
         self.active_tab = Some(key);
         if self.translations.get(&key).is_some_and(|r| r.as_ref().is_err_and(online::Error::is_transient)) {
             self.translations.remove(&key);
@@ -586,6 +594,8 @@ impl Popup {
                 if q == Some(self.current) {
                     self.ready_query = q;
                     self.ready_ms = crate::debug::recorder::now_ms();
+                    // 译文到了会重新加载页面:正在念原文时把按钮的状态补上
+                    self.speaking_changed(cx);
                 }
                 crate::flow::page_ready(self, cx);
             }
@@ -594,6 +604,7 @@ impl Popup {
                     crate::debug::log::write_clipboard(text, cx);
                 }
             }
+            PageMessage::Speak(part) => self.toggle_speak(part, cx),
             // "重试":翻译出错时重新翻译;在线词典的出错页带词典编号(第 7 阶段 D7)
             PageMessage::Retry(None) => {
                 if self.kind == PageKind::Translation
@@ -631,6 +642,21 @@ impl Popup {
                     self.close(window, cx);
                 }
             }
+        }
+    }
+
+    /// 朗读原文或当前引擎的译文(是英文的那边)
+    fn toggle_speak(&mut self, part: Part, cx: &mut Context<Self>) {
+        if self.kind != PageKind::Translation {
+            return;
+        }
+        let text = match part {
+            Part::Source => Some(self.text.clone()),
+            Part::Result => self.active_tab.and_then(|k| self.translations.get(&k)).and_then(|r| r.as_ref().ok()).cloned(),
+            Part::Sample => None,
+        };
+        if let Some(text) = text.filter(|t| speak::is_english(t)) {
+            speak::toggle(self, part, &text, cx);
         }
     }
 
@@ -884,6 +910,7 @@ impl Popup {
                 .filter(|(_, r)| !r.as_ref().is_err_and(online::Error::is_transient))
                 .map(|(k, r)| (k.to_string(), json!(r.as_ref().map(|_| "ok").unwrap_or_else(|e| e.kind()))))
                 .collect::<serde_json::Map<String, Value>>(),
+            "speaking": self.speaking.debug_state(),
             "history": {
                 "items": self.history.items(),
                 "index": self.history.index(),
@@ -988,6 +1015,21 @@ impl Popup {
 
     fn render_tabs(&self, cx: &mut Context<Self>) -> impl IntoElement {
         crate::tab_strip::render(&self.strip, &self.tabs, self.active_tab, &self.look, crate::tab_strip::Size::Popup, None, cx)
+    }
+}
+
+impl Speaker for Popup {
+    fn net(&self) -> Arc<Store> {
+        self.store.clone()
+    }
+
+    fn speaking(&mut self) -> &mut Speaking {
+        &mut self.speaking
+    }
+
+    fn speaking_changed(&mut self, cx: &mut Context<Self>) {
+        let (part, error) = (json!(self.speaking.part().map(Part::slug)), json!(self.speaking.error()));
+        self.eval(&format!("window.qy && qy.speaking({part}, {error})"), cx);
     }
 }
 

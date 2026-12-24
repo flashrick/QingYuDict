@@ -22,6 +22,8 @@ pub struct Endpoints {
     pub anthropic: String,
     pub deepseek: String,
     pub gemini: String,
+    /// 在线语音(`tts` 模块):Google Cloud 语音。Azure 语音的地址由区域决定,不在这里
+    pub google_tts: String,
 }
 
 impl Default for Endpoints {
@@ -37,6 +39,7 @@ impl Default for Endpoints {
             anthropic: "https://api.anthropic.com/v1".into(),
             deepseek: "https://api.deepseek.com".into(),
             gemini: "https://generativelanguage.googleapis.com/v1beta/openai".into(),
+            google_tts: "https://texttospeech.googleapis.com".into(),
         }
     }
 }
@@ -56,6 +59,7 @@ impl Endpoints {
             anthropic: format!("{base}/anthropic"),
             deepseek: format!("{base}/deepseek"),
             gemini: format!("{base}/gemini"),
+            google_tts: format!("{base}/google-tts"),
         }
     }
 
@@ -72,6 +76,7 @@ impl Endpoints {
             "anthropic" => &self.anthropic,
             "deepseek" => &self.deepseek,
             "gemini" => &self.gemini,
+            "google_tts" => &self.google_tts,
             _ => return None,
         })
     }
@@ -89,14 +94,15 @@ impl Endpoints {
             "anthropic" => &mut self.anthropic,
             "deepseek" => &mut self.deepseek,
             "gemini" => &mut self.gemini,
+            "google_tts" => &mut self.google_tts,
             _ => return false,
         };
         *slot = url.trim_end_matches('/').to_string();
         true
     }
 
-    pub const NAMES: [&'static str; 10] =
-        ["bing", "azure", "google", "youdao", "deepl", "deepl_free", "openai", "anthropic", "deepseek", "gemini"];
+    pub const NAMES: [&'static str; 11] =
+        ["bing", "azure", "google", "youdao", "deepl", "deepl_free", "openai", "anthropic", "deepseek", "gemini", "google_tts"];
 }
 
 fn is_loopback(host: &str) -> bool {
@@ -273,6 +279,17 @@ impl Net {
 
     /// 发出请求,读回状态码和正文。禁止联网时不发往本机以外的主机。
     pub async fn send(&self, builder: reqwest::RequestBuilder) -> Result<(u16, String), Error> {
+        let (status, response) = self.execute(builder).await?;
+        Ok((status, response.text().await.map_err(network_error)?))
+    }
+
+    /// 同 [`Net::send`],正文是二进制(音频)
+    pub async fn send_bytes(&self, builder: reqwest::RequestBuilder) -> Result<(u16, Vec<u8>), Error> {
+        let (status, response) = self.execute(builder).await?;
+        Ok((status, response.bytes().await.map_err(network_error)?.to_vec()))
+    }
+
+    async fn execute(&self, builder: reqwest::RequestBuilder) -> Result<(u16, reqwest::Response), Error> {
         let request = builder.build().map_err(network_error)?;
         let url = request.url();
         let host = url.host_str().unwrap_or_default().to_string();
@@ -289,8 +306,7 @@ impl Net {
         let response = self.client.execute(request).await.map_err(network_error)?;
         let status = response.status().as_u16();
         self.log.update(self.call, |r| r.status = Some(status));
-        let body = response.text().await.map_err(network_error)?;
-        Ok((status, body))
+        Ok((status, response))
     }
 }
 
@@ -319,7 +335,7 @@ mod tests {
 
     #[test]
     fn stage14_a12_ai_endpoints() {
-        assert_eq!(Endpoints::NAMES.len(), 10);
+        assert_eq!(Endpoints::NAMES.len(), 11);
         let mut e = Endpoints::local("http://127.0.0.1:5");
         for (n, path) in [("openai", "/openai"), ("anthropic", "/anthropic"), ("deepseek", "/deepseek"), ("gemini", "/gemini")] {
             assert_eq!(e.get(n), Some(format!("http://127.0.0.1:5{path}").as_str()));
