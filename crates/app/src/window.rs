@@ -43,8 +43,26 @@ pub(crate) enum View {
     /// 阅读页:用生词让 AI 写文章(第 16 阶段)
     Reading,
     Settings(SettingsTab),
-    /// 生词本页(第 10 阶段 D8)
+    /// 收藏页的"收藏的句子"(见 favorites_page.rs)
+    Favorites,
+    /// 收藏页的生词本(第 10 阶段 D8 的生词本页)
     Vocab,
+}
+
+impl View {
+    /// 左边有模式栏的页:除设置页外都是
+    pub(crate) fn on_rail(self) -> bool {
+        !matches!(self, View::Settings(_))
+    }
+
+    /// 模式栏里的一项:生词本属于"收藏"
+    pub(crate) fn rail_item(self) -> Option<View> {
+        match self {
+            View::Settings(_) => None,
+            View::Vocab => Some(View::Favorites),
+            v => Some(v),
+        }
+    }
 }
 
 pub struct MainWindow {
@@ -160,6 +178,9 @@ pub struct MainWindow {
     pub(crate) settings_scroll: ScrollHandle,
     /// 生词本页(见 vocab_page.rs)
     pub(crate) vocab_page: crate::vocab_page::VocabPage,
+    /// 收藏的句子和收藏页(见 sentences.rs、favorites_page.rs)
+    pub(crate) sentences: crate::sentences::Sentences,
+    pub(crate) favorites: crate::favorites_page::FavoritesPage,
     // 第 10 阶段:数据库(见 words_db.rs)、查询次数(见 counts.rs)
     pub(crate) words_db: Option<crate::words_db::Db>,
     pub(crate) words_db_info: crate::sidebar::WordsDbInfo,
@@ -340,6 +361,8 @@ impl MainWindow {
             tts: Vec::new(),
             settings_scroll: ScrollHandle::new(),
             vocab_page: Default::default(),
+            sentences: crate::sentences::Sentences::loading(),
+            favorites: Default::default(),
             words_db: None,
             words_db_info: Default::default(),
             sync_ui: Default::default(),
@@ -416,7 +439,7 @@ impl MainWindow {
         }
     }
 
-    /// 切换整页:查词页、翻译页、设置页、生词本页。除查词页外都是 gpui 原生界面,
+    /// 切换整页:查词页、翻译页、收藏页、设置页等。除查词页外都是 gpui 原生界面,
     /// 期间把 WebView 藏起来(不重新加载,第 12 阶段 D4)。
     pub(crate) fn set_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
         let from = self.view;
@@ -424,7 +447,7 @@ impl MainWindow {
         if view == View::Settings(SettingsTab::About) && from != view {
             self.refresh_autostart();
         }
-        if matches!(view, View::Lookup | View::Translate | View::Analyze | View::Reading) {
+        if view.on_rail() {
             self.main_mode = view;
         }
         self.translate.lookup = None;
@@ -452,16 +475,21 @@ impl MainWindow {
                 self.focus_analyze(window, cx);
             }
         } else if from != view {
-            // 设置页、生词本页:焦点不能留在不再显示的搜索框、翻译框上,否则按键
+            // 设置页、收藏页:焦点不能留在不再显示的搜索框、翻译框上,否则按键
             // 只到窗口的根节点,经过不了下面的捕获阶段,快捷键全部失效
             window.focus(&self.focus, cx);
         }
         cx.notify();
     }
 
-    /// 设置页、生词本页的返回箭头:回到进入之前的查词页、翻译页或分析页(D19)
+    /// 设置页的返回箭头:回到进入之前的那一页(D19)
     pub(crate) fn leave_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.set_view(self.main_mode, window, cx);
+        if self.main_mode == View::Vocab {
+            // 在设置里可能删了这一本:重新读一遍,页码也跟着
+            self.open_vocab_book(self.vocab_page.book, window, cx);
+        } else {
+            self.set_view(self.main_mode, window, cx);
+        }
     }
 
     /// 主题变化后重新加载当前页面,让 `/theme.css` 生效。
@@ -686,10 +714,9 @@ impl MainWindow {
 
     fn render_title_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let look = &self.look;
-        // 翻译页、分析页上后退、前进不可用,留在原位(D12)
-        let on_translate = matches!(self.view, View::Translate | View::Analyze | View::Reading);
-        if !matches!(self.view, View::Lookup | View::Translate | View::Analyze | View::Reading) {
-            let title = if self.view == View::Vocab { "生词本" } else { "设置" };
+        // 查词页以外后退、前进不可用,留在原位(D12)
+        let off_lookup = self.view != View::Lookup;
+        if !self.view.on_rail() {
             return TitleBar::new().bg(look.shell_bg).border_color(look.shell_bg).child(
                 h_flex()
                     .gap_1()
@@ -708,7 +735,7 @@ impl MainWindow {
                             .items_center()
                             .children(title_decoration(look))
                             .child(
-                                div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(look.shell_text).child(title),
+                                div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(look.shell_text).child("设置"),
                             ),
                     ),
             );
@@ -729,7 +756,7 @@ impl MainWindow {
                         .ghost()
                         .small()
                         .icon(IconName::ChevronLeft)
-                        .disabled(on_translate || !self.can_go(-1))
+                        .disabled(off_lookup || !self.can_go(-1))
                         .on_click(cx.listener(|this, _, window, cx| this.go(-1, window, cx))),
                 ))
                 .child(no_drag(
@@ -737,7 +764,7 @@ impl MainWindow {
                         .ghost()
                         .small()
                         .icon(IconName::ChevronRight)
-                        .disabled(on_translate || !self.can_go(1))
+                        .disabled(off_lookup || !self.can_go(1))
                         .on_click(cx.listener(|this, _, window, cx| this.go(1, window, cx))),
                 ))
                 .child(
@@ -946,7 +973,7 @@ impl Render for MainWindow {
         self.scale_factor = window.scale_factor();
         if self.view == View::Vocab {
             // 内容区宽度:窄的时候不显示"最近查询"一列(A-39)
-            self.vocab_page.content_width = f32::from(window.viewport_size().width) - SIDEBAR_WIDTH;
+            self.vocab_page.content_width = f32::from(window.viewport_size().width) - crate::translate_page::RAIL_W - SIDEBAR_WIDTH;
             self.refresh_vocab_rows();
         }
         let look = self.look.clone();
@@ -979,9 +1006,18 @@ impl Render for MainWindow {
                         View::Settings(tab) => el
                             .child(self.render_settings_nav(tab, cx))
                             .child(self.render_settings_content(tab, cx)),
-                        View::Vocab => el.child(self.render_vocab_nav(cx)).child(self.render_vocab_content(window, cx)),
+                        View::Favorites => {
+                            el.child(self.render_mode_rail(cx)).child(self.render_favorites_nav(cx)).child(self.render_sentences(cx))
+                        }
+                        View::Vocab => el
+                            .child(self.render_mode_rail(cx))
+                            .child(self.render_favorites_nav(cx))
+                            .child(self.render_vocab_content(window, cx)),
                         View::Translate => el.child(self.render_mode_rail(cx)).child(self.render_translate_page(window, cx)),
-                        View::Analyze => el.child(self.render_mode_rail(cx)).child(self.render_analyze_page(window, cx)),
+                        View::Analyze => el
+                            .child(self.render_mode_rail(cx))
+                            .child(self.render_analyze_history(cx))
+                            .child(self.render_analyze_page(window, cx)),
                         View::Reading => el.child(self.render_mode_rail(cx)).child(self.render_reading_page(cx)),
                     }),
             )

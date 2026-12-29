@@ -198,7 +198,7 @@ fn stage16_reading_page() {
     // ---------- B-01 模式栏第四项 ----------
     let s = app.state().unwrap_or_default();
     let items: Vec<String> = s["rail"]["items"].as_array().into_iter().flatten().map(|i| i["item"].as_str().unwrap_or("").to_string()).collect();
-    r.check("B-01", items == ["lookup", "translate", "analyze", "reading"], format!("模式栏:{items:?}"));
+    r.check("B-01", items == ["lookup", "translate", "analyze", "reading", "favorites"], format!("模式栏:{items:?}"));
     r.ok("B-01", app.action("rail", json!({"item": "reading"})));
     let s = app.wait_state(Duration::from_secs(3), |s| s["view"] == "reading").unwrap_or_default();
     r.check(

@@ -500,7 +500,7 @@ impl MainWindow {
                 None => "已开启 Dropbox 同步".to_string(),
             }
         } else {
-            "可以在几台电脑之间同步生词本和历史".to_string()
+            "可以在几台电脑之间同步生词本、收藏的句子和历史".to_string()
         };
         h_flex()
             .gap_2()
@@ -524,7 +524,7 @@ impl MainWindow {
         let s = &self.sync_ui.status;
         let muted = look.paper_muted;
         let intro = div().text_sm().text_color(muted).child(
-            "在几台电脑之间同步生词本、查词历史和查询次数。数据存在你自己的 Dropbox 里(/应用/QingYuDict),轻语没有自己的服务器,也看不到你 Dropbox 里的其他文件。不要手动修改那个文件夹里的文件。",
+            "在几台电脑之间同步生词本、收藏的句子、查词历史和查询次数。数据存在你自己的 Dropbox 里(/应用/QingYuDict),轻语没有自己的服务器,也看不到你 Dropbox 里的其他文件。不要手动修改那个文件夹里的文件。",
         );
         let not_synced = div()
             .text_xs()

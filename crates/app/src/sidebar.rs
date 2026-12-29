@@ -189,6 +189,7 @@ impl MainWindow {
         }
         h.list = list;
         self.counts.set_loaded(l.snapshot.counts.clone());
+        self.set_sentences(crate::sentences::Sentences::from_snapshot(&l.snapshot, db.clone()));
         self.vocab = crate::vocab::Vocab::from_snapshot(&l.snapshot, db);
         if !ok {
             // 打不开:本次只在内存里,不再给数据库线程发命令(R-09)
@@ -220,7 +221,10 @@ impl MainWindow {
             self.counts.set_loaded(snap.counts.clone());
         }
         if r.changed.books {
-            self.vocab = crate::vocab::Vocab::from_snapshot(&snap, Some(db));
+            self.vocab = crate::vocab::Vocab::from_snapshot(&snap, Some(db.clone()));
+        }
+        if r.changed.sentences {
+            self.set_sentences(crate::sentences::Sentences::from_snapshot(&snap, Some(db)));
         }
         self.after_vocab_change(cx);
     }
@@ -462,7 +466,15 @@ impl MainWindow {
 
     /// 把星标的状态推给一个取词框(取词框画面时不读主窗口,见 `Popup::render_star`)
     pub(crate) fn push_star_info(&self, popup: &Entity<crate::popup::Popup>, cx: &mut Context<Self>) {
-        let info = popup.read(cx).star.clone().map(|w| self.star_info(&w));
+        let p = popup.read(cx);
+        let info = match p.sentence() {
+            Some(s) => Some(crate::popup::StarInfo {
+                on: self.sentences.contains(s),
+                usable: self.sentences.loaded,
+                ..Default::default()
+            }),
+            None => p.star.as_deref().map(|w| self.star_info(w)),
+        };
         popup.update(cx, |p, cx| p.set_star_info(info, cx));
     }
 

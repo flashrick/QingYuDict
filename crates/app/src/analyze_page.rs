@@ -5,11 +5,14 @@
 //! ⑤换个说法 ⑥值得学的表达;①是不带标记的全文,下面有"复制",标出改动的全文放在③的表格前面),一次 AI 请求拿到(`ai_analysis`,深度 `Full`),和弹框共用
 //! 请求、缓存的代码。结果用 Markdown 文字控件显示:可以用鼠标划选、复制;选中一个英文词
 //! 旁边出现"查询",点了弹出取词框。风格按钮只对这一页有效,默认风格在设置里改。
+//!
+//! 左边是分析过的历史(`analyze_history`):点一条就放回原文和当时的结果,不再请求。
 
 use gpui_kit::base::text::{MarkdownNode, TextView, TextViewState, markdown_ast};
+use gpui_kit::assets::IconName as Lucide;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Editor, EditorState, Enter, InputEvent};
-use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{Disableable as _, Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use online::ai::{Depth, Lesson, Style};
@@ -17,13 +20,17 @@ use serde_json::{Value, json};
 
 use crate::ai_analysis::{Analysis, AnalysisHost, DEL_RGB, INS_RGB, Outcome};
 use crate::ai_diff::Op;
+use crate::analyze_history::{CAP, History};
 use crate::settings_page::SettingsTab;
 use crate::translate_page::{
     BoundsCell, EDITOR_EXTRA_LEFT, INPUT_PAD_Y, INPUT_ROWS, LOOKUP_H, LOOKUP_W, LookupButton,
     PREVIEW_SCROLLBAR_GAP, TextBox, bounds_json, edit_menu, new_editor, track,
 };
 use crate::translate_session::{lookup_button_pos, lookup_word};
-use crate::window::{MainWindow, View};
+use crate::window::{MainWindow, SIDEBAR_WIDTH, View};
+
+/// 历史一行的高度:原文一行、时间一行
+const HISTORY_ROW_H: f32 = 46.;
 
 /// 调试接口的分析页操作:都调用与界面相同的函数
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,6 +46,11 @@ pub(crate) enum AnalyzeOp {
     SelectAll,
     /// 点"查询"
     Lookup,
+    /// 点历史的第几条,0 是最新的
+    HistoryOpen(usize),
+    HistoryRemove(usize),
+    /// 清空历史:`ask`、`confirm`、`cancel`
+    HistoryClear(String),
 }
 
 pub(crate) struct AnalyzeUi {
@@ -50,6 +62,11 @@ pub(crate) struct AnalyzeUi {
     pub shown: Option<String>,
     /// 选区旁的"查询"按钮
     pub lookup: Option<LookupButton>,
+    /// 分析过的
+    pub history: History,
+    history_scroll: UniformListScrollHandle,
+    /// 正在确认清空历史
+    history_confirming: bool,
     /// 上一帧画在哪(调试状态)
     pub input_bounds: BoundsCell,
     pub submit_bounds: BoundsCell,
@@ -66,6 +83,9 @@ impl AnalyzeUi {
             view,
             shown: None,
             lookup: None,
+            history: History::load(&History::default_path()),
+            history_scroll: UniformListScrollHandle::new(),
+            history_confirming: false,
             input_bounds: BoundsCell::default(),
             submit_bounds: BoundsCell::default(),
             result_bounds: BoundsCell::default(),
@@ -74,6 +94,12 @@ impl AnalyzeUi {
 
     pub(crate) fn text(&self, cx: &App) -> String {
         self.input.read(cx).value().to_string()
+    }
+
+    /// 分析了一次:记到历史最前面,列表滚回顶上
+    fn history_add(&mut self, text: &str, style: Style, lesson: &Lesson) {
+        log_failure(self.history.add(text, style, lesson, crate::wordlog::now_ms()));
+        self.history_scroll.scroll_to_item(0, ScrollStrategy::Top);
     }
 }
 
@@ -263,6 +289,26 @@ impl AnalysisHost for MainWindow {
     fn open_ai_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.set_view(View::Settings(SettingsTab::Ai), window, cx);
     }
+
+    /// 换风格:结果已经有了时,历史里记下现在看的是哪种
+    fn pick_style(&mut self, style: Style, cx: &mut Context<Self>) {
+        self.analyze.analysis.set_style(style, cx);
+        let AnalyzeUi { analysis: a, history, .. } = &mut self.analyze;
+        if let Some(l) = a.lesson() {
+            log_failure(history.viewed(&a.text, a.style, l));
+        }
+    }
+
+    fn analyzed(&mut self, text: &str, style: Style, lesson: &Lesson) {
+        self.analyze.history_add(text, style, lesson);
+    }
+}
+
+/// 历史写不进文件时只记日志:内存里的仍可用
+fn log_failure(r: Result<(), String>) {
+    if let Err(e) = r {
+        eprintln!("[分析] 历史没有存下: {e}");
+    }
 }
 
 impl MainWindow {
@@ -295,6 +341,62 @@ impl MainWindow {
             return;
         }
         self.analyze.analysis.start(text, config, provider_name, cx);
+        // 本地缓存里有,马上就出了结果:也算分析了一次(要请求的等结果到了再记)
+        let a = &self.analyze.analysis;
+        if let Some(l) = a.lesson().cloned() {
+            let (text, style) = (a.text.clone(), a.style);
+            self.analyze.history_add(&text, style, &l);
+        }
+    }
+
+    /// 点历史的一条:放回原文和当时的结果,不请求;位置和时间不变
+    fn analyze_history_open(&mut self, id: i64, window: &mut Window, cx: &mut Context<Self>) -> Result<(), String> {
+        let (config, provider_name) = self.ai_current();
+        let ui = &mut self.analyze;
+        let s = ui.history.get(id).ok_or("历史里没有这一条")?;
+        ui.analysis.restore(s.text.clone(), s.style, &s.lessons, config, provider_name);
+        ui.lookup = None;
+        let text = s.text.clone();
+        ui.input.update(cx, |s, cx| s.set_value(text, window, cx));
+        cx.notify();
+        Ok(())
+    }
+
+    /// 从历史里删掉一条;正显示着的结果不动
+    fn analyze_history_remove(&mut self, id: i64, cx: &mut Context<Self>) -> Result<(), String> {
+        self.analyze.history.remove(id)?;
+        if self.analyze.history.items.is_empty() {
+            self.analyze.history_confirming = false;
+        }
+        cx.notify();
+        Ok(())
+    }
+
+    /// 清空历史:`ask` 出确认行,`confirm` 清空,`cancel` 收起
+    fn analyze_history_clear(&mut self, step: &str, cx: &mut Context<Self>) -> Result<(), String> {
+        let ui = &mut self.analyze;
+        match step {
+            "ask" if ui.history.items.is_empty() => return Err("没有分析历史".into()),
+            "ask" => ui.history_confirming = true,
+            "cancel" => ui.history_confirming = false,
+            "confirm" if !ui.history_confirming => return Err("还没有确认".into()),
+            "confirm" => {
+                ui.history_confirming = false;
+                ui.history.clear()?;
+            }
+            other => return Err(format!("step 应为 ask、confirm 或 cancel,而不是 {other}")),
+        }
+        cx.notify();
+        Ok(())
+    }
+
+    /// 从别的页(收藏的句子、翻译页)点"分析":跳到分析页,放进这段文字并开始分析。
+    /// 太长等不能分析时只跳过去,分析页自己会说明
+    pub(crate) fn analyze_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.set_view(View::Analyze, window, cx);
+        self.analyze.input.update(cx, |s, cx| s.set_value(text.to_string(), window, cx));
+        self.analyze_submit(cx);
+        cx.notify();
     }
 
     fn analyze_clear(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -350,7 +452,7 @@ impl MainWindow {
                 cx.notify();
             }
             AnalyzeOp::Submit => self.analyze_submit(cx),
-            AnalyzeOp::Style(s) => self.analyze.analysis.set_style(s, cx),
+            AnalyzeOp::Style(s) => self.pick_style(s, cx),
             AnalyzeOp::Retry => self.analyze.analysis.retry(cx),
             AnalyzeOp::Copy => {
                 if !self.analyze.analysis.copy(cx) {
@@ -367,6 +469,14 @@ impl MainWindow {
                 self.analyze_selection_changed(None, cx);
             }
             AnalyzeOp::Lookup => self.analyze_lookup(cx)?,
+            AnalyzeOp::HistoryOpen(i) | AnalyzeOp::HistoryRemove(i) => {
+                let id = self.analyze.history.items.get(i).ok_or("历史里没有这一条")?.id;
+                match op {
+                    AnalyzeOp::HistoryOpen(_) => self.analyze_history_open(id, window, cx)?,
+                    _ => self.analyze_history_remove(id, cx)?,
+                }
+            }
+            AnalyzeOp::HistoryClear(step) => self.analyze_history_clear(&step, cx)?,
         }
         Ok(())
     }
@@ -382,6 +492,18 @@ impl MainWindow {
         v["markdown"] = json!(self.analyze.shown);
         v["selected"] = json!(self.analyze.view.read(cx).selected_text());
         v["lookup"] = json!(self.analyze.lookup.as_ref().map(|b| json!({"word": b.word, "x": b.x, "y": b.y})));
+        v["history"] = json!(
+            self.analyze
+                .history
+                .items
+                .iter()
+                .map(|s| json!({
+                    "text": s.text, "at_ms": s.id, "style": s.style.id(), "current": self.analyze_is_current(&s.text),
+                    "styles": s.lessons.iter().map(|(st, _)| st.id()).collect::<Vec<_>>(),
+                }))
+                .collect::<Vec<_>>()
+        );
+        v["history_confirming"] = json!(self.analyze.history_confirming);
         v["layout"] = json!({
             "input": bounds_json(&self.analyze.input_bounds),
             "submit": bounds_json(&self.analyze.submit_bounds),
@@ -396,7 +518,139 @@ impl MainWindow {
         !matches!(a.outcome, Outcome::Idle) && usable(text).is_ok_and(|t| t != a.text)
     }
 
+    /// 结果区现在显示的是不是这段原文
+    fn analyze_is_current(&self, text: &str) -> bool {
+        let a = &self.analyze.analysis;
+        !matches!(a.outcome, Outcome::Idle) && a.text == text
+    }
+
     // ---------------- 界面 ----------------
+
+    /// 左边一列:分析过的,最新的在前
+    pub(crate) fn render_analyze_history(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let look = &self.look;
+        let count = self.analyze.history.items.len();
+        let head = h_flex()
+            .h(px(36.))
+            .flex_shrink_0()
+            .pl_4()
+            .pr_3()
+            .items_center()
+            .text_xs()
+            .text_color(look.shell_muted)
+            .child(div().flex_1().child(if count == 0 { "历史".to_string() } else { format!("历史({count}/{CAP})") }))
+            .when(count > 0, |el| {
+                el.child(Button::new("analyze-history-clear").ghost().xsmall().label("清空历史").on_click(cx.listener(|this, _, _, cx| {
+                    let _ = this.analyze_history_clear("ask", cx);
+                })))
+            });
+        let confirm = self.analyze.history_confirming.then(|| {
+            div().px_2().pb_2().child(crate::sidebar::confirm_row(
+                look,
+                "清空后不能恢复".into(),
+                "清空",
+                ("analyze-history-yes", 0),
+                ("analyze-history-no", 0),
+                cx.listener(|this, _, _, cx| {
+                    if let Err(e) = this.analyze_history_clear("confirm", cx) {
+                        eprintln!("[分析] 历史没有清空: {e}");
+                    }
+                }),
+                cx.listener(|this, _, _, cx| {
+                    let _ = this.analyze_history_clear("cancel", cx);
+                }),
+            ))
+        });
+        let body: AnyElement = if count == 0 {
+            div()
+                .px_4()
+                .text_xs()
+                .line_height(relative(1.6))
+                .text_color(look.shell_muted)
+                .child("分析过的句子会存在这里,点一下就能再看,不用重新分析")
+                .into_any_element()
+        } else {
+            let scroll = &self.analyze.history_scroll;
+            div()
+                .relative()
+                .flex_1()
+                .min_h_0()
+                .w_full()
+                .child(
+                    uniform_list(
+                        "analyze-history",
+                        count,
+                        cx.processor(|this, range: std::ops::Range<usize>, _, cx| {
+                            range.map(|i| this.render_analyze_history_row(i, cx)).collect::<Vec<_>>()
+                        }),
+                    )
+                    .track_scroll(scroll)
+                    .size_full()
+                    // 右边多留一点,滚动条不压在行上
+                    .pl_2()
+                    .pr_3(),
+                )
+                .child(gpui_kit::component::scroll::Scrollbar::vertical(scroll))
+                .into_any_element()
+        };
+        v_flex().w(px(SIDEBAR_WIDTH)).h_full().flex_shrink_0().child(head).children(confirm).child(body)
+    }
+
+    /// 历史的一条:原文(一行,放不下的省略)、风格和时间;鼠标停在上面时右边有删除
+    fn render_analyze_history_row(&self, i: usize, cx: &mut Context<Self>) -> AnyElement {
+        let look = &self.look;
+        let Some(s) = self.analyze.history.items.get(i) else { return div().into_any_element() };
+        let (id, current) = (s.id, self.analyze_is_current(&s.text));
+        let group: SharedString = format!("analyze-history-{i}").into();
+        let time = crate::vocab_page::time_text(s.id, crate::wordlog::now_ms(), ::platform::time::utc_offset_ms());
+        // 只取开头一段:原文最长 5000 字,一行放不下那么多
+        let line: String = s.text.chars().take(200).map(|c| if c.is_whitespace() { ' ' } else { c }).collect();
+        h_flex()
+            .id(("analyze-history", i))
+            .group(group.clone())
+            .w_full()
+            .h(px(HISTORY_ROW_H))
+            .px_2()
+            .gap_1()
+            .items_center()
+            .rounded(look.radius)
+            .cursor_pointer()
+            .hover(|s| s.bg(look.hover))
+            .when(current, |el| el.bg(look.accent_soft))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                let _ = this.analyze_history_open(id, window, cx);
+            }))
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .w_full()
+                            .text_sm()
+                            .text_color(if current { look.accent } else { look.shell_text })
+                            .overflow_hidden()
+                            .text_ellipsis()
+                            .whitespace_nowrap()
+                            .child(line),
+                    )
+                    .child(div().text_xs().text_color(look.shell_muted).child(format!("{} · {time}", s.style.label()))),
+            )
+            .child(
+                div().flex_shrink_0().invisible().group_hover(group, |s| s.visible()).child(
+                    Button::new(("analyze-history-remove", i))
+                        .ghost()
+                        .xsmall()
+                        .icon(Icon::new(Lucide::X))
+                        .tooltip("从历史删除")
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            cx.stop_propagation();
+                            let _ = this.analyze_history_remove(id, cx);
+                        })),
+                ),
+            )
+            .into_any_element()
+    }
 
     pub(crate) fn render_analyze_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let look = self.look.clone();

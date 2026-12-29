@@ -1,6 +1,6 @@
 //! 生词本页(第 10 阶段 D8):主窗口里的整页,分页、排序、多选、批量删除、点词查词。
 //!
-//! 侧栏变成生词本列表(V-02),右边是表格。界面操作和调试接口(`vocab_page`)调用的是这里的同一组函数。
+//! 左边是收藏页的一列(收藏的句子、各生词本,见 favorites_page.rs),右边是表格。界面操作和调试接口(`vocab_page`)调用的是这里的同一组函数。
 
 use std::collections::HashSet;
 use std::time::Instant;
@@ -14,7 +14,7 @@ use gpui_kit::*;
 use serde_json::{Value, json};
 
 use crate::history::key_of;
-use crate::window::{MainWindow, ROW_HEIGHT, SIDEBAR_WIDTH, View};
+use crate::window::{MainWindow, View};
 
 pub(crate) const PAGE_SIZES: [usize; 3] = [50, 100, 200];
 /// 内容区比这窄时不显示"最近查询"一列(A-39)
@@ -442,53 +442,6 @@ impl MainWindow {
     }
 
     // ---------------- 界面 ----------------
-
-    /// 侧栏:生词本列表(V-02)
-    pub(crate) fn render_vocab_nav(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let look = &self.look;
-        let current = self.vocab_page.book;
-        v_flex()
-            .w(px(SIDEBAR_WIDTH))
-            .h_full()
-            .flex_shrink_0()
-            .px_2()
-            .gap_0p5()
-            .children(self.vocab.books.iter().enumerate().map(|(i, b)| {
-                let id = b.meta.id;
-                let selected = id == current;
-                h_flex()
-                    .id(("vocab-nav", i))
-                    .h(px(ROW_HEIGHT + 4.))
-                    .px_2()
-                    .gap_2()
-                    .items_center()
-                    .rounded(look.radius)
-                    .text_sm()
-                    .cursor_pointer()
-                    .hover(|s| s.bg(look.hover))
-                    .when_else(selected, |el| el.bg(look.accent_soft).text_color(look.accent), |el| el.text_color(look.shell_muted))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        let _ = this.vocab_page_op(PageOp::Book(id), cx);
-                    }))
-                    .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(b.meta.name.clone()))
-                    .child(div().text_xs().text_color(look.shell_muted).child(b.words.len().to_string()))
-            }))
-            .child(div().flex_1())
-            .child(
-                div()
-                    .id("vocab-manage")
-                    .px_2()
-                    .pb_3()
-                    .text_sm()
-                    .text_color(look.shell_muted)
-                    .cursor_pointer()
-                    .hover(|s| s.text_color(look.shell_text))
-                    .child("管理生词本…")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.set_view(View::Settings(crate::settings_page::SettingsTab::Words), window, cx)
-                    })),
-            )
-    }
 
     pub(crate) fn checkbox(&self, id: impl Into<ElementId>, checked: bool, partial: bool) -> Stateful<Div> {
         let look = &self.look;

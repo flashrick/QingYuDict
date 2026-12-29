@@ -84,7 +84,7 @@ impl PopupHistory {
 /// 取词框星标的显示状态(第 9 阶段 V-06):由主窗口算好推过来
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct StarInfo {
-    /// 这个词在当前生词本里
+    /// 这个词在当前生词本里,或这一句已收藏
     pub on: bool,
     /// 当前生词本能用
     pub usable: bool,
@@ -106,6 +106,8 @@ pub(crate) enum PopupOp {
     Lookup(String),
     /// 顶栏的星标(第 9 阶段 D5)
     Star(bool),
+    /// 句子的"分析":到主窗口的分析页
+    Analyze,
 }
 
 /// 当前页面是哪一种:词典变了时只有查询结果要重查(D6、D7)
@@ -466,6 +468,7 @@ impl Popup {
         self.kind = PageKind::Translation;
         self.tabs = self.store.translator_tabs();
         self.active_tab = self.tabs.first().map(|t| t.key);
+        self.request_star_info(cx);
         match self.active_tab {
             Some(key) => self.translate_with(key, cx),
             None => {
@@ -645,6 +648,21 @@ impl Popup {
         }
     }
 
+    /// 可以收藏的句子:翻译状态下的原文(单个词不算,见 [`crate::sentences::is_sentence`])
+    pub(crate) fn sentence(&self) -> Option<&str> {
+        (self.kind == PageKind::Translation && crate::sentences::is_sentence(&self.text)).then_some(self.text.as_str())
+    }
+
+    /// 当前引擎的译文
+    fn active_translation(&self) -> Option<&str> {
+        self.translations.get(&self.active_tab?)?.as_ref().ok().map(String::as_str)
+    }
+
+    /// 星标能不能点:句子要等译文到了才能收藏,已收藏的随时可以取消
+    fn star_enabled(&self) -> bool {
+        self.star_info.as_ref().is_some_and(|i| i.usable && (i.on || self.sentence().is_none() || self.active_translation().is_some()))
+    }
+
     /// 朗读原文或当前引擎的译文(是英文的那边)
     fn toggle_speak(&mut self, part: Part, cx: &mut Context<Self>) {
         if self.kind != PageKind::Translation {
@@ -758,11 +776,26 @@ impl Popup {
                 self.scroll_to_dict(key, cx);
             }
             PopupOp::Lookup(word) => self.on_page_message(PageMessage::Lookup(word), window, cx),
+            PopupOp::Star(on) if self.sentence().is_some() => {
+                let translation = self.active_translation().map(str::to_string);
+                if on && translation.is_none() {
+                    return Err("翻译完成后才能收藏".into());
+                }
+                let text = self.text.clone();
+                self.with_main(cx, move |m, cx| {
+                    let _ = m.sentence_set(&text, translation.as_deref(), on, cx);
+                });
+            }
             PopupOp::Star(on) => {
                 let Some(word) = self.star.clone() else { return Err("这个取词框没有可收藏的词".into()) };
                 self.with_main(cx, move |m, cx| {
                     let _ = m.vocab_set(&word, on, cx);
                 });
+            }
+            // 没固定的框在主窗口到前面时自己关
+            PopupOp::Analyze => {
+                let text = self.sentence().ok_or("这个取词框里不是句子")?.to_string();
+                self.with_main(cx, move |m, cx| m.analyze_from_popup(text, cx));
             }
         }
         Ok(())
@@ -776,16 +809,15 @@ impl Popup {
 
     /// Ctrl+D:星标(与主窗口相同)
     fn toggle_star_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.star.is_some() && self.star_info.as_ref().is_some_and(|i| i.usable) {
+        if self.star_enabled() {
             let on = !self.star_info.as_ref().is_some_and(|i| i.on);
             let _ = self.debug_op(PopupOp::Star(on), window, cx);
         }
     }
 
-    /// 顶栏的星标:收藏到主窗口的当前生词本(与主窗口的星标是同一个)
     /// 请主窗口把星标的状态推过来(放到下一轮,主窗口可能正在更新中)
     fn request_star_info(&self, cx: &mut Context<Self>) {
-        if self.star.is_none() {
+        if self.star.is_none() && self.sentence().is_none() {
             return;
         }
         let me = cx.entity();
@@ -805,13 +837,21 @@ impl Popup {
         }
     }
 
-    /// 顶栏的星标。只读自己的字段,不读主窗口:gpui-pre 会把画面时读到的实体记到这个窗口名下,
+    /// 顶栏的星标:词收藏到主窗口的当前生词本,句子收藏到"收藏的句子"。
+    /// 只读自己的字段,不读主窗口:gpui-pre 会把画面时读到的实体记到这个窗口名下,
     /// 取词框一关,主窗口实体就"没有所属窗口"了,主窗口的 `update_in` 全部失败(2026-11-19)
     fn render_star(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.star.as_ref()?;
-        let StarInfo { on, usable, book: name, .. } = self.star_info.clone().unwrap_or_default();
+        let sentence = self.sentence().is_some();
+        if self.star.is_none() && !sentence {
+            return None;
+        }
+        let StarInfo { on, book: name, .. } = self.star_info.clone().unwrap_or_default();
         let key = crate::shortcut_page::star_key_hint();
-        let tip = if on { format!("从「{name}」移除{key}") } else { format!("加入「{name}」{key}") };
+        let tip = match (sentence, on) {
+            (true, _) => crate::translate_page::sentence_star_tip(on),
+            (false, true) => format!("从「{name}」移除{key}"),
+            (false, false) => format!("加入「{name}」{key}"),
+        };
         Some(
             Button::new("star")
                 // 比顶栏其他按钮大一档,醒目些(A-07)
@@ -819,7 +859,7 @@ impl Popup {
                 .icon(gpui_kit::component::Icon::new(if on { gpui_kit::assets::IconName::StarFill } else { gpui_kit::assets::IconName::Star }))
                 .when_else(on, |b| b.primary(), |b| b.outline())
                 .when(!on, |b| b.text_color(self.look.accent))
-                .disabled(!usable)
+                .disabled(!self.star_enabled())
                 // 提示往左弹:往下会伸进词条区,被 WebView2 的原生窗口挡住(B-05)
                 .tooltip_placement(gpui_kit::component::Placement::Left)
                 .tooltip(tip)
@@ -827,6 +867,23 @@ impl Popup {
                     let _ = this.debug_op(PopupOp::Star(!on), window, cx);
                 }))
                 .into_any_element(),
+        )
+    }
+
+    /// 句子的"分析"按钮,在星标右边;不用等译文
+    fn render_analyze(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+        self.sentence()?;
+        Some(
+            Button::new("analyze")
+                .ghost()
+                .xsmall()
+                .label("分析")
+                // 往左弹的原因同星标
+                .tooltip_placement(gpui_kit::component::Placement::Left)
+                .tooltip("到主窗口分析这句话")
+                .on_click(cx.listener(|this, _, window, cx| {
+                    let _ = this.debug_op(PopupOp::Analyze, window, cx);
+                })),
         )
     }
 
@@ -849,7 +906,9 @@ impl Popup {
         let rect = |r: Rect| json!({"x": r.left, "y": r.top, "width": r.right - r.left, "height": r.bottom - r.top});
         let client = screen::client_rect_on_screen(self.hwnd);
         // 顶栏各元素:窗口内的逻辑像素换成屏幕上的物理像素
-        let names: &[&str] = if self.star.is_some() {
+        let names: &[&str] = if self.sentence().is_some() {
+            &["back", "forward", "title", "star", "analyze", "pin", "close"]
+        } else if self.star.is_some() {
             &["back", "forward", "title", "star", "pin", "close"]
         } else {
             &["back", "forward", "title", "pin", "close"]
@@ -877,6 +936,7 @@ impl Popup {
             "visible": self.shown,
             "pinned": self.pinned,
             "count_text": self.count_text(),
+            "sentence": self.sentence().map(|_| json!({"on": self.star_info.as_ref().is_some_and(|i| i.on), "enabled": self.star_enabled()})),
             "word": self.text,
             "query": self.current,
             "page": match self.kind {
@@ -992,6 +1052,7 @@ impl Popup {
                     ),
             )
             .children(self.render_star(cx))
+            .children(self.render_analyze(cx))
             .child(
                 // 固定:未固定时是普通图标,固定后用强调色
                 Button::new("pin")

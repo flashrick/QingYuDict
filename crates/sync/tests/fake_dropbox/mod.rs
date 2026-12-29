@@ -307,7 +307,8 @@ fn serve(st: &Arc<(Mutex<State>, Condvar)>, mut req: tiny_http::Request) {
     let rule = {
         let mut s = st.0.lock().unwrap();
         s.log.push(Logged { method: method.clone(), path: path.clone(), arg: arg.clone(), len: body.len(), at: Instant::now() });
-        let i = s.rules.iter().position(|r| path.contains(&r.path));
+        // 长轮询的路径里也有 list_folder:没指明时不算它,否则规则可能被它先用掉
+        let i = s.rules.iter().position(|r| path.contains(&r.path) && (r.path.contains("longpoll") || !path.contains("longpoll")));
         let r = i.map(|i| s.rules[i].clone());
         if let Some(i) = i
             && let Some(t) = &mut s.rules[i].times

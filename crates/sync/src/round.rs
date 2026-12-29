@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use rusqlite::Connection;
 
 use crate::layout::{self, DeviceFile, FormatFile, Kind, SnapMeta};
-use crate::op::Entry;
+use crate::op::{Entry, Parsed, parse_line};
 use crate::remote::{FileMeta, Listing, Mode, Remote, RemoteError};
 use crate::store::{self, Changed, Cloud, Link, MergeReport};
 
@@ -200,16 +200,18 @@ pub async fn run<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, tuning: &Tuning
     let v = view(&listing);
 
     // format.json
+    let mut format = FormatFile { format: crate::FORMAT_BASE, created_ms: host.now_ms() };
     if v.format {
         if let Some((bytes, _)) = remote.download(layout::FORMAT_PATH).await?
             && let Ok(f) = serde_json::from_slice::<FormatFile>(&bytes)
-            && f.format > crate::FORMAT
         {
-            return Err(RoundError::NewerFormat);
+            if f.format > crate::FORMAT {
+                return Err(RoundError::NewerFormat);
+            }
+            format = f;
         }
     } else {
-        let f = FormatFile { format: crate::FORMAT, created_ms: host.now_ms() };
-        match remote.upload(layout::FORMAT_PATH, &serde_json::to_vec(&f).expect("能编码"), Mode::Add).await {
+        match remote.upload(layout::FORMAT_PATH, &serde_json::to_vec(&format).expect("能编码"), Mode::Add).await {
             Ok(_) | Err(RemoteError::Conflict) => {}
             Err(e) => return Err(e.into()),
         }
@@ -237,7 +239,7 @@ pub async fn run<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, tuning: &Tuning
         if wiped {
             rep.notice = Some(crate::status::WIPED_NOTICE);
         }
-        host.changed(Changed { history: true, counts: true, books: true });
+        host.changed(Changed::ALL);
     } else {
         // 设备文件:自己被移除了 → 换编号
         if let Some(f) = v.devices.get(&me)
@@ -252,12 +254,21 @@ pub async fn run<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, tuning: &Tuning
         pull(host, remote, &v, &mut rep).await?;
     }
 
-    push(host, remote, tuning, &mut rep).await?;
+    push(host, remote, tuning, &mut format, &mut rep).await?;
     let me = db(host, store::device)?;
     write_device(host, remote, tuning, &v, &me).await?;
     rep.devices = read_devices(remote, &v).await?;
-    snapshot(host, remote, tuning, &v, &me, &mut rep).await?;
+    snapshot(host, remote, tuning, &v, &me, &mut format, &mut rep).await?;
     Ok(rep)
+}
+
+/// 要上传旧版本不认识的内容之前,先把云端的格式版本提上去,让旧版本停下来而不是漏掉这些内容
+async fn raise_format<Rm: Remote>(remote: &mut Rm, format: &mut FormatFile, need: u32) -> R<()> {
+    if format.format < need {
+        format.format = need;
+        remote.upload(layout::FORMAT_PATH, &serde_json::to_vec(format).expect("能编码"), Mode::Overwrite).await?;
+    }
+    Ok(())
 }
 
 async fn pull<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, v: &View, rep: &mut Report) -> R<()> {
@@ -304,12 +315,16 @@ async fn pull<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, v: &View, rep: &mu
     Ok(())
 }
 
-async fn push<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, t: &Tuning, rep: &mut Report) -> R<()> {
+async fn push<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, t: &Tuning, format: &mut FormatFile, rep: &mut Report) -> R<()> {
     for _ in 0..10_000 {
         let (me, rows, (open_first, open_rev)) = db(host, |c| Ok((store::device(c)?, store::outbox(c)?, store::open_chunk(c)?)))?;
         let fresh: Vec<&store::OutRow> = rows.iter().filter(|r| r.chunk.is_none()).collect();
         if fresh.is_empty() {
             return Ok(());
+        }
+        if format.format < crate::FORMAT {
+            let need = rows.iter().filter_map(|r| if let Parsed::Ok(e) = parse_line(&r.body) { Some(e.op.format()) } else { None }).max();
+            raise_format(remote, format, need.unwrap_or(crate::FORMAT_BASE)).await?;
         }
         let open: Vec<&store::OutRow> =
             if open_rev.is_empty() { Vec::new() } else { rows.iter().filter(|r| r.chunk == Some(open_first)).collect() };
@@ -410,7 +425,15 @@ pub async fn remove_device<Rm: Remote>(remote: &mut Rm, dev: &str, me: &str, now
 }
 
 /// 快照与压缩(12.10)
-async fn snapshot<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, t: &Tuning, v: &View, me: &str, rep: &mut Report) -> R<()> {
+async fn snapshot<H: Host, Rm: Remote>(
+    host: &H,
+    remote: &mut Rm,
+    t: &Tuning,
+    v: &View,
+    me: &str,
+    format: &mut FormatFile,
+    rep: &mut Report,
+) -> R<()> {
     let (info, cursors) = db(host, |c| Ok((store::info(c)?, store::cursors(c)?)))?;
     if info.pending > 0 || info.parked > 0 || rep.newer_version {
         return Ok(());
@@ -431,6 +454,7 @@ async fn snapshot<H: Host, Rm: Remote>(host: &H, remote: &mut Rm, t: &Tuning, v:
         + info.seq.saturating_sub(base.get(me).copied().unwrap_or(0));
     if total >= t.snapshot_ops {
         let s = db(host, store::build_snapshot)?;
+        raise_format(remote, format, s.format()).await?;
         let data = layout::encode_snapshot(&s);
         let (dp, mp) = layout::snapshot_paths(s.hlc, me);
         remote.upload(&dp, &data, Mode::Overwrite).await?;
@@ -649,6 +673,50 @@ mod tests {
                 .filter_map(|f| if let Kind::Chunk { first, .. } = layout::kind(f) { Some(first) } else { None })
                 .collect();
             assert!(!firsts.contains(&1), "{firsts:?}");
+        });
+    }
+
+    /// 收藏的句子:第一次上传之前把云端的格式版本提到 2(旧版本就会停下来),经快照也能到达;没收藏过时一直是 1
+    #[test]
+    fn sentences_raise_format() {
+        let cloud = MemRemote::new();
+        let t = Tuning { chunk_bytes: 200, snapshot_ops: 10, ..Default::default() };
+        let a = MemHost::new(1, "A");
+        let format = || {
+            let f = cloud.0.lock().unwrap().files[layout::FORMAT_PATH].clone();
+            serde_json::from_slice::<FormatFile>(&f.0).unwrap()
+        };
+        let said = |h: &MemHost| -> Vec<String> {
+            let c = h.conn.lock().unwrap();
+            let mut q = c.prepare("SELECT text || '=' || translation FROM sentences ORDER BY added_ms").unwrap();
+            q.query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap()
+        };
+        let bump = |i: i64| Local::CountBump { key: format!("k{i}"), at_ms: i };
+        block(async {
+            for i in 0..12 {
+                a.local(bump(i));
+            }
+            let r = run(&a, &mut cloud.clone(), &t, "acct").await.unwrap();
+            assert!(r.snapshot.is_some());
+            let before = format();
+            assert_eq!(before.format, crate::FORMAT_BASE);
+            a.local(Local::SentenceAdd { text: "How are\nyou?".into(), translation: "你好吗?".into(), at_ms: 1 });
+            run(&a, &mut cloud.clone(), &t, "acct").await.unwrap();
+            assert_eq!(format(), FormatFile { format: crate::FORMAT_SENTENCES, ..before });
+            // 多做几个快照,句子所在的块被压缩掉;新电脑从快照得到它
+            for round in 0..4 {
+                for i in 0..12 {
+                    a.local(bump(round * 100 + i));
+                }
+                run(&a, &mut cloud.clone(), &t, "acct").await.unwrap();
+            }
+            let b = MemHost::new(2, "B");
+            run(&b, &mut cloud.clone(), &t, "acct").await.unwrap();
+            assert_eq!(said(&b), ["How are\nyou?=你好吗?"]);
+            b.local(Local::SentenceRemove { key: "how are you?".into() });
+            run(&b, &mut cloud.clone(), &t, "acct").await.unwrap();
+            run(&a, &mut cloud.clone(), &t, "acct").await.unwrap();
+            assert!(said(&a).is_empty() && said(&b).is_empty());
         });
     }
 

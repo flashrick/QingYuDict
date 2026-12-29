@@ -114,6 +114,7 @@ impl MainWindow {
             View::Analyze => "analyze".to_string(),
             View::Reading => "reading".to_string(),
             View::Settings(tab) => format!("settings/{}", tab.slug()),
+            View::Favorites => "favorites".to_string(),
             View::Vocab => "vocab".to_string(),
         };
 
@@ -313,6 +314,7 @@ impl MainWindow {
         v["select"] = self.select_state();
         v["browser"] = self.browser_state();
         v["vocab_page"] = self.vocab_page_state();
+        v["favorites"] = self.favorites_state();
         v["shortcuts"] = self.shortcuts_state();
         v["shortcuts_confirming"] = json!(self.shortcut_ui.confirming_all);
         v["shortcut_page"] = self.shortcut_page_state();
@@ -321,25 +323,27 @@ impl MainWindow {
             View::Translate => "translate",
             View::Analyze => "analyze",
             View::Reading => "reading",
-            _ => "lookup",
+            View::Favorites => "favorites",
+            View::Vocab => "vocab",
+            View::Lookup | View::Settings(_) => "lookup",
         };
         v["main_mode"] = json!(mode(self.main_mode));
-        let on_main = matches!(self.view, View::Lookup | View::Translate | View::Analyze | View::Reading);
-        let on_translate = matches!(self.view, View::Translate | View::Analyze | View::Reading);
+        let on_lookup = self.view == View::Lookup;
         // 第二轮:切换在模式栏里,标题栏没有了 mode
         v["rail"] = json!({
-            "visible": on_main,
-            "active": on_main.then_some(mode(self.view)),
+            "visible": self.view.on_rail(),
+            "active": self.view.rail_item().map(mode),
             "items": [
                 {"item": "lookup", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[0])},
                 {"item": "translate", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[1])},
                 {"item": "analyze", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[2])},
                 {"item": "reading", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[3])},
+                {"item": "favorites", "bounds": crate::translate_page::bounds_json(&self.translate.layout.rail[4])},
             ],
         });
         v["titlebar"] = json!({
-            "back_enabled": on_main && !on_translate && self.nav.can_go(-1),
-            "forward_enabled": on_main && !on_translate && self.nav.can_go(1),
+            "back_enabled": on_lookup && self.nav.can_go(-1),
+            "forward_enabled": on_lookup && self.nav.can_go(1),
         });
         v["translate"] = self.translate_state(window, cx);
         v["analyze"] = self.analyze_state(cx);

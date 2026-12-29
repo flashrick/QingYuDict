@@ -31,5 +31,10 @@ pub fn fingerprint(parts: &[&str]) -> String {
     h.finalize()[..8].iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Dropbox 里同步数据的格式版本(`format.json`)
-pub const FORMAT: u32 = 1;
+/// 程序认识的最新的格式版本(Dropbox 里的 `format.json`);比它新的停止同步
+pub const FORMAT: u32 = FORMAT_SENTENCES;
+/// 新建时写的版本
+pub const FORMAT_BASE: u32 = 1;
+/// 云端有收藏的句子时的版本。第一次上传句子之前才改成它:v0.8.0 及更早的程序读快照时会漏掉句子,
+/// 要让它们停下来;没收藏过句子的,旧版本照常同步
+pub const FORMAT_SENTENCES: u32 = 2;

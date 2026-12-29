@@ -72,6 +72,22 @@ fn write_v1_db(t: &Path, history: &[(String, i64)], counts: &[(String, i64)], bo
     }
 }
 
+/// 收藏的句子 `(原文, 译文, 时间)`,表是能同步之前的样子(没有印记这一列)
+fn write_sentences(t: &Path, rows: &[(&str, &str, i64)]) {
+    let c = rusqlite::Connection::open(t.join("config").join("words.db")).unwrap();
+    c.execute_batch("CREATE TABLE sentences (key TEXT PRIMARY KEY, text TEXT NOT NULL, translation TEXT NOT NULL, added_ms INTEGER NOT NULL);").unwrap();
+    for (text, translation, at) in rows {
+        let key = text.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+        c.execute("INSERT INTO sentences VALUES (?1, ?2, ?3, ?4)", rusqlite::params![key, text, translation, at]).unwrap();
+    }
+}
+
+/// 收藏页的 `(原文, 译文)`,新的在前
+fn sentences(s: &Value) -> Vec<(String, String)> {
+    let text = |v: &Value| v.as_str().unwrap_or("").to_string();
+    s["favorites"]["items"].as_array().map(|a| a.iter().map(|i| (text(&i["text"]), text(&i["translation"]))).collect()).unwrap_or_default()
+}
+
 fn words(prefix: &str, range: std::ops::Range<usize>) -> Vec<String> {
     range.map(|i| format!("{prefix}{i:03}")).collect()
 }
@@ -205,6 +221,9 @@ fn stage11() {
     let b_counts: Vec<(String, i64)> = b_hist.iter().map(|(w, _)| (w.clone(), 1)).collect();
     let b_default: Vec<String> = words("w", 0..10).into_iter().chain(words("v", 0..15)).collect();
     write_v1_db(tb.path(), &b_hist, &b_counts, &[(1, "默认生词本", b_default), (2, "考研", words("k", 0..5))]);
+    // 收藏的句子:A 一句;B 同一句(译文不同)和另一句
+    write_sentences(ta.path(), &[("How are you?", "你好吗?", t0)]);
+    write_sentences(tb.path(), &[("how are  you?", "你怎么样?", t0 + 1), ("See you later.", "回头见。", t0 + 2)]);
     let a_before = read_db(ta.path());
     let b_before = read_db(tb.path());
 
@@ -324,6 +343,27 @@ fn stage11() {
     let s = wait_sync(&b, 20, |s| books(s).contains(&"GRE 核心".to_string())).unwrap_or_else(|_| state(&b));
     r.check("W-05", books(&s).contains(&"GRE 核心".to_string()), format!("B 收到改名:{:?}", books(&s)));
     r.check("W-15", s["sync"]["devices"].as_array().map_or(0, |d| d.len()) == 2, format!("B 看到 {} 台设备", s["sync"]["devices"].as_array().map_or(0, |d| d.len())));
+
+    // ---------- 收藏的句子(2026-12)----------
+    let both = vec![("See you later.".to_string(), "回头见。".to_string()), ("How are you?".to_string(), "你好吗?".to_string())];
+    let sa = wait_sync(&a, 20, |s| sentences(s) == both).unwrap_or_else(|_| state(&a));
+    r.check("句子", sentences(&sa) == both, format!("首次连接后 A 有两边的句子,重复的留云端的:{:?}", sentences(&sa)));
+    r.check("句子", sentences(&s) == both, format!("B 一样:{:?}", sentences(&s)));
+    let format = fake.files("dbid:A").get("/format.json").map(|f| String::from_utf8_lossy(&f.data).to_string()).unwrap_or_default();
+    r.check("句子", format.contains("\"format\":2"), format!("云端的格式版本提到 2:{format}"));
+    r.ok("句子", a.action("rail", json!({"item": "favorites"})));
+    r.ok("句子", a.action("favorites", json!({"op": "toggle", "index": 1})));
+    r.ok("句子", b.action("favorites", json!({"op": "remove", "index": 0})));
+    let s = wait_sync(&a, 20, |s| s["favorites"]["total"] == 1).unwrap_or_else(|_| state(&a));
+    r.check(
+        "句子",
+        sentences(&s) == both[1..] && s["favorites"]["rows"] == 1 && s["favorites"]["items"][0]["open"] == true,
+        format!("B 取消收藏后,A 开着的收藏页跟着变,点开的仍开着:{}", s["favorites"]),
+    );
+    match a.screenshot("main") {
+        Ok((png, ..)) => save("a-favorites.png", &png),
+        Err(e) => r.note("句子", format!("没有截到:{e}")),
+    }
 
     // ---------- W-09:令牌 ----------
     fake.expire_access();

@@ -79,6 +79,12 @@ pub(crate) trait AnalysisHost: Sized + 'static {
     fn analysis(&mut self) -> &mut Analysis;
     /// "去设置"
     fn open_ai_settings(&mut self, window: &mut Window, cx: &mut Context<Self>);
+    /// 点了风格按钮
+    fn pick_style(&mut self, style: Style, cx: &mut Context<Self>) {
+        self.analysis().set_style(style, cx);
+    }
+    /// AI 给出了一段原文的结果(这时界面上可能已经换了原文或风格)
+    fn analyzed(&mut self, _text: &str, _style: Style, _lesson: &Lesson) {}
 }
 
 /// 没有可用的 AI 服务时的说明
@@ -151,6 +157,27 @@ impl Analysis {
         self.results.clear();
         self.zh.clear();
         self.request(true, cx);
+    }
+
+    /// 从历史里打开:直接显示存下的各风格的结果,不发请求
+    pub fn restore(
+        &mut self,
+        text: String,
+        style: Style,
+        lessons: &[(Style, Lesson)],
+        config: Option<AiConfig>,
+        provider_name: String,
+    ) {
+        self.model_key = model_key(config.as_ref());
+        self.text = text;
+        self.config = config;
+        self.provider_name = provider_name;
+        self.style = style;
+        self.results = lessons.iter().map(|(s, l)| (*s, Ok(l.clone()))).collect();
+        self.zh.clear();
+        self.copied = false;
+        self.cached = true;
+        self.outcome = self.results.get(&style).map_or(Outcome::Idle, |r| self.outcome_of(r));
     }
 
     /// 只显示一句说明,不发请求(弹框:没拿到文字、没有字母、超过字数)
@@ -242,6 +269,9 @@ impl Analysis {
             let _ = this.update(cx, |host: &mut H, cx| {
                 if let (Ok(l), Some(key)) = (&result, &key) {
                     crate::ai_cache::with(|c| c.put_lesson(key, l));
+                }
+                if let Ok(l) = &result {
+                    host.analyzed(&text, style, l);
                 }
                 let a = host.analysis();
                 // 等结果期间换了原文:丢掉
@@ -432,7 +462,7 @@ impl Analysis {
                 .small()
                 .label(s.label())
                 .when_else(s == self.style, |b| b.primary(), |b| b.ghost())
-                .on_click(cx.listener(move |host: &mut H, _, _, cx| host.analysis().set_style(s, cx)))
+                .on_click(cx.listener(move |host: &mut H, _, _, cx| host.pick_style(s, cx)))
         }))
     }
 

@@ -176,6 +176,10 @@ pub(crate) enum TranslateOp {
     Select { from: TextBox, start: usize, end: usize },
     Lookup,
     Copy,
+    /// 收藏或取消收藏这一句
+    Star(bool),
+    /// 把这一句拿到分析页去分析
+    Analyze,
     /// 朗读英文的原文或译文;正在念时停止
     Speak(Part),
     Retry,
@@ -201,6 +205,18 @@ impl TextBox {
             TextBox::Result => "result",
         }
     }
+}
+
+/// 翻译页星标的样子;提交的原文不是句子时没有星标
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct SentenceStar {
+    pub on: bool,
+    pub enabled: bool,
+}
+
+/// 句子星标的提示(取词框也用)
+pub(crate) fn sentence_star_tip(on: bool) -> String {
+    format!("{}{}", if on { "取消收藏" } else { "收藏这句话" }, crate::shortcut_page::star_key_hint())
 }
 
 /// 选区旁的"查询"按钮(D23)
@@ -258,7 +274,7 @@ pub(crate) type BoundsCell = std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>
 /// 上一帧画出的位置,逻辑像素(W-20)
 #[derive(Default)]
 pub(crate) struct Layout {
-    pub rail: [BoundsCell; 4],
+    pub rail: [BoundsCell; 5],
     pub content: BoundsCell,
     pub lang_row: BoundsCell,
     pub input: BoundsCell,
@@ -557,6 +573,30 @@ impl MainWindow {
             }))
     }
 
+    /// 星标收藏的是提交翻译的那段原文和当前引擎的译文;译文到了才能收藏,已收藏的随时可以取消
+    pub(crate) fn translate_star_state(&self) -> Option<SentenceStar> {
+        let s = &self.translate.session;
+        let text = s.submitted_text().filter(|t| crate::sentences::is_sentence(t))?;
+        let on = self.sentences.contains(text);
+        Some(SentenceStar { on, enabled: self.sentences.loaded && (on || s.active_text().is_some()) })
+    }
+
+    pub(crate) fn translate_star(&mut self, on: bool, cx: &mut Context<Self>) -> Result<(), String> {
+        self.translate_star_state().ok_or("没有可收藏的句子")?;
+        let s = &self.translate.session;
+        let text = s.submitted_text().unwrap_or_default().to_string();
+        let translation = s.active_text().map(str::to_string);
+        self.sentence_set(&text, translation.as_deref(), on, cx)
+    }
+
+    /// "分析":把提交翻译的那段原文拿到分析页去分析;不用等译文。和星标一样,单个的词没有
+    pub(crate) fn translate_analyze(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Result<(), String> {
+        self.translate_star_state().ok_or("没有可分析的句子")?;
+        let text = self.translate.session.submitted_text().unwrap_or_default().to_string();
+        self.analyze_text(&text, window, cx);
+        Ok(())
+    }
+
     /// "复制译文"
     pub(crate) fn translate_copy(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(text) = self.translate.session.active_text().map(str::to_string) else { return false };
@@ -753,6 +793,8 @@ impl MainWindow {
                     return Err("没有可复制的译文".into());
                 }
             }
+            TranslateOp::Star(on) => self.translate_star(on, cx)?,
+            TranslateOp::Analyze => self.translate_analyze(window, cx)?,
             TranslateOp::Speak(part) => {
                 if !self.translate_speak(part, cx) {
                     return Err("这一边没有可朗读的英文".into());
@@ -826,15 +868,15 @@ impl MainWindow {
 
     // ---------------- 界面 ----------------
 
-    /// 窗口最左边的模式栏"查词 / 翻译 / 分析"(第二轮 D1,设计文档 4.2.1):选中项的画法同侧栏的切换条
+    /// 窗口最左边的模式栏"查词 / 翻译 / 分析 / 阅读 / 收藏"(第二轮 D1,设计文档 4.2.1):选中项的画法同侧栏的切换条
     pub(crate) fn render_mode_rail(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let look = &self.look;
-        let current = self.view;
+        let current = self.view.rail_item();
         let keys = self.shortcuts.get(Act::ToggleTranslate)[0].as_ref().map(|c| c.display());
         let item = |i: usize, view: View, icon: Lucide, label: &'static str, id: &'static str| {
-            let on = view == current;
-            // 快捷键"查词 / 翻译"只在这两页之间切换,"分析"不提示它
-            let tip = rail_tooltip(label, if matches!(view, View::Analyze | View::Reading) { None } else { keys.as_deref() });
+            let on = Some(view) == current;
+            // 快捷键"查词 / 翻译"只在这两页之间切换,其余的不提示它
+            let tip = rail_tooltip(label, if matches!(view, View::Lookup | View::Translate) { keys.as_deref() } else { None });
             v_flex()
                 .id(id)
                 .relative()
@@ -871,6 +913,7 @@ impl MainWindow {
             .child(item(1, View::Translate, Lucide::Languages, "翻译", "rail-translate"))
             .child(item(2, View::Analyze, Lucide::SpellCheck, "分析", "rail-analyze"))
             .child(item(3, View::Reading, Lucide::BookOpenText, "阅读", "rail-reading"))
+            .child(item(4, View::Favorites, Lucide::Star, "收藏", "rail-favorites"))
     }
 
     /// 点模式栏的一项;点当前页的那一项没有作用
@@ -1159,6 +1202,30 @@ impl MainWindow {
                 )
             })
             .when(self.translate.speakable_result().is_some(), |el| el.child(self.speak_button(Part::Result, cx)))
+            .when_some(self.translate_star_state(), |el, SentenceStar { on, enabled }| {
+                el.child(
+                    Button::new("translate-star")
+                        .ghost()
+                        .small()
+                        .icon(Icon::new(if on { Lucide::StarFill } else { Lucide::Star }))
+                        .when(enabled, |b| b.text_color(look.accent))
+                        .disabled(!enabled)
+                        .tooltip(sentence_star_tip(on))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let _ = this.translate_star(!on, cx);
+                        })),
+                )
+                .child(
+                    Button::new("translate-analyze")
+                        .ghost()
+                        .small()
+                        .label("分析")
+                        .tooltip("到分析页分析这句话")
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            let _ = this.translate_analyze(window, cx);
+                        })),
+                )
+            })
             .child(copy)
             .into_any_element();
         crate::tab_strip::render_centered(
@@ -1444,6 +1511,7 @@ impl MainWindow {
         });
         // 单独加:json! 里的项太多会超过宏的递归上限
         out["speaking"] = speaking;
+        out["star"] = json!(self.translate_star_state().map(|s| json!({"on": s.on, "enabled": s.enabled})));
         out
     }
 }

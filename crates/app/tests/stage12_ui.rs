@@ -58,7 +58,7 @@ fn use_mock(app: &App, m: &Mock) -> Result<Value, String> {
     let e = m.endpoints();
     let endpoints = json!({
         "bing": e.bing, "azure": e.azure, "google": e.google, "youdao": e.youdao, "deepl": e.deepl, "deepl_free": e.deepl_free,
-        "openai": e.openai, "anthropic": e.anthropic, "deepseek": e.deepseek, "gemini": e.gemini,
+        "openai": e.openai, "anthropic": e.anthropic, "deepseek": e.deepseek, "gemini": e.gemini, "google_tts": e.google_tts,
     });
     app.post("/options", json!({"online": {"endpoints": endpoints, "block_external": true}}))
 }
@@ -297,7 +297,7 @@ fn stage12_switch_and_keep() {
     r.check(
         "W-14",
         s["view"] == "translate" && s["history"] == h0 && history_words(&app) == words0,
-        "Alt+← 和 Ctrl+D 在翻译页上没有作用",
+        "Alt+← 在翻译页上没有作用;Ctrl+D 只收藏句子,不影响查词记录",
     );
     r.ok("W-14", key(&app, "ctrl-k"));
     r.check("W-14", view(&app) == "lookup", "Ctrl+K → 查词页");
@@ -938,26 +938,24 @@ fn stage12_layout() {
     r.ok("准备", use_mock(&app, &m));
     set_keys(&app, &mut r);
 
-    // ---------- W-20 模式栏(第 16 阶段起四项:查词、翻译、分析、阅读) ----------
-    for page in ["lookup", "translate", "analyze", "reading"] {
+    // ---------- W-20 模式栏(现在五项:查词、翻译、分析、阅读、收藏) ----------
+    for page in ["lookup", "translate", "analyze", "reading", "favorites", "vocab"] {
         r.ok("W-20", app.action("set_view", json!({"view": page})));
         let _ = app.action("tab_strip", json!({"op": "frame"}));
         std::thread::sleep(Duration::from_millis(300));
         let s = app.state().unwrap_or_default();
         let items: Vec<_> = s["rail"]["items"].as_array().cloned().unwrap_or_default().iter().map(|i| rect(&i["bounds"])).collect();
         let ok = s["rail"]["visible"] == true
-            && items.len() == 4
+            && items.len() == 5
             && items.iter().all(|b| b.is_some_and(|(_, _, w, h)| (w - 48.).abs() < 1. && (h - 52.).abs() < 1.))
             // 第一项顶边离标题栏底 8:标题栏实际约 32.7 高(组件库的 TitleBar),加风格的分隔线 0 ~ 2
             && items[0].is_some_and(|(_, y, _, _)| (38. ..=46.).contains(&y))
             && items.windows(2).all(|w| w[0].zip(w[1]).is_some_and(|(a, b)| b.1 > a.1 + a.3));
         r.check("W-20", ok, format!("{page}:模式栏 {:?}", items));
     }
-    for page in ["vocab", "settings/dicts"] {
-        r.ok("W-20", app.action("set_view", json!({"view": page})));
-        let s = app.state().unwrap_or_default();
-        r.check("W-20", s["rail"]["visible"] == false, format!("{page}:没有模式栏"));
-    }
+    r.ok("W-20", app.action("set_view", json!({"view": "settings/dicts"})));
+    let s = app.state().unwrap_or_default();
+    r.check("W-20", s["rail"]["visible"] == false, "设置页没有模式栏");
 
     // ---------- W-20 翻译页 ----------
     r.ok("W-20", app.action("set_view", json!({"view": "translate"})));

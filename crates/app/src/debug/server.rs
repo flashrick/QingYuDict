@@ -285,6 +285,8 @@ pub(crate) enum Action {
     ShortcutResetAll(String),
     /// 生词本页的操作(D8)
     VocabPage(crate::vocab_page::PageOp),
+    /// 收藏页的操作
+    Favorites(crate::favorites_page::FavoritesOp),
     /// 设置 · 快捷键与取词 的"鼠标取词"一节和托盘菜单(D4)
     SetSelect {
         double: Option<bool>,
@@ -731,6 +733,9 @@ fn point_arg(v: &Value) -> Result<Option<(i32, i32)>, ApiError> {
 
 fn analyze_op(v: &Value) -> Result<crate::analyze_page::AnalyzeOp, ApiError> {
     use crate::analyze_page::AnalyzeOp;
+    let index = || -> Result<usize, ApiError> {
+        Ok(uint_arg(v, "index")?.ok_or_else(|| ApiError::bad_request("缺少参数 index"))? as usize)
+    };
     Ok(match str_arg(v, "op")?.as_str() {
         "set_text" => AnalyzeOp::SetText(str_arg(v, "text")?),
         "submit" => AnalyzeOp::Submit,
@@ -741,6 +746,9 @@ fn analyze_op(v: &Value) -> Result<crate::analyze_page::AnalyzeOp, ApiError> {
         "open_settings" => AnalyzeOp::OpenSettings,
         "select_all" => AnalyzeOp::SelectAll,
         "lookup" => AnalyzeOp::Lookup,
+        "history_open" => AnalyzeOp::HistoryOpen(index()?),
+        "history_remove" => AnalyzeOp::HistoryRemove(index()?),
+        "history_clear" => AnalyzeOp::HistoryClear(str_arg(v, "step")?),
         other => return Err(ApiError::bad_request(format!("没有这个分析页操作: {other}"))),
     })
 }
@@ -830,6 +838,8 @@ fn translate_op(v: &Value) -> Result<crate::translate_page::TranslateOp, ApiErro
         }),
         "lookup" => TranslateOp::Lookup,
         "copy" => TranslateOp::Copy,
+        "star" => TranslateOp::Star(required_bool(v, "on")?),
+        "analyze" => TranslateOp::Analyze,
         "speak" => TranslateOp::Speak(
             crate::speak::Part::from_slug(&str_arg(v, "part")?).ok_or_else(|| ApiError::bad_request("part 应为 source 或 result"))?,
         ),
@@ -847,6 +857,7 @@ fn parse_view(s: &str) -> Option<crate::window::View> {
         "translate" => Some(View::Translate),
         "analyze" => Some(View::Analyze),
         "reading" => Some(View::Reading),
+        "favorites" => Some(View::Favorites),
         "vocab" => Some(View::Vocab),
         _ => s.strip_prefix("settings/").and_then(crate::settings_page::SettingsTab::from_slug).map(View::Settings),
     }
@@ -921,12 +932,24 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
         "translate" => Action::Translate(translate_op(v)?),
         "analyze" => Action::Analyze(analyze_op(v)?),
         "reading" => Action::Reading(reading_op(v)?),
+        "favorites" => {
+            use crate::favorites_page::FavoritesOp;
+            let i = uint_arg(v, "index")?.ok_or_else(|| ApiError::bad_request("缺少参数 index"))? as usize;
+            Action::Favorites(match str_arg(v, "op")?.as_str() {
+                "toggle" => FavoritesOp::Toggle(i),
+                "copy" => FavoritesOp::Copy(i),
+                "remove" => FavoritesOp::Remove(i),
+                "analyze" => FavoritesOp::Analyze(i),
+                other => return Err(ApiError::bad_request(format!("没有这个收藏页操作: {other}"))),
+            })
+        }
         "rail" => Action::Rail(match str_arg(v, "item")?.as_str() {
             "lookup" => crate::window::View::Lookup,
             "translate" => crate::window::View::Translate,
             "analyze" => crate::window::View::Analyze,
             "reading" => crate::window::View::Reading,
-            other => return Err(ApiError::bad_request(format!("item 应为 lookup、translate、analyze 或 reading,而不是 {other}"))),
+            "favorites" => crate::window::View::Favorites,
+            other => return Err(ApiError::bad_request(format!("item 应为 lookup、translate、analyze、reading 或 favorites,而不是 {other}"))),
         }),
         "capture_trigger" => Action::CaptureTrigger {
             text: match v.get("text") {
@@ -950,6 +973,7 @@ pub(crate) fn parse_action(name: &str, v: &Value) -> Result<Action, ApiError> {
                 "tab" => PopupOp::Tab(uint_arg(v, "key")?.ok_or_else(|| ApiError::bad_request("tab 要带参数 key"))? as usize),
                 "lookup" => PopupOp::Lookup(str_arg(v, "word")?),
                 "star" => PopupOp::Star(required_bool(v, "on")?),
+                "analyze" => PopupOp::Analyze,
                 other => return Err(ApiError::bad_request(format!("没有这个取词框操作: {other}"))),
             };
             Action::InPopup { id, op }
@@ -1469,6 +1493,10 @@ mod tests {
         for (op, o) in [("retry", O::Retry), ("copy", O::Copy), ("clear", O::Clear), ("open_settings", O::OpenSettings), ("select_all", O::SelectAll), ("lookup", O::Lookup)] {
             assert_eq!(t(json!({"op": op})), Ok(Action::Analyze(o)));
         }
+        assert_eq!(t(json!({"op": "history_open", "index": 2})), Ok(Action::Analyze(O::HistoryOpen(2))));
+        assert_eq!(t(json!({"op": "history_remove", "index": 0})), Ok(Action::Analyze(O::HistoryRemove(0))));
+        assert_eq!(t(json!({"op": "history_clear", "step": "ask"})), Ok(Action::Analyze(O::HistoryClear("ask".into()))));
+        assert!(t(json!({"op": "history_open"})).is_err());
         assert!(t(json!({"op": "nope"})).is_err());
         assert!(t(json!({"op": "style", "style": "loud"})).is_err());
         assert_eq!(action("set_view", json!({"view": "analyze"})), Ok(Action::SetView(crate::window::View::Analyze)));
@@ -1506,6 +1534,12 @@ mod tests {
         assert_eq!(t(json!({"op": "click", "index": 0, "ctrl": true})), Ok(Action::Reading(O::Click { index: 0, ctrl: true, shift: false })));
         assert_eq!(action("set_view", json!({"view": "reading"})), Ok(Action::SetView(crate::window::View::Reading)));
         assert_eq!(action("rail", json!({"item": "reading"})), Ok(Action::Rail(crate::window::View::Reading)));
+        assert_eq!(action("rail", json!({"item": "favorites"})), Ok(Action::Rail(crate::window::View::Favorites)));
+        use crate::favorites_page::FavoritesOp;
+        assert_eq!(action("favorites", json!({"op": "toggle", "index": 2})), Ok(Action::Favorites(FavoritesOp::Toggle(2))));
+        assert_eq!(action("favorites", json!({"op": "analyze", "index": 1})), Ok(Action::Favorites(FavoritesOp::Analyze(1))));
+        assert_eq!(action("translate", json!({"op": "analyze"})), Ok(Action::Translate(crate::translate_page::TranslateOp::Analyze)));
+        assert!(action("favorites", json!({"op": "toggle"})).is_err() && action("favorites", json!({"op": "x", "index": 0})).is_err());
     }
 
     #[test]
@@ -1991,6 +2025,7 @@ mod tests {
             a("popup_action", json!({"id": 3, "op": "star", "on": false})),
             Ok(Action::InPopup { id: 3, op: crate::popup::PopupOp::Star(false) })
         );
+        assert_eq!(a("popup_action", json!({"id": 3, "op": "analyze"})), Ok(Action::InPopup { id: 3, op: crate::popup::PopupOp::Analyze }));
         for (n, v) in [
             ("add_dict_folder", json!({})),
             ("set_sidebar", json!({"view": "x"})),

@@ -631,7 +631,7 @@ fn stage14_analyze_page() {
     // ---------- P-01 模式栏第三项,进入分析页 ----------
     let s = app.state().unwrap_or_default();
     let items: Vec<String> = s["rail"]["items"].as_array().into_iter().flatten().map(|i| i["item"].as_str().unwrap_or("").to_string()).collect();
-    r.check("P-01", items == ["lookup", "translate", "analyze", "reading"], format!("模式栏:{items:?}"));
+    r.check("P-01", items == ["lookup", "translate", "analyze", "reading", "favorites"], format!("模式栏:{items:?}"));
     r.ok("P-01", app.action("rail", json!({"item": "analyze"})));
     let s = app.wait_state(Duration::from_secs(3), |s| s["view"] == "analyze").unwrap_or_default();
     r.check(
@@ -763,6 +763,157 @@ fn stage14_analyze_page() {
 
     snap(&app, "analyze-state");
     g02(&app, &mut r);
+    r.ok("收尾", app.quit(tmp.path()));
+    r.finish();
+}
+
+// ======================================================================
+// H-01 ~ H-08:分析页的历史(docs/验收/分析历史.md)
+// ======================================================================
+
+/// 历史里各条的原文,最新的在前
+fn hist(p: &Value) -> Vec<String> {
+    p["history"].as_array().into_iter().flatten().map(|h| h["text"].as_str().unwrap_or("").to_string()).collect()
+}
+
+fn analyze(app: &App, r: &mut Report, id: &str, text: &str) -> Value {
+    r.ok(id, an(app, json!({"op": "set_text", "text": text})));
+    r.ok(id, an(app, json!({"op": "submit"})));
+    settle_page_extras(app)
+}
+
+#[test]
+#[ignore = "第 2 层:会启动程序窗口"]
+fn stage14_analyze_history() {
+    const A: &str = "I has a apple.";
+    const B: &str = "She go to school.";
+    ui::require_dicts();
+    let mut r = report("analyze-history");
+    let m = Mock::start();
+    let dicts = ui::three_dicts();
+    let tmp = Tmp::new("stage14-analyze-history");
+    let app = launch(&tmp, &dicts);
+    r.ok("准备", use_mock(&app, &m, None));
+    set_ai(&app, &mut r, "准备", "openai", "ok-1", true);
+    r.ok("准备", app.action("rail", json!({"item": "analyze"})));
+
+    // ---------- H-01 空的;分析后记下;同一段只占一条 ----------
+    let p = page(&app);
+    r.check("H-01", hist(&p).is_empty() && an(&app, json!({"op": "history_clear", "step": "ask"})).is_err(), "一开始是空的,不能清空");
+    shot(&app, &mut r, "H-01", "main", "h01-empty.png");
+    let p = analyze(&app, &mut r, "H-01", A);
+    r.check("H-01", hist(&p) == [A] && p["history"][0]["current"] == true, format!("分析后:{}", p["history"]));
+    r.ok("H-01", an(&app, json!({"op": "style", "style": "formal"})));
+    let p = settle_page_extras(&app);
+    r.check("H-01", hist(&p) == [A] && p["history"][0]["styles"] == json!(["normal", "formal"]), format!("换风格还是一条:{}", p["history"]));
+    r.ok("H-01", an(&app, json!({"op": "style", "style": "normal"})));
+    let p = analyze(&app, &mut r, "H-01", B);
+    r.check("H-01", hist(&p) == [B, A], format!("新的在前:{:?}", hist(&p)));
+
+    // ---------- H-02 点开:原文和结果都回来,不请求,位置不变 ----------
+    r.ok("H-02", an(&app, json!({"op": "style", "style": "formal"})));
+    let _ = settle_page_extras(&app);
+    m.clear();
+    r.ok("H-02", an(&app, json!({"op": "history_open", "index": 1})));
+    let p = settle_page_extras(&app);
+    r.check(
+        "H-02",
+        p["input"] == A && p["result"] == format!("[normal] {A}") && p["style"] == "normal" && p["stale"] == false && p["zh"] == format!("中文:[normal] {A}"),
+        format!("点开:{} → {} {}", p["input"], p["result"], p["style"]),
+    );
+    r.check("H-02", hist(&p) == [B, A] && p["history"][1]["current"] == true && p["history"][0]["current"] == false, "位置不变,标出现在这条");
+    r.ok("H-02", an(&app, json!({"op": "style", "style": "formal"})));
+    let p = settle_page_extras(&app);
+    r.check("H-02", p["result"] == format!("[formal] {A}") && p["history"][1]["style"] == "formal", format!("另一风格:{}", p["result"]));
+    r.ok("H-02", an(&app, json!({"op": "submit"})));
+    std::thread::sleep(Duration::from_millis(300));
+    r.check("H-02", m.requests().is_empty(), format!("都没有请求:{} 个", m.requests().len()));
+    shot(&app, &mut r, "H-02", "main", "h02-open.png");
+
+    // ---------- H-03 再分析旧的(本地缓存里有):移到最前 ----------
+    let _ = analyze(&app, &mut r, "H-03", B);
+    let p = analyze(&app, &mut r, "H-03", A);
+    r.check("H-03", hist(&p) == [A, B] && m.requests().is_empty(), format!("{:?},请求 {} 个", hist(&p), m.requests().len()));
+
+    // ---------- H-04 等结果时又分析了另一段:两段都记下;出错的不记;弹框的不记 ----------
+    r.ok("H-04", an(&app, json!({"op": "set_text", "text": "First one."})));
+    r.ok("H-04", an(&app, json!({"op": "submit"})));
+    r.ok("H-04", an(&app, json!({"op": "set_text", "text": "Second one."})));
+    r.ok("H-04", an(&app, json!({"op": "submit"})));
+    let p = app.wait_state(Duration::from_secs(10), |s| hist(&s["analyze"]).len() == 4).map(|s| s["analyze"].clone()).unwrap_or_else(|_| page(&app));
+    let h = hist(&p);
+    r.check("H-04", h.len() == 4 && h.contains(&"First one.".into()) && h.contains(&"Second one.".into()), format!("两段都在:{h:?}"));
+    m.set_service("openai", Rule { status: Some(503), body: Some("{}".into()), ..Rule::default() }.nth(1));
+    let p = analyze(&app, &mut r, "H-04", "He go to work.");
+    let p = if p["state"] == "loading" { settle_page(&app, 10) } else { p };
+    m.reset_rules();
+    r.check("H-04", hist(&p).len() == 4, format!("出错的不记:{} {:?}", p["state"], hist(&p)));
+    if let Some(pid) = trigger(&app, &mut r, "H-04", Some("They is here.")) {
+        let _ = settle(&app, pid, 10);
+        r.check("H-04", hist(&page(&app)).len() == 4, "弹框改的句子不记");
+        close(&app, pid);
+    }
+
+    // ---------- H-05 删除一条:显示着的结果不动,换风格也不会又加回来 ----------
+    r.ok("H-05", an(&app, json!({"op": "history_open", "index": 2})));
+    let p = page(&app);
+    let shown = p["input"].as_str().unwrap_or("").to_string();
+    r.ok("H-05", an(&app, json!({"op": "history_remove", "index": 2})));
+    r.ok("H-05", an(&app, json!({"op": "style", "style": "normal"})));
+    let p = settle_page_extras(&app);
+    r.check("H-05", shown == A && !hist(&p).contains(&shown) && hist(&p).len() == 3 && p["state"] == "done", format!("删掉 {shown}:{:?}", hist(&p)));
+    r.check("H-05", an(&app, json!({"op": "history_remove", "index": 9})).is_err(), "没有的条目回错误");
+
+    // ---------- H-06 最小的窗口:操作行放得下 ----------
+    let long = "This are a much longer sentence, and it do not fit in one line of the history list.\nSecond line here.";
+    let _ = analyze(&app, &mut r, "H-06", long);
+    let s = app.state().unwrap_or_default();
+    let hwnd = s["window"]["hwnd"].as_i64().unwrap_or(0) as isize;
+    match (platform::screen::window_rect(hwnd), platform::screen::monitors().first().map(|m| m.work)) {
+        (Some(old), Some(work)) => {
+            // 不乘缩放比例:本进程的坐标是虚拟化过的;给小了也会停在程序的最小大小(800 × 520)
+            platform::screen::move_window(hwnd, work.left, work.top, 800, 520);
+            std::thread::sleep(Duration::from_millis(600));
+            shot(&app, &mut r, "H-06", "main", "h06-min.png");
+            platform::screen::move_window(hwnd, old.left, old.top, old.right - old.left, old.bottom - old.top);
+            std::thread::sleep(Duration::from_millis(600));
+        }
+        _ => r.fail("H-06", "拿不到窗口位置"),
+    }
+    for theme in [9u64, 13, 1] {
+        r.ok("H-06", app.action("set_theme", json!({"preset": theme})));
+        shot(&app, &mut r, "H-06", "main", &format!("h06-theme{theme:02}.png"));
+    }
+
+    // ---------- H-07 重启后还在,点开不请求 ----------
+    let before = hist(&page(&app));
+    // 请求记录只在内存里,重启前核对
+    g02(&app, &mut r);
+    r.ok("H-07", app.quit(tmp.path()));
+    let app = App::launch(tmp.path());
+    r.ok("H-07", app.post("/options", json!({"activate_popups": false, "open_external": false, "clipboard": "memory", "online": {"block_external": true}})));
+    r.ok("H-07", use_mock(&app, &m, None));
+    m.clear();
+    r.ok("H-07", app.action("rail", json!({"item": "analyze"})));
+    r.ok("H-07", an(&app, json!({"op": "history_open", "index": 0})));
+    let p = settle_page_extras(&app);
+    r.check(
+        "H-07",
+        before.len() == 4 && hist(&p) == before && p["input"] == long && p["state"] == "done" && m.requests().is_empty(),
+        format!("{} 条;点开 {},请求 {} 个", hist(&p).len(), p["state"], m.requests().len()),
+    );
+
+    // ---------- H-08 清空:先确认;文件里也没有了 ----------
+    r.check("H-08", an(&app, json!({"op": "history_clear", "step": "confirm"})).is_err(), "没确认不能清空");
+    r.ok("H-08", an(&app, json!({"op": "history_clear", "step": "ask"})));
+    shot(&app, &mut r, "H-08", "main", "h08-confirm.png");
+    r.ok("H-08", an(&app, json!({"op": "history_clear", "step": "cancel"})));
+    r.check("H-08", hist(&page(&app)).len() == 4, "取消后还在");
+    r.ok("H-08", an(&app, json!({"op": "history_clear", "step": "ask"})));
+    r.ok("H-08", an(&app, json!({"op": "history_clear", "step": "confirm"})));
+    let file = std::fs::read_to_string(tmp.path().join("cache").join("analyze").join("history.json")).unwrap_or_default();
+    r.check("H-08", hist(&page(&app)).is_empty() && file.contains("\"version\":1") && !file.contains("sentence"), format!("清空后文件:{file}"));
+
     r.ok("收尾", app.quit(tmp.path()));
     r.finish();
 }

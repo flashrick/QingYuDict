@@ -149,8 +149,8 @@ impl History {
     }
 }
 
-/// 写文章时原子写一个 JSON 文件:先写 `.tmp` 再改名
-fn write_atomic(path: &Path, json: &str) -> Result<(), String> {
+/// 原子写一个 JSON 文件(分析页的历史也用):先写 `.tmp` 再改名
+pub(crate) fn write_atomic(path: &Path, json: &str) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }

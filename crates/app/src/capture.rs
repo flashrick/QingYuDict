@@ -513,11 +513,24 @@ impl MainWindow {
 
     /// 取词框里点了"去设置":把主窗口带到前面(主窗口在托盘里时也一样),进入那一页设置。
     pub(crate) fn open_settings(&mut self, tab: SettingsTab, cx: &mut Context<Self>) {
+        self.in_own_window(cx, move |m, window, cx| m.reveal(Some(View::Settings(tab)), window, cx));
+    }
+
+    /// 取词框里点了"分析":把主窗口带到前面,到分析页分析这段原文。
+    pub(crate) fn analyze_from_popup(&mut self, text: String, cx: &mut Context<Self>) {
+        self.in_own_window(cx, move |m, window, cx| {
+            m.reveal(None, window, cx);
+            m.analyze_text(&text, window, cx);
+        });
+    }
+
+    /// 在主窗口里做一件要用到 `Window` 的事:放到下一轮(调用时手上只有取词框的窗口)
+    fn in_own_window(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static) {
         let Some(window) = self.own_window else { return };
         let this = cx.weak_entity();
         cx.spawn(async move |_, cx| {
             let _ = cx.update_window(window, |_, window, cx| {
-                let _ = this.update(cx, |m, cx| m.reveal(Some(View::Settings(tab)), window, cx));
+                let _ = this.update(cx, |m, cx| f(m, window, cx));
             });
         })
         .detach();

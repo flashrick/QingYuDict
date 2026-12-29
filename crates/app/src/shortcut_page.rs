@@ -113,9 +113,13 @@ impl MainWindow {
                 self.focus_search(window, cx)
             }
             Act::ToggleTranslate => self.toggle_translate(window, cx),
-            // 翻译页上:后退、前进、星标没有作用;侧栏的三个视图回查词页再切过去(第 12 阶段 D12、D16)
-            Act::GoBack | Act::GoForward | Act::ToggleStar if matches!(self.view, View::Translate | View::Analyze | View::Reading) => {}
-            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if matches!(self.view, View::Translate | View::Analyze | View::Reading) => {
+            // 翻译页的星标收藏句子;其余的页上没有作用
+            Act::ToggleStar if self.view == View::Translate => {
+                let _ = self.translate_star(!self.translate_star_state().is_some_and(|s| s.on), cx);
+            }
+            // 查词页以外:后退、前进、星标没有作用;侧栏的三个视图回查词页再切过去(第 12 阶段 D12、D16)
+            Act::GoBack | Act::GoForward | Act::ToggleStar if self.view.on_rail() && self.view != View::Lookup => {}
+            Act::ShowCandidates | Act::ShowHistory | Act::ShowVocab if self.view.on_rail() && self.view != View::Lookup => {
                 self.set_view(View::Lookup, window, cx);
                 let side = match act {
                     Act::ShowCandidates => SideView::Candidates,

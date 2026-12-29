@@ -18,6 +18,7 @@ use rusqlite::{Connection, OpenFlags, params};
 use serde::Serialize;
 
 use crate::history::{WordList, key_of};
+use crate::sentences::{Sentence, key_of as sentence_key};
 use crate::vocab::{BookMeta, BooksFile, DEFAULT_NAME};
 use crate::wordlog::{self, HISTORY_HEADER, LoadError};
 
@@ -45,6 +46,8 @@ pub struct Snapshot {
     pub books: Vec<(BookMeta, Vec<(String, i64)>)>,
     pub current: u64,
     pub next_id: u64,
+    /// 收藏的句子
+    pub sentences: Vec<Sentence>,
 }
 
 impl Snapshot {
@@ -124,6 +127,7 @@ pub fn open(path: &Path) -> Result<Connection, String> {
         tx.execute_batch(&format!("PRAGMA user_version = {VERSION};")).map_err(|e| e.to_string())?;
         tx.commit().map_err(|e| e.to_string())?;
     }
+    sync::store::init_sentences(&conn).map_err(|e| e.to_string())?;
     Ok(conn)
 }
 
@@ -346,6 +350,10 @@ pub fn load(conn: &Connection) -> rusqlite::Result<Snapshot> {
     if !s.books.iter().any(|b| b.0.id == s.current) {
         s.current = s.books[0].0.id;
     }
+    let mut q = conn.prepare("SELECT text, translation, added_ms FROM sentences ORDER BY added_ms, rowid")?;
+    s.sentences = q
+        .query_map([], |r| Ok(Sentence { text: r.get(0)?, translation: r.get(1)?, at_ms: r.get(2)? }))?
+        .collect::<rusqlite::Result<_>>()?;
     Ok(s)
 }
 
@@ -365,6 +373,9 @@ pub enum Cmd {
     VocabAdd { book: u64, word: String, at_ms: i64 },
     /// 从一本里删掉这些词(键,小写);一次删很多也是一个事务(A-30)
     VocabRemove { book: u64, keys: Vec<String> },
+    /// 收藏、取消收藏一句
+    SentenceAdd(Sentence),
+    SentenceRemove { key: String },
 }
 
 impl Cmd {
@@ -380,6 +391,8 @@ impl Cmd {
             Cmd::SetCurrent(id) => Local::SetCurrent(id),
             Cmd::VocabAdd { book, word, at_ms } => Local::VocabAdd { book, word, at_ms },
             Cmd::VocabRemove { book, keys } => Local::VocabRemove { book, keys },
+            Cmd::SentenceAdd(s) => Local::SentenceAdd { text: s.text, translation: s.translation, at_ms: s.at_ms },
+            Cmd::SentenceRemove { key } => Local::SentenceRemove { key },
         }
     }
 }
@@ -440,6 +453,13 @@ pub fn replay_pending(s: &mut Snapshot, cmds: &[Cmd]) {
                     b.1.retain(|(w, _)| !keys.contains(&key_of(w)));
                 }
             }
+            // 重新读出只在连接后发生,那时后写的替换已有的
+            Cmd::SentenceAdd(x) => {
+                let k = sentence_key(&x.text);
+                s.sentences.retain(|y| sentence_key(&y.text) != k);
+                s.sentences.push(x.clone());
+            }
+            Cmd::SentenceRemove { key } => s.sentences.retain(|x| sentence_key(&x.text) != *key),
         }
     }
     if !s.books.iter().any(|b| b.0.id == s.current)
@@ -629,6 +649,7 @@ pub fn start(
                     if !init.fingerprint.is_empty() {
                         let _ = sync::store::check_fingerprint(&c, &init.fingerprint, &init.spare_device);
                     }
+                    let _ = adopt_sentences(&c);
                     match load(&c) {
                         Ok(s) => {
                             st.lock().unwrap().writable = true;
@@ -713,6 +734,13 @@ pub fn start(
         })
         .expect("启动数据库线程");
     Db { tx, status, next: Arc::new(AtomicU64::new(0)), queue, hook }
+}
+
+/// 句子能同步之前收藏的,补记成操作(见 `sync::store::adopt_sentences`)
+fn adopt_sentences(conn: &Connection) -> rusqlite::Result<()> {
+    let tx = conn.unchecked_transaction()?;
+    sync::store::adopt_sentences(&tx, wordlog::now_ms())?;
+    tx.commit()
 }
 
 fn write_all(conn: &mut Connection, cmds: &[(u64, Cmd)]) -> rusqlite::Result<bool> {
@@ -1065,11 +1093,43 @@ mod tests {
             Cmd::VocabAdd { book: 2, word: "w".into(), at_ms: 5 },
             Cmd::VocabRemove { book: 1, keys: vec!["a".into()] },
             Cmd::SetCurrent(2),
+            Cmd::SentenceAdd(Sentence { text: "How are you?".into(), translation: "你好吗?".into(), at_ms: 6 }),
+            Cmd::SentenceAdd(Sentence { text: "See you.".into(), translation: "再见。".into(), at_ms: 7 }),
+            Cmd::SentenceRemove { key: "how are you?".into() },
         ];
         replay_pending(&mut snap, &later);
         write_all(&mut c, &num(later)).unwrap();
         assert_eq!(snap, load(&c).unwrap());
         drop(c);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// 收藏的句子:存取、重复的不覆盖;原来没有这张表的数据库打开时补上,版本号不变
+    #[test]
+    fn sentences_saved() {
+        let dir = temp("sentences");
+        let p = dir.join(FILE);
+        let mut c = open(&p).unwrap();
+        migrate(&mut c, &dir, "20261226", FailAt::Never);
+        c.execute_batch("DROP TABLE sentences; DROP TABLE sentences_gone;").unwrap();
+        drop(c);
+        let mut c = open(&p).unwrap();
+        assert_eq!(c.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0)).unwrap(), VERSION);
+        let s = |text: &str, translation: &str, at_ms| Sentence { text: text.into(), translation: translation.into(), at_ms };
+        let recorded = write_all(
+            &mut c,
+            &num(vec![
+                Cmd::SentenceAdd(s("How are you?", "你好吗?", 1)),
+                Cmd::SentenceAdd(s("See you later.", "回头见。", 2)),
+                Cmd::SentenceAdd(s("how are  you?", "别的译文", 3)),
+            ]),
+        )
+        .unwrap();
+        assert!(!recorded, "没连接过,不记同步的操作");
+        assert_eq!(load(&c).unwrap().sentences, [s("How are you?", "你好吗?", 1), s("See you later.", "回头见。", 2)]);
+        write_all(&mut c, &num(vec![Cmd::SentenceRemove { key: crate::sentences::key_of("How are you?") }])).unwrap();
+        drop(c);
+        assert_eq!(load(&open(&p).unwrap()).unwrap().sentences, [s("See you later.", "回头见。", 2)]);
         let _ = fs::remove_dir_all(dir);
     }
 

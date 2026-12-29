@@ -317,6 +317,7 @@ impl MainWindow {
             Action::Forward => self.go(1, window, cx),
             Action::SetTheme(n) => self.set_theme(n, cx),
             Action::SetView(v) => self.set_view(v, window, cx),
+            Action::Favorites(op) => self.favorites_op(op, window, cx).map_err(ApiError::bad_request)?,
             Action::Translate(op) => self.translate_op(op, window, cx).map_err(ApiError::bad_request)?,
             Action::Analyze(op) => self.analyze_op(op, window, cx).map_err(ApiError::bad_request)?,
             Action::Reading(op) => self.reading_op(op, window, cx).map_err(ApiError::bad_request)?,
